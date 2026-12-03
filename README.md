@@ -226,4 +226,4 @@ cd backend
 # TryLo
 A startup beta-testing marketplace connecting founders with real users for structured product feedback.
 
-a27548b5e79840b93149e6bfb054fc0adbf841ba
+
