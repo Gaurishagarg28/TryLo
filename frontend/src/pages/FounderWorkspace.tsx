@@ -233,12 +233,19 @@ export const FounderWorkspace: React.FC = () => {
                   Add your startup entity to establish public presence and launch beta campaigns.
                 </p>
               </div>
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
                 <Link
-                  to="/founder/startups/new"
+                  to="/founder/campaigns/ai-onboard"
                   className="inline-flex items-center space-x-1.5 px-4.5 py-2.5 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white transition-all shadow-xs"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+                  <span>AI Campaign Onboarding</span>
+                </Link>
+                <Link
+                  to="/founder/startups/new"
+                  className="inline-flex items-center space-x-1.5 px-4.5 py-2.5 rounded-full text-xs font-semibold bg-white hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-all shadow-xs"
+                >
+                  <Plus className="h-3.5 w-3.5 text-[#087C80]" />
                   <span>Add Your First Startup</span>
                 </Link>
               </div>
@@ -568,7 +575,24 @@ export const FounderWorkspace: React.FC = () => {
             Your founder workspace is active. Launch beta campaigns, review applicant screening answers, track structured task execution, and manage bug reports with issue tracking.
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+            <Link
+              to="/founder/campaigns/ai-onboard"
+              id="founder-workspace-ai-onboard-btn"
+              className="p-4.5 rounded-2xl bg-gradient-to-br from-[#07545A] to-[#0F353E] text-white hover:shadow-md transition-all space-y-1.5 block group shadow-xs"
+            >
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <div className="flex items-center space-x-2">
+                  <Sparkles className="h-4 w-4 text-emerald-300" />
+                  <span>AI Campaign Onboarding</span>
+                </div>
+                <ArrowRight className="h-3 w-3 text-teal-200 group-hover:translate-x-0.5 transition-transform" />
+              </div>
+              <p className="text-[11px] text-teal-100">
+                Describe your campaign, skills &amp; perks in 1 prompt — AI creates it in your account.
+              </p>
+            </Link>
+
             <Link
               to={startups && startups.length > 0 ? `/founder/startups/${startups[0].id}/campaigns` : '/founder/startups/new'}
               className="p-4.5 rounded-2xl bg-[#F6F5ED] hover:bg-white border border-[#DCE7E3] hover:border-[#087C80]/50 transition-all space-y-1.5 block group shadow-2xs"

@@ -417,6 +417,7 @@ export interface CampaignAiArchitectRequest {
   prompt: string;
   product_url?: string | null;
   startup_name?: string | null;
+  reward_preference?: 'auto' | 'monetary' | 'perk' | 'unpaid';
 }
 
 export interface CampaignAiArchitectResponse {
@@ -424,7 +425,7 @@ export interface CampaignAiArchitectResponse {
   summary: string;
   description: string;
   product_type: string;
-  product_url: string;
+  product_url: string | null;
   access_instructions: string;
   testing_tasks: TestingTask[];
   screening_questions: ScreeningQuestion[];
@@ -434,6 +435,7 @@ export interface CampaignAiArchitectResponse {
   reward_amount: number | null;
   reward_currency: string | null;
   reward_description?: string | null;
+  reward_eligibility?: string | null;
   engine_used: string;
   architected_at: string;
 }
@@ -445,6 +447,38 @@ export async function architectCampaignFromPrompt(
   payload: CampaignAiArchitectRequest
 ): Promise<CampaignAiArchitectResponse> {
   return apiClient<CampaignAiArchitectResponse>('/api/founder/campaigns/ai-architect', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface AiCampaignOnboardingRequest {
+  prompt: string;
+  startup_id?: string | null;
+  startup_name?: string | null;
+  product_url?: string | null;
+  reward_preference?: 'auto' | 'monetary' | 'perk' | 'unpaid';
+  auto_publish?: boolean;
+}
+
+export interface AiCampaignOnboardingResponse {
+  campaign: Campaign;
+  startup_id: string;
+  startup_name: string;
+  startup_created: boolean;
+  engine_used: string;
+  ai_summary_notes: string[];
+  published: boolean;
+  auto_publish_notice: string | null;
+}
+
+/**
+ * AI-based campaign onboarding: synthesizes and creates a campaign directly in the founder's account.
+ */
+export async function aiOnboardCampaign(
+  payload: AiCampaignOnboardingRequest
+): Promise<AiCampaignOnboardingResponse> {
+  return apiClient<AiCampaignOnboardingResponse>('/api/founder/campaigns/ai-onboard', {
     method: 'POST',
     body: JSON.stringify(payload),
   });

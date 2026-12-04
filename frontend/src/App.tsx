@@ -22,6 +22,7 @@ const StartupDetailPage = lazy(() => import('./pages/StartupDetailPage').then((m
 const StartupEditPage = lazy(() => import('./pages/StartupEditPage').then((m) => ({ default: m.StartupEditPage })));
 const StartupCampaignListPage = lazy(() => import('./pages/StartupCampaignListPage').then((m) => ({ default: m.StartupCampaignListPage })));
 const CampaignWizardPage = lazy(() => import('./pages/CampaignWizardPage').then((m) => ({ default: m.CampaignWizardPage })));
+const AiCampaignOnboardingPage = lazy(() => import('./pages/AiCampaignOnboardingPage').then((m) => ({ default: m.AiCampaignOnboardingPage })));
 const CampaignDetailPage = lazy(() => import('./pages/CampaignDetailPage').then((m) => ({ default: m.CampaignDetailPage })));
 const CampaignApplicationsPage = lazy(() => import('./pages/CampaignApplicationsPage').then((m) => ({ default: m.CampaignApplicationsPage })));
 const FounderApplicationsPage = lazy(() => import('./pages/FounderApplicationsPage').then((m) => ({ default: m.FounderApplicationsPage })));
@@ -165,6 +166,26 @@ export const App: React.FC = () => {
                     <ProtectedRoute allowedRoles={['founder']}>
                       <WorkspaceGuard expectedRole="founder">
                         <CampaignWizardPage />
+                      </WorkspaceGuard>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/founder/campaigns/ai-onboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['founder']}>
+                      <WorkspaceGuard expectedRole="founder">
+                        <AiCampaignOnboardingPage />
+                      </WorkspaceGuard>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/founder/startups/:startupId/campaigns/ai-onboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['founder']}>
+                      <WorkspaceGuard expectedRole="founder">
+                        <AiCampaignOnboardingPage />
                       </WorkspaceGuard>
                     </ProtectedRoute>
                   }

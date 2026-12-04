@@ -14,6 +14,7 @@ import {
   getCampaignAnalytics,
   getFounderAnalyticsOverview,
   architectCampaignFromPrompt,
+  aiOnboardCampaign,
   type Campaign,
   type CampaignPublic,
   type CampaignPublicListResponse,
@@ -24,6 +25,8 @@ import {
   type FounderAnalyticsOverview,
   type CampaignAiArchitectRequest,
   type CampaignAiArchitectResponse,
+  type AiCampaignOnboardingRequest,
+  type AiCampaignOnboardingResponse,
 } from '../api/campaigns';
 import { useAuth } from './useAuth';
 
@@ -204,6 +207,22 @@ export function useFounderAnalyticsOverview() {
 export function useArchitectCampaign() {
   return useMutation<CampaignAiArchitectResponse, Error, CampaignAiArchitectRequest>({
     mutationFn: (payload) => architectCampaignFromPrompt(payload),
+  });
+}
+
+export function useAiOnboardCampaign() {
+  const queryClient = useQueryClient();
+
+  return useMutation<AiCampaignOnboardingResponse, Error, AiCampaignOnboardingRequest>({
+    mutationFn: (payload) => aiOnboardCampaign(payload),
+    onSuccess: (res) => {
+      queryClient.setQueryData(['campaign', res.campaign.id], res.campaign);
+      queryClient.invalidateQueries({ queryKey: ['campaigns', 'startup', res.startup_id] });
+      queryClient.invalidateQueries({ queryKey: ['campaigns', 'my'] });
+      if (res.startup_created) {
+        queryClient.invalidateQueries({ queryKey: ['startups'] });
+      }
+    },
   });
 }
 

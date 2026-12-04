@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_current_user, require_role
 from app.core.config import settings
-from app.core.slug import generate_unique_campaign_slug
+from app.core.slug import generate_unique_campaign_slug, generate_unique_startup_slug
 from app.db.session import get_db
 from app.models.application import CampaignApplication
 from app.models.campaign import (
@@ -31,10 +31,13 @@ from app.models.campaign import (
     REWARD_TYPE_UNPAID,
 )
 from app.models.feedback import FeedbackSubmission
+from app.models.profile import FounderProfile
 from app.models.startup import Startup
 from app.models.task_progress import CampaignTaskProgress
 from app.models.user import User
 from app.schemas.campaign import (
+    AiCampaignOnboardingRequest,
+    AiCampaignOnboardingResponse,
     CampaignAnalyticsResponse,
     CampaignCreateRequest,
     CampaignPublicListResponse,
@@ -1116,4 +1119,173 @@ def export_campaign_audit_summary(
         iter([output.getvalue()]),
         media_type="text/csv",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.post(
+    "/api/founder/campaigns/ai-onboard",
+    response_model=AiCampaignOnboardingResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(["founder"]))],
+    summary="AI-based campaign onboarding: synthesize and create a campaign directly in the founder's account",
+    description=(
+        "Accepts a natural-language prompt describing the campaign, required tester skills, perks/rewards, "
+        "and audience. Synthesizes all campaign fields and persists the campaign directly in the founder's account."
+    ),
+)
+def ai_onboard_campaign(
+    payload: AiCampaignOnboardingRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AiCampaignOnboardingResponse:
+    """Create a complete campaign in the founder's account directly from a single AI prompt."""
+    from app.services.ai_campaign_architect import (
+        _extract_startup_name_from_prompt,
+        _extract_url_from_prompt,
+        architect_campaign_from_prompt,
+        summarize_ai_onboarding_decisions,
+    )
+
+    startup_created = False
+    if payload.startup_id is not None:
+        startup = get_owned_startup(startup_id=payload.startup_id, user_id=current_user.id, db=db)
+    else:
+        startup = db.scalar(
+            select(Startup)
+            .where(Startup.owner_id == current_user.id)
+            .order_by(Startup.created_at.desc())
+        )
+        if startup is None:
+            founder_profile = db.scalar(
+                select(FounderProfile).where(FounderProfile.user_id == current_user.id)
+            )
+            resolved_name = (
+                (payload.startup_name or "").strip()
+                or (founder_profile.startup_name.strip() if founder_profile and founder_profile.startup_name else "")
+                or (_extract_startup_name_from_prompt(payload.prompt) or "")
+                or f"{current_user.full_name.strip()}'s Startup"
+            )[:150]
+            if len(resolved_name) < 2:
+                resolved_name = "My Startup"
+
+            startup_slug = generate_unique_startup_slug(name=resolved_name, db=db)
+            startup = Startup(
+                owner_id=current_user.id,
+                name=resolved_name,
+                slug=startup_slug,
+                description=founder_profile.startup_description if founder_profile else None,
+                industry=founder_profile.industry if founder_profile else None,
+                company_stage=founder_profile.company_stage if founder_profile else "MVP",
+                website_url=payload.product_url or (founder_profile.website_url if founder_profile else None),
+                city=founder_profile.city if founder_profile else None,
+                country=founder_profile.country if founder_profile else None,
+            )
+            db.add(startup)
+            db.flush()
+            startup_created = True
+
+    extracted_url = _extract_url_from_prompt(payload.prompt)
+    effective_url = payload.product_url or extracted_url or startup.website_url
+
+    draft = architect_campaign_from_prompt(
+        prompt=payload.prompt,
+        product_url=effective_url or "https://app.example.com",
+        startup_name=payload.startup_name or startup.name,
+        reward_preference=payload.reward_preference,
+    )
+    # Persist real URL only if one existed or was supplied; avoid persisting dummy placeholder URL
+    draft["product_url"] = effective_url
+
+    validated = CampaignCreateRequest(
+        title=draft["title"],
+        summary=draft.get("summary"),
+        description=draft.get("description"),
+        product_type=draft.get("product_type"),
+        product_url=draft.get("product_url"),
+        access_instructions=draft.get("access_instructions"),
+        testing_tasks=draft.get("testing_tasks", []),
+        screening_questions=draft.get("screening_questions", []),
+        target_audience=draft.get("target_audience", {}),
+        max_testers=draft.get("max_testers"),
+        application_deadline=draft.get("application_deadline"),
+        testing_start_date=draft.get("testing_start_date"),
+        testing_end_date=draft.get("testing_end_date"),
+        reward_type=draft.get("reward_type", REWARD_TYPE_UNPAID),
+        reward_amount=draft.get("reward_amount"),
+        reward_currency=draft.get("reward_currency"),
+        reward_description=draft.get("reward_description"),
+        reward_eligibility=draft.get("reward_eligibility"),
+    )
+
+    unique_slug = generate_unique_campaign_slug(
+        title=validated.title,
+        startup_id=startup.id,
+        db=db,
+    )
+
+    new_campaign = Campaign(
+        startup_id=startup.id,
+        title=validated.title,
+        slug=unique_slug,
+        summary=validated.summary,
+        description=validated.description,
+        product_type=validated.product_type,
+        product_url=validated.product_url,
+        access_instructions=validated.access_instructions,
+        testing_tasks=[t.model_dump() for t in validated.testing_tasks],
+        screening_questions=[q.model_dump() for q in validated.screening_questions],
+        target_audience=validated.target_audience.model_dump(),
+        max_testers=validated.max_testers,
+        application_deadline=validated.application_deadline,
+        testing_start_date=validated.testing_start_date,
+        testing_end_date=validated.testing_end_date,
+        reward_type=validated.reward_type,
+        reward_amount=validated.reward_amount,
+        reward_currency=validated.reward_currency,
+        reward_description=validated.reward_description,
+        reward_eligibility=validated.reward_eligibility,
+        status=CAMPAIGN_STATUS_DRAFT,
+        published_at=None,
+    )
+
+    db.add(new_campaign)
+    db.flush()
+
+    published = False
+    auto_publish_notice: Optional[str] = None
+    if payload.auto_publish:
+        # Ensure startup relationship & verification are loaded for publishing check
+        db.refresh(startup)
+        new_campaign.startup = startup
+        try:
+            validate_draft_for_publishing(new_campaign)
+            new_campaign.status = CAMPAIGN_STATUS_PUBLISHED
+            new_campaign.published_at = datetime.now(timezone.utc)
+            published = True
+        except HTTPException as exc:
+            auto_publish_notice = (
+                f"Campaign created as draft in your account, but could not auto-publish: {exc.detail}"
+            )
+
+    db.commit()
+    db.refresh(new_campaign)
+
+    logger.info(
+        "Founder %s AI-onboarded campaign '%s' [id=%s, status=%s, startup_created=%s]",
+        current_user.id,
+        new_campaign.title,
+        new_campaign.id,
+        new_campaign.status,
+        startup_created,
+    )
+
+    return AiCampaignOnboardingResponse(
+        campaign=new_campaign,
+        startup_id=startup.id,
+        startup_name=startup.name,
+        startup_created=startup_created,
+        engine_used=draft["engine_used"],
+        ai_summary_notes=summarize_ai_onboarding_decisions(draft),
+        published=published,
+        auto_publish_notice=auto_publish_notice,
     )

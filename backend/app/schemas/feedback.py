@@ -624,7 +624,7 @@ class ChangelogGenerateResponse(BaseModel):
 class CampaignArchitectTaskItem(BaseModel):
     id: str
     title: str
-    description: str
+    description: Optional[str] = ""
     is_required: bool = True
     order: int = 1
 
@@ -650,6 +650,7 @@ class CampaignAiArchitectRequest(BaseModel):
     prompt: str
     product_url: Optional[str] = None
     startup_name: Optional[str] = None
+    reward_preference: Optional[str] = None
 
 
 class CampaignAiArchitectResponse(BaseModel):
@@ -657,16 +658,17 @@ class CampaignAiArchitectResponse(BaseModel):
     summary: str
     description: str
     product_type: str
-    product_url: str
+    product_url: Optional[str] = None
     access_instructions: str
     testing_tasks: List[CampaignArchitectTaskItem]
     screening_questions: List[CampaignArchitectScreeningItem]
     target_audience: CampaignArchitectAudienceItem
     max_testers: int = 25
     reward_type: str = "monetary"
-    reward_amount: Optional[int] = 25
-    reward_currency: Optional[str] = "$"
+    reward_amount: Optional[float] = 25
+    reward_currency: Optional[str] = "USD"
     reward_description: Optional[str] = None
+    reward_eligibility: Optional[str] = None
     engine_used: str
     architected_at: datetime
 

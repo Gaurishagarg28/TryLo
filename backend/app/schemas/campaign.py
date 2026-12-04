@@ -406,3 +406,41 @@ class FounderAnalyticsOverviewResponse(BaseModel):
     top_performing_campaigns: List[Dict[str, Any]] = Field(default_factory=list)
 
 
+class AiCampaignOnboardingRequest(BaseModel):
+    """Request payload for 1-step AI-based campaign onboarding."""
+    prompt: str = Field(..., min_length=10, max_length=4000)
+    startup_id: Optional[uuid.UUID] = None
+    startup_name: Optional[str] = Field(None, max_length=150)
+    product_url: Optional[str] = None
+    reward_preference: Optional[str] = Field(None, pattern="^(auto|monetary|perk|unpaid)$")
+    auto_publish: bool = False
+
+    @field_validator("prompt")
+    @classmethod
+    def clean_prompt(cls, v: str) -> str:
+        trimmed = v.strip()
+        if len(trimmed) < 10:
+            raise ValueError("Please provide at least 10 characters describing your campaign, skills, and perks.")
+        if "<script" in trimmed.lower() or "</script" in trimmed.lower():
+            raise ValueError("HTML script tags are not permitted in prompt.")
+        return trimmed
+
+    @field_validator("product_url")
+    @classmethod
+    def check_url(cls, v: Optional[str]) -> Optional[str]:
+        return validate_product_url(v)
+
+
+class AiCampaignOnboardingResponse(BaseModel):
+    """Response returned after AI synthesizes and creates a campaign in the founder's account."""
+    campaign: CampaignResponse
+    startup_id: uuid.UUID
+    startup_name: str
+    startup_created: bool = False
+    engine_used: str
+    ai_summary_notes: List[str] = Field(default_factory=list)
+    published: bool = False
+    auto_publish_notice: Optional[str] = None
+
+
+

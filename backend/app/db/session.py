@@ -7,7 +7,7 @@ from sqlalchemy import create_engine, text, Engine
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.core.config import settings
+from app.core.config import settings, CANONICAL_DB_FILE
 
 logger = logging.getLogger("trylo.db")
 
@@ -15,10 +15,33 @@ _engine: Optional[Engine] = None
 _SessionFactory: Optional[sessionmaker[Session]] = None
 
 
+def _build_sqlite_engine(sqlite_uri: str) -> Engine:
+    """Create a SQLite engine with foreign keys and WAL concurrency pragmas enabled."""
+    from sqlalchemy import event
+
+    engine = create_engine(
+        sqlite_uri,
+        pool_pre_ping=True,
+        connect_args={"check_same_thread": False, "timeout": 10.0},
+    )
+
+    @event.listens_for(engine, "connect")
+    def set_sqlite_pragma(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.execute("PRAGMA busy_timeout=5000")
+        cursor.close()
+
+    return engine
+
+
 def get_engine() -> Optional[Engine]:
     """
     Get or initialize the SQLAlchemy engine.
     Lazy initialization ensures the app can start even if DATABASE_URL is not yet configured.
+    In development, falls back gracefully to local SQLite if remote PostgreSQL is unreachable.
     """
     global _engine, _SessionFactory
     if _engine is not None:
@@ -27,39 +50,38 @@ def get_engine() -> Optional[Engine]:
     if not settings.is_database_configured:
         return None
 
+    from app.db.base import Base
+    import app.models  # noqa: F401
+
     try:
-        connect_args: Dict[str, Any] = {}
-        if settings.SQLALCHEMY_DATABASE_URI.startswith("sqlite"):
-            connect_args["check_same_thread"] = False
-            connect_args["timeout"] = 10.0
-            _engine = create_engine(
-                settings.SQLALCHEMY_DATABASE_URI,
-                connect_args=connect_args,
-            )
-
-            # Enforce SQLite foreign keys, enable WAL journal mode and busy timeout for concurrent safety
-            from sqlalchemy import event
-
-            @event.listens_for(_engine, "connect")
-            def set_sqlite_pragma(dbapi_connection, connection_record):
-                cursor = dbapi_connection.cursor()
-                cursor.execute("PRAGMA foreign_keys=ON")
-                cursor.execute("PRAGMA journal_mode=WAL")
-                cursor.execute("PRAGMA synchronous=NORMAL")
-                cursor.execute("PRAGMA busy_timeout=5000")
-                cursor.close()
-
-            _engine = create_engine(
-                settings.SQLALCHEMY_DATABASE_URI,
+        db_uri = settings.SQLALCHEMY_DATABASE_URI
+        if db_uri.startswith("sqlite"):
+            _engine = _build_sqlite_engine(db_uri)
+        else:
+            pg_engine = create_engine(
+                db_uri,
                 pool_pre_ping=True,
                 pool_size=5,
                 max_overflow=10,
                 pool_timeout=10,
-                connect_args=connect_args,
+                connect_args={"connect_timeout": settings.DB_TIMEOUT_SECONDS},
             )
+            try:
+                Base.metadata.create_all(bind=pg_engine)
+                _engine = pg_engine
+            except Exception as pg_exc:
+                pg_engine.dispose()
+                if settings.APP_ENV != "production":
+                    fallback_uri = f"sqlite:///{CANONICAL_DB_FILE.as_posix()}"
+                    logger.warning(
+                        "Remote database unavailable (%s); falling back to local SQLite at %s.",
+                        type(pg_exc).__name__,
+                        CANONICAL_DB_FILE,
+                    )
+                    _engine = _build_sqlite_engine(fallback_uri)
+                else:
+                    raise
 
-        from app.db.base import Base
-        import app.models  # noqa: F401
         Base.metadata.create_all(bind=_engine)
 
         _SessionFactory = sessionmaker(autocommit=False, autoflush=False, bind=_engine)

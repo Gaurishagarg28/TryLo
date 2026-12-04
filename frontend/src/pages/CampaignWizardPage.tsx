@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useMyStartups } from '../context/useStartups';
 import {
   useCampaign,
@@ -8,6 +8,7 @@ import {
   usePublishCampaign,
   useArchitectCampaign,
 } from '../context/useCampaigns';
+import { AiCampaignOnboardingPanel } from '../components/campaigns/AiCampaignOnboardingPanel';
 import {
   ArrowLeft,
   ArrowRight,
@@ -83,8 +84,11 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
   myStartups,
 }) => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isEditing = !!initialCampaign;
   const campaignId = initialCampaign?.id;
+  const initialMode = !isEditing && searchParams.get('mode') === 'ai' ? 'ai' : 'manual';
+  const [creationMode, setCreationMode] = useState<'manual' | 'ai'>(initialMode);
 
   // Selected startup state
   const [selectedStartupId, setSelectedStartupId] = useState<string>(
@@ -237,6 +241,15 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
       if (res.reward_type) setRewardType(res.reward_type as RewardType);
       if (res.reward_amount !== null && res.reward_amount !== undefined) {
         setRewardAmount(String(res.reward_amount));
+      }
+      if (res.reward_currency) {
+        setRewardCurrency(res.reward_currency === '$' ? 'USD' : res.reward_currency);
+      }
+      if (res.reward_description !== undefined) {
+        setRewardDescription(res.reward_description || '');
+      }
+      if (res.reward_eligibility !== undefined) {
+        setRewardEligibility(res.reward_eligibility || '');
       }
 
       setAiSuccessMsg(`Campaign architected via ${res.engine_used}! All steps populated.`);
@@ -536,19 +549,92 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
             </p>
           </div>
 
-          {/* Quick Save Draft button always visible */}
-          <div className="flex items-center space-x-2">
+          {/* Quick Save Draft button always visible in manual mode */}
+          {creationMode === 'manual' && (
+            <div className="flex items-center space-x-2">
+              <button
+                type="button"
+                onClick={handleSaveDraft}
+                disabled={isSubmitting}
+                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3] transition-all shadow-xs disabled:opacity-50"
+              >
+                <Save className="h-3.5 w-3.5 text-[#087C80]" />
+                <span>{isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Save Draft'}</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Mode Switcher when creating a new campaign */}
+        {!isEditing && (
+          <div className="p-2 rounded-2xl bg-white border border-[#DCE7E3] grid grid-cols-1 sm:grid-cols-2 gap-2 shadow-2xs">
             <button
               type="button"
-              onClick={handleSaveDraft}
-              disabled={isSubmitting}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3] transition-all shadow-xs disabled:opacity-50"
+              id="mode-ai-onboarding-btn"
+              onClick={() => {
+                setCreationMode('ai');
+                setSearchParams({ mode: 'ai' }, { replace: true });
+              }}
+              className={`p-3 rounded-xl text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                creationMode === 'ai'
+                  ? 'bg-[#07545A] text-white shadow-xs'
+                  : 'bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35]'
+              }`}
             >
-              <Save className="h-3.5 w-3.5 text-[#087C80]" />
-              <span>{isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Save Draft'}</span>
+              <div className="flex items-center space-x-2.5">
+                <Sparkles className={`h-4 w-4 shrink-0 ${creationMode === 'ai' ? 'text-emerald-300' : 'text-[#087C80]'}`} />
+                <div>
+                  <span className="text-xs font-bold block">AI-Based Campaign Onboarding</span>
+                  <span className={`text-[11px] block ${creationMode === 'ai' ? 'text-teal-100' : 'text-[#52656B]'}`}>
+                    1 prompt &rarr; AI creates the campaign in your account
+                  </span>
+                </div>
+              </div>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase shrink-0 ${
+                  creationMode === 'ai'
+                    ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
+                    : 'bg-[#D7EFEB] text-[#07545A]'
+                }`}
+              >
+                Easy
+              </span>
+            </button>
+
+            <button
+              type="button"
+              id="mode-manual-wizard-btn"
+              onClick={() => {
+                setCreationMode('manual');
+                setSearchParams({}, { replace: true });
+              }}
+              className={`p-3 rounded-xl text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                creationMode === 'manual'
+                  ? 'bg-[#D7EFEB] text-[#07545A] border border-[#087C80]/40 shadow-2xs'
+                  : 'bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35]'
+              }`}
+            >
+              <div>
+                <span className="text-xs font-bold block">Manual 5-Step Wizard</span>
+                <span className="text-[11px] text-[#52656B] block">
+                  Configure overview, tasks, skills, perks &amp; dates step-by-step
+                </span>
+              </div>
             </button>
           </div>
-        </div>
+        )}
+
+        {!isEditing && creationMode === 'ai' ? (
+          <AiCampaignOnboardingPanel
+            startups={myStartups}
+            defaultStartupId={selectedStartupId}
+            onSwitchToManual={() => {
+              setCreationMode('manual');
+              setSearchParams({}, { replace: true });
+            }}
+          />
+        ) : (
+          <>
 
         {/* Editing Published Warning */}
         {isEditing && initialCampaign?.status === 'published' && (
@@ -1813,6 +1899,8 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               </div>
             </div>
           </div>
+        )}
+          </>
         )}
       </div>
     </div>

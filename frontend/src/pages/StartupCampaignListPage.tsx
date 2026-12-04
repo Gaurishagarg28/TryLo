@@ -26,6 +26,7 @@ import {
   Send,
   Users,
   TrendingUp,
+  Sparkles,
 } from 'lucide-react';
 import type { Campaign, CampaignStatus } from '../api/campaigns';
 import { CampaignAnalyticsModal } from '../components/campaigns/CampaignAnalyticsModal';
@@ -236,16 +237,26 @@ export const StartupCampaignListPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {startupId && (
-              <Link
-                to={`/founder/startups/${startupId}/campaigns/new`}
-                id="create-campaign-btn"
-                className="inline-flex items-center space-x-2 px-4.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Create Campaign</span>
-              </Link>
+              <>
+                <Link
+                  to={`/founder/startups/${startupId}/campaigns/ai-onboard`}
+                  id="ai-onboard-campaign-btn"
+                  className="inline-flex items-center space-x-2 px-4.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#07545A] to-[#087C80] hover:from-[#087C80] hover:to-[#07545A] text-white shadow-xs transition-all"
+                >
+                  <Sparkles className="h-4 w-4 text-emerald-300" />
+                  <span>AI Campaign Onboarding</span>
+                </Link>
+                <Link
+                  to={`/founder/startups/${startupId}/campaigns/new`}
+                  id="create-campaign-btn"
+                  className="inline-flex items-center space-x-2 px-4.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white hover:bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3] shadow-xs transition-all"
+                >
+                  <Plus className="h-4 w-4 text-[#087C80]" />
+                  <span>Manual Wizard</span>
+                </Link>
+              </>
             )}
           </div>
         </div>
@@ -362,13 +373,20 @@ export const StartupCampaignListPage: React.FC = () => {
               </p>
             </div>
             {startupId && (
-              <div>
+              <div className="flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  to={`/founder/startups/${startupId}/campaigns/new`}
+                  to={`/founder/startups/${startupId}/campaigns/ai-onboard`}
                   className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
                 >
-                  <Plus className="h-4 w-4" />
-                  <span>Launch Your First Campaign</span>
+                  <Sparkles className="h-4 w-4 text-emerald-300" />
+                  <span>Try AI Campaign Onboarding</span>
+                </Link>
+                <Link
+                  to={`/founder/startups/${startupId}/campaigns/new`}
+                  className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white hover:bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3] shadow-xs transition-all"
+                >
+                  <Plus className="h-4 w-4 text-[#087C80]" />
+                  <span>Manual Campaign Wizard</span>
                 </Link>
               </div>
             )}

@@ -17,6 +17,7 @@ import {
   Coins,
   Gift,
   ArrowRight,
+  Sparkles,
 } from 'lucide-react';
 import { StartupAvatar } from '../components/ui/StartupAvatar';
 import { StartupVerificationBadge } from '../components/ui/VerificationBadge';
@@ -249,14 +250,22 @@ export const StartupDetailPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                to={`/founder/startups/${startup.id}/campaigns/ai-onboard`}
+                id="detail-ai-onboard-campaign-btn"
+                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+                <span>AI Campaign Onboarding</span>
+              </Link>
               <Link
                 to={`/founder/startups/${startup.id}/campaigns/new`}
                 id="detail-create-campaign-btn"
-                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
+                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3] shadow-xs transition-all"
               >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Create Campaign</span>
+                <Plus className="h-3.5 w-3.5 text-[#087C80]" />
+                <span>Create Manually</span>
               </Link>
 
               {campaigns && campaigns.length > 0 && (

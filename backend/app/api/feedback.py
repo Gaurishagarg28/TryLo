@@ -1752,6 +1752,7 @@ def architect_campaign(
         prompt=payload.prompt,
         product_url=payload.product_url,
         startup_name=payload.startup_name,
+        reward_preference=payload.reward_preference,
     )
     return CampaignAiArchitectResponse(**result)
 
