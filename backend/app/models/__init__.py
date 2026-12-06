@@ -91,6 +91,10 @@ from app.models.tester_verification import (
     CERT_STATUS_REJECTED,
     ALLOWED_CERT_STATUSES,
 )
+from app.models.shadow_twin import (
+    ShadowTwinGraph,
+    ShadowBugReproduction,
+)
 
 __all__ = [
     "User",
@@ -169,4 +173,6 @@ __all__ = [
     "PAYOUT_STATUS_COMPLETED",
     "PAYOUT_STATUS_FAILED",
     "ALLOWED_PAYOUT_STATUSES",
+    "ShadowTwinGraph",
+    "ShadowBugReproduction",
 ]

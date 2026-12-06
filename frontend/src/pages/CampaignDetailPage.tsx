@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import type { CampaignStatus } from '../api/campaigns';
 import { StartupVerificationBadge } from '../components/ui/VerificationBadge';
+import { ShadowTwinGraphPanel } from '../components/campaigns/ShadowTwinGraphPanel';
 
 export const CampaignDetailPage: React.FC = () => {
   const { campaignId } = useParams<{ campaignId: string }>();
@@ -637,6 +638,12 @@ export const CampaignDetailPage: React.FC = () => {
             <p className="text-xs text-[#52656B] italic">No access instructions provided yet.</p>
           )}
         </div>
+
+        {/* Shadow-Twin Live Behavioral App Graph & Autonomous QA Swarm */}
+        <ShadowTwinGraphPanel
+          campaignId={campaign.id}
+          defaultUrl={campaign.product_url}
+        />
 
         {/* Metadata Footer */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-[#52656B] px-2">

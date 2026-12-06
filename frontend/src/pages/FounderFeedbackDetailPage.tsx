@@ -41,6 +41,7 @@ import {
 import { TimestampedVideoPlayer } from '../components/feedback/TimestampedVideoPlayer';
 import { AiTriageCard } from '../components/feedback/AiTriageCard';
 import { AiProofSentinelCard } from '../components/feedback/AiProofSentinelCard';
+import { ShadowReproCard } from '../components/feedback/ShadowReproCard';
 
 export const FounderFeedbackDetailPage: React.FC = () => {
   const { feedbackId } = useParams<{ feedbackId: string }>();
@@ -722,6 +723,9 @@ export const FounderFeedbackDetailPage: React.FC = () => {
 
         {/* AI Tester Proof Attestation & Anti-Fraud Sentinel */}
         <AiProofSentinelCard feedbackId={feedback.id} />
+
+        {/* Shadow-Twin Autonomous Sandbox Bug Reproducer */}
+        <ShadowReproCard feedbackId={feedback.id} />
 
 
         {/* Tester Credibility & Recognition Card */}
