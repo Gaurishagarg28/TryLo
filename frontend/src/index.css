@@ -131,6 +131,21 @@ body {
   }
 }
 
+@keyframes trylo-card-deal {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--deal-x, 0px), var(--deal-y, -48px), 0) rotate(var(--deal-rot, -6deg)) scale(0.84);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(calc(var(--deal-x, 0px) * -0.05), 4px, 0) rotate(calc(var(--deal-rot, 0deg) * -0.15)) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1);
+  }
+}
+
 .animate-stage-enter {
   animation: trylo-stage-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -147,6 +162,10 @@ body {
   animation: trylo-flow-sheen 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+.animate-card-deal {
+  animation: trylo-card-deal 0.68s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-float-reverse,
@@ -154,7 +173,8 @@ body {
   .animate-stage-enter,
   .animate-panel-swap,
   .animate-arrow-nudge,
-  .animate-flow-sheen {
+  .animate-flow-sheen,
+  .animate-card-deal {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;

@@ -353,32 +353,6 @@ export const IndiaStartupMap: React.FC = () => {
                       strokeWidth={isCompactState ? 1 : 1.5}
                       className="transition-all duration-200"
                     />
-                    {/* Badge displaying count if state has active startups */}
-                    {count > 0 && (
-                      <g transform={`translate(${cx}, ${cy - dotRadius - 6})`}>
-                        <rect
-                          x={-8}
-                          y={-7}
-                          width={16}
-                          height={11}
-                          rx={5.5}
-                          fill="#102A35"
-                          stroke="#FFFFFF"
-                          strokeWidth="0.8"
-                        />
-                        <text
-                          x={0}
-                          y={1}
-                          textAnchor="middle"
-                          fill="#FFFFFF"
-                          fontSize="7.5"
-                          fontWeight="bold"
-                          fontFamily="sans-serif"
-                        >
-                          {count}
-                        </text>
-                      </g>
-                    )}
                   </g>
                 );
               })}

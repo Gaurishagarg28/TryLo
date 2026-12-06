@@ -11,6 +11,10 @@ import {
   Coins,
   Gift,
   CheckCircle2,
+  Compass,
+  Lock,
+  Unlock,
+  RotateCcw,
 } from 'lucide-react';
 import { Container } from '../components/ui/Container';
 import { Card } from '../components/ui/Card';
@@ -27,6 +31,36 @@ import { usePublicStartups } from '../context/useStartups';
 export const LandingPage: React.FC = () => {
   const location = useLocation();
   const [perspective, setPerspective] = useState<'startups' | 'testers'>('startups');
+  const [isDiscoveryUnlocked, setIsDiscoveryUnlocked] = useState(false);
+  const [dealCycle, setDealCycle] = useState(0);
+
+  const handleUnlockDiscovery = () => {
+    setIsDiscoveryUnlocked(true);
+    setDealCycle((prev) => prev + 1);
+  };
+
+  const handleReplayDeal = () => {
+    setIsDiscoveryUnlocked(false);
+    window.setTimeout(() => {
+      setIsDiscoveryUnlocked(true);
+      setDealCycle((prev) => prev + 1);
+    }, 260);
+  };
+
+  const getCardDealStyle = (idx: number, baseDelayMs = 0): React.CSSProperties => {
+    const col = idx % 3;
+    const row = Math.floor(idx / 3);
+    const dealX = col === 0 ? '115px' : col === 2 ? '-115px' : '0px';
+    const dealY = row === 0 ? '-48px' : '-165px';
+    const dealRot = col === 0 ? '-9deg' : col === 2 ? '9deg' : '2.5deg';
+
+    return {
+      '--deal-x': dealX,
+      '--deal-y': dealY,
+      '--deal-rot': dealRot,
+      animationDelay: `${baseDelayMs + idx * 85}ms`,
+    } as React.CSSProperties;
+  };
 
   useEffect(() => {
     const handleSwitch = (tab: 'startups' | 'testers') => {
@@ -118,281 +152,356 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* =========================================================================
-          SECTION 4: STARTUP DISCOVERY (REAL BACKEND STARTUP DIRECTORY)
+          SECTIONS 4 & 5: DISCOVER STARTUPS & FEATURED CAMPAIGNS (UNLOCK + CARD DEAL)
           ========================================================================= */}
-      <section className="relative scroll-mt-24 mt-12 sm:mt-16" id="discover-startups">
-        <Container size="xl" className="space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#102A35] tracking-tight">
-                Discover Startups Building{' '}
-                <span className="text-[#087C80]">What's Next</span>
-              </h2>
-              <p className="text-sm sm:text-base text-[#52656B] leading-relaxed">
-                Connect with visionary founders and discover breakthrough products actively recruiting beta testers.
+      <div className="relative mt-12 sm:mt-16" id="discover-startups">
+        {/* Floating Discover Tab Overlay when locked */}
+        <div
+          className={`absolute inset-0 z-20 flex items-center justify-center px-4 transition-all duration-500 ease-out ${
+            isDiscoveryUnlocked
+              ? 'opacity-0 scale-95 pointer-events-none'
+              : 'opacity-100 scale-100'
+          }`}
+        >
+          <div className="rounded-3xl bg-white/95 backdrop-blur-md border border-[#BCE1DA] p-7 sm:p-9 shadow-2xl max-w-md w-full text-center space-y-5">
+            <div className="mx-auto h-12 w-12 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#087C80]">
+              <Compass className="h-6 w-6" />
+            </div>
+
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F6F5ED] border border-[#DCE7E3] text-[11px] font-bold uppercase tracking-wider text-[#07545A]">
+                <Lock className="h-3 w-3 text-[#087C80]" />
+                <span>
+                  {startupsData?.total || featuredStartups.length} Startups &bull;{' '}
+                  {campaignsData?.total || featuredCampaigns.length} Campaigns
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-extrabold text-[#102A35] tracking-tight">
+                Discover Live Startups &amp; Beta Campaigns
+              </h3>
+              <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
+                Reveal startups actively recruiting testers and explore open beta testing campaigns across India.
               </p>
             </div>
 
-            <Link
-              to="/register?role=founder"
-              className="inline-flex items-center space-x-1.5 text-sm font-semibold text-[#087C80] hover:text-[#07545A] transition-colors shrink-0"
+            <button
+              type="button"
+              onClick={handleUnlockDiscovery}
+              className="group inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#087C80] hover:bg-[#07545A] text-white text-sm font-bold shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
             >
-              <span>List Your Startup</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+              <Unlock className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
+              <span>Discover</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
           </div>
+        </div>
 
-          {startupsLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="h-52 rounded-3xl bg-white border border-[#DCE7E3] animate-pulse p-6"
-                />
-              ))}
-            </div>
-          ) : featuredStartups.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {featuredStartups.map((st) => {
-                const location = [st.city, st.state].filter(Boolean).join(', ');
-                return (
-                  <Card
-                    key={st.id}
-                    variant="interactive"
-                    className="p-6 flex flex-col justify-between space-y-4 rounded-3xl border-[#DCE7E3] hover:border-[#087C80]/40 hover:shadow-lg transition-all"
+        {/* Background Layer: Blurred until unlocked, then deals cards cleanly */}
+        <div
+          className={`space-y-12 sm:space-y-16 transition-all duration-700 ease-out ${
+            isDiscoveryUnlocked
+              ? 'blur-0 scale-100 opacity-100'
+              : 'blur-[7px] scale-[0.985] opacity-65 pointer-events-none select-none'
+          }`}
+          aria-hidden={!isDiscoveryUnlocked}
+        >
+          {/* SECTION 4: STARTUP DISCOVERY (REAL BACKEND STARTUP DIRECTORY) */}
+          <section className="relative scroll-mt-24">
+            <Container size="xl" className="space-y-10">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-2 max-w-2xl">
+                  <h2 className="text-3xl sm:text-4xl font-extrabold text-[#102A35] tracking-tight">
+                    Discover Startups Building{' '}
+                    <span className="text-[#087C80]">What's Next</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#52656B] leading-relaxed">
+                    Connect with visionary founders and discover breakthrough products actively recruiting beta testers.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-4 shrink-0">
+                  {isDiscoveryUnlocked && (
+                    <button
+                      type="button"
+                      onClick={handleReplayDeal}
+                      className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#52656B] hover:text-[#087C80] transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>Re-deal</span>
+                    </button>
+                  )}
+                  <Link
+                    to="/register?role=founder"
+                    className="inline-flex items-center space-x-1.5 text-sm font-semibold text-[#087C80] hover:text-[#07545A] transition-colors shrink-0"
                   >
-                    <div className="space-y-3">
-                      <div className="flex items-start gap-3.5">
-                        {st.logo_url ? (
-                          <img
-                            src={st.logo_url}
-                            alt={`${st.name} logo`}
-                            className="h-12 w-12 rounded-xl object-cover border border-[#DCE7E3] bg-white shrink-0"
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = 'none';
-                            }}
-                          />
-                        ) : (
-                          <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[#D7EFEB] to-[#A5E1D8] text-[#087C80] font-bold text-base flex items-center justify-center border border-[#BCE1DA] shrink-0">
-                            {st.name.slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <Link
-                            to={`/startups/${st.slug}`}
-                            className="text-base font-bold text-[#102A35] hover:text-[#087C80] transition-colors block truncate"
-                          >
-                            {st.name}
-                          </Link>
-                          {st.industry && (
-                            <span className="text-[11px] font-semibold text-[#087C80] block truncate">
-                              {st.industry}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                    <span>List Your Startup</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
 
-                      {st.tagline ? (
-                        <p className="text-xs sm:text-sm text-[#52656B] line-clamp-2 leading-relaxed">
-                          {st.tagline}
-                        </p>
-                      ) : (
-                        <p className="text-xs sm:text-sm text-[#52656B] italic">
-                          Innovating in {st.industry || 'technology'}.
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="pt-3 border-t border-[#DCE7E3] flex items-center justify-between text-xs">
-                      {location ? (
-                        <span className="inline-flex items-center space-x-1 text-[#52656B] truncate max-w-[170px]">
-                          <MapPin className="h-3 w-3 text-[#087C80] shrink-0" />
-                          <span className="truncate">{location}</span>
-                        </span>
-                      ) : (
-                        <span className="text-[#52656B]">Pan-India</span>
-                      )}
-
-                      <Link
-                        to={`/startups/${st.slug}`}
-                        className="inline-flex items-center space-x-1 font-semibold text-[#087C80] hover:text-[#07545A] transition-colors"
+              {startupsLoading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {[1, 2, 3].map((n) => (
+                    <div
+                      key={n}
+                      className="h-52 rounded-3xl bg-white border border-[#DCE7E3] animate-pulse p-6"
+                    />
+                  ))}
+                </div>
+              ) : featuredStartups.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {featuredStartups.map((st, idx) => {
+                    const location = [st.city, st.state].filter(Boolean).join(', ');
+                    return (
+                      <div
+                        key={isDiscoveryUnlocked ? `${dealCycle}-${st.id}` : st.id}
+                        style={isDiscoveryUnlocked ? getCardDealStyle(idx, 0) : undefined}
+                        className={isDiscoveryUnlocked ? 'animate-card-deal h-full' : 'h-full'}
                       >
-                        <span>View Startup</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          ) : (
-            /* Graceful Empty State */
-            <div className="rounded-3xl border border-[#DCE7E3] bg-white p-8 sm:p-12 text-center max-w-lg mx-auto space-y-4 shadow-xs">
-              <div className="mx-auto h-12 w-12 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#087C80]">
-                <Building2 className="h-6 w-6" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-base sm:text-lg font-bold text-[#102A35]">
-                  Startups Registering Daily
-                </h3>
-                <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
-                  Be among the pioneering wave of founders listing their product profile and recruiting community beta testers.
-                </p>
-              </div>
-              <div className="pt-2">
-                <Link to="/register?role=founder">
-                  <Button variant="primary" size="md">
-                    Register Your Startup
-                  </Button>
+                        <Card
+                          variant="interactive"
+                          className="h-full p-6 flex flex-col justify-between space-y-4 rounded-3xl border-[#DCE7E3] hover:border-[#087C80]/40 hover:shadow-lg transition-all"
+                        >
+                          <div className="space-y-3">
+                            <div className="flex items-start gap-3.5">
+                              {st.logo_url ? (
+                                <img
+                                  src={st.logo_url}
+                                  alt={`${st.name} logo`}
+                                  className="h-12 w-12 rounded-xl object-cover border border-[#DCE7E3] bg-white shrink-0"
+                                  onError={(e) => {
+                                    (e.target as HTMLElement).style.display = 'none';
+                                  }}
+                                />
+                              ) : (
+                                <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[#D7EFEB] to-[#A5E1D8] text-[#087C80] font-bold text-base flex items-center justify-center border border-[#BCE1DA] shrink-0">
+                                  {st.name.slice(0, 2).toUpperCase()}
+                                </div>
+                              )}
+                              <div className="flex-1 min-w-0">
+                                <Link
+                                  to={`/startups/${st.slug}`}
+                                  className="text-base font-bold text-[#102A35] hover:text-[#087C80] transition-colors block truncate"
+                                >
+                                  {st.name}
+                                </Link>
+                                {st.industry && (
+                                  <span className="text-[11px] font-semibold text-[#087C80] block truncate">
+                                    {st.industry}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {st.tagline ? (
+                              <p className="text-xs sm:text-sm text-[#52656B] line-clamp-2 leading-relaxed">
+                                {st.tagline}
+                              </p>
+                            ) : (
+                              <p className="text-xs sm:text-sm text-[#52656B] italic">
+                                Innovating in {st.industry || 'technology'}.
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="pt-3 border-t border-[#DCE7E3] flex items-center justify-between text-xs">
+                            {location ? (
+                              <span className="inline-flex items-center space-x-1 text-[#52656B] truncate max-w-[170px]">
+                                <MapPin className="h-3 w-3 text-[#087C80] shrink-0" />
+                                <span className="truncate">{location}</span>
+                              </span>
+                            ) : (
+                              <span className="text-[#52656B]">Pan-India</span>
+                            )}
+
+                            <Link
+                              to={`/startups/${st.slug}`}
+                              className="inline-flex items-center space-x-1 font-semibold text-[#087C80] hover:text-[#07545A] transition-colors"
+                            >
+                              <span>View Startup</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                          </div>
+                        </Card>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                /* Graceful Empty State */
+                <div className="rounded-3xl border border-[#DCE7E3] bg-white p-8 sm:p-12 text-center max-w-lg mx-auto space-y-4 shadow-xs">
+                  <div className="mx-auto h-12 w-12 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#087C80]">
+                    <Building2 className="h-6 w-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base sm:text-lg font-bold text-[#102A35]">
+                      Startups Registering Daily
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
+                      Be among the pioneering wave of founders listing their product profile and recruiting community beta testers.
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <Link to="/register?role=founder">
+                      <Button variant="primary" size="md">
+                        Register Your Startup
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </Container>
+          </section>
+
+          {/* SECTION 5: FEATURED CAMPAIGNS (TESTING OPPORTUNITIES) */}
+          <section className="relative">
+            <Container size="xl" className="space-y-10">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-2 max-w-2xl">
+                  <h2 className="text-3xl sm:text-4xl font-extrabold text-[#102A35] tracking-tight">
+                    Featured Beta <span className="text-[#087C80]">Campaigns</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#52656B] leading-relaxed">
+                    Test unreleased software, complete guided tasks, and share actionable feedback directly with founding teams.
+                  </p>
+                </div>
+
+                <Link
+                  to="/tester/discover"
+                  className="inline-flex items-center space-x-1.5 text-sm font-semibold text-[#087C80] hover:text-[#07545A] transition-colors shrink-0"
+                >
+                  <span>Browse All Open Campaigns</span>
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-            </div>
-          )}
-        </Container>
-      </section>
 
-      {/* =========================================================================
-          SECTION 5: FEATURED CAMPAIGNS (TESTING OPPORTUNITIES)
-          ========================================================================= */}
-      <section className="relative mt-12 sm:mt-16">
-        <Container size="xl" className="space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#102A35] tracking-tight">
-                Featured Beta <span className="text-[#087C80]">Campaigns</span>
-              </h2>
-              <p className="text-sm sm:text-base text-[#52656B] leading-relaxed">
-                Test unreleased software, complete guided tasks, and share actionable feedback directly with founding teams.
-              </p>
-            </div>
+              {campaignsLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {[1, 2, 3].map((n) => (
+                    <div
+                      key={n}
+                      className="h-64 rounded-3xl bg-white border border-[#DCE7E3] animate-pulse p-6 space-y-4"
+                    />
+                  ))}
+                </div>
+              ) : featuredCampaigns.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {featuredCampaigns.map((camp, idx) => {
+                    const campaignLink =
+                      camp.startup_slug && camp.slug
+                        ? `/campaigns/${camp.startup_slug}/${camp.slug}`
+                        : `/campaigns/p/${camp.id}`;
 
-            <Link
-              to="/tester/discover"
-              className="inline-flex items-center space-x-1.5 text-sm font-semibold text-[#087C80] hover:text-[#07545A] transition-colors shrink-0"
-            >
-              <span>Browse All Open Campaigns</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          {campaignsLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="h-64 rounded-3xl bg-white border border-[#DCE7E3] animate-pulse p-6 space-y-4"
-                />
-              ))}
-            </div>
-          ) : featuredCampaigns.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {featuredCampaigns.map((camp) => {
-                const campaignLink =
-                  camp.startup_slug && camp.slug
-                    ? `/campaigns/${camp.startup_slug}/${camp.slug}`
-                    : `/campaigns/p/${camp.id}`;
-
-                return (
-                  <Card
-                    key={camp.id}
-                    variant="interactive"
-                    className="p-6 flex flex-col justify-between space-y-4 rounded-3xl border-[#DCE7E3] hover:border-[#087C80]/40 hover:shadow-lg transition-all"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#087C80] uppercase tracking-wider">
-                          {camp.product_type || 'Software Beta'}
-                        </span>
-                        {camp.reward_type === 'monetary' && camp.reward_amount ? (
-                          <Badge variant="teal" size="sm">
-                            <Coins className="h-3 w-3 mr-1" />
-                            <span>
-                              {camp.reward_currency || '$'}
-                              {camp.reward_amount}
-                            </span>
-                          </Badge>
-                        ) : camp.reward_type === 'perk' ? (
-                          <Badge variant="aqua" size="sm" className="shrink-0">
-                            <Gift className="h-3 w-3 mr-1" />
-                            <span>Perks</span>
-                          </Badge>
-                        ) : null}
-                      </div>
-
-                      <div className="space-y-1">
-                        <Link
-                          to={campaignLink}
-                          className="text-base font-bold text-[#102A35] hover:text-[#087C80] transition-colors line-clamp-1"
+                    return (
+                      <div
+                        key={isDiscoveryUnlocked ? `${dealCycle}-${camp.id}` : camp.id}
+                        style={isDiscoveryUnlocked ? getCardDealStyle(idx, 160) : undefined}
+                        className={isDiscoveryUnlocked ? 'animate-card-deal h-full' : 'h-full'}
+                      >
+                        <Card
+                          variant="interactive"
+                          className="h-full p-6 flex flex-col justify-between space-y-4 rounded-3xl border-[#DCE7E3] hover:border-[#087C80]/40 hover:shadow-lg transition-all"
                         >
-                          {camp.title}
-                        </Link>
-                        <p className="text-xs font-medium text-[#52656B]">
-                          by {camp.startup_name}
-                        </p>
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-[#087C80] uppercase tracking-wider">
+                                {camp.product_type || 'Software Beta'}
+                              </span>
+                              {camp.reward_type === 'monetary' && camp.reward_amount ? (
+                                <Badge variant="teal" size="sm">
+                                  <Coins className="h-3 w-3 mr-1" />
+                                  <span>
+                                    {camp.reward_currency || '$'}
+                                    {camp.reward_amount}
+                                  </span>
+                                </Badge>
+                              ) : camp.reward_type === 'perk' ? (
+                                <Badge variant="aqua" size="sm" className="shrink-0">
+                                  <Gift className="h-3 w-3 mr-1" />
+                                  <span>Perks</span>
+                                </Badge>
+                              ) : null}
+                            </div>
+
+                            <div className="space-y-1">
+                              <Link
+                                to={campaignLink}
+                                className="text-base font-bold text-[#102A35] hover:text-[#087C80] transition-colors line-clamp-1"
+                              >
+                                {camp.title}
+                              </Link>
+                              <p className="text-xs font-medium text-[#52656B]">
+                                by {camp.startup_name}
+                              </p>
+                            </div>
+
+                            {camp.summary && (
+                              <p className="text-xs text-[#52656B] line-clamp-2 leading-relaxed">
+                                {camp.summary}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="pt-3 border-t border-[#DCE7E3] space-y-3">
+                            <div className="flex items-center justify-between text-[11px] text-[#52656B]">
+                              <span>
+                                {camp.testing_tasks?.length || 0} testing task
+                                {camp.testing_tasks?.length === 1 ? '' : 's'}
+                              </span>
+                              {camp.application_deadline && (
+                                <span className="inline-flex items-center space-x-1">
+                                  <Calendar className="h-3 w-3 text-[#087C80]" />
+                                  <span>
+                                    Due {new Date(camp.application_deadline).toLocaleDateString()}
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+
+                            <Link to={campaignLink} className="block">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="w-full rounded-xl"
+                                rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                              >
+                                View Campaign
+                              </Button>
+                            </Link>
+                          </div>
+                        </Card>
                       </div>
-
-                      {camp.summary && (
-                        <p className="text-xs text-[#52656B] line-clamp-2 leading-relaxed">
-                          {camp.summary}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="pt-3 border-t border-[#DCE7E3] space-y-3">
-                      <div className="flex items-center justify-between text-[11px] text-[#52656B]">
-                        <span>
-                          {camp.testing_tasks?.length || 0} testing task
-                          {camp.testing_tasks?.length === 1 ? '' : 's'}
-                        </span>
-                        {camp.application_deadline && (
-                          <span className="inline-flex items-center space-x-1">
-                            <Calendar className="h-3 w-3 text-[#087C80]" />
-                            <span>
-                              Due {new Date(camp.application_deadline).toLocaleDateString()}
-                            </span>
-                          </span>
-                        )}
-                      </div>
-
-                      <Link to={campaignLink} className="block">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="w-full rounded-xl"
-                          rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-                        >
-                          View Campaign
-                        </Button>
-                      </Link>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-3xl border border-[#DCE7E3] bg-white p-8 sm:p-12 text-center max-w-lg mx-auto space-y-4 shadow-xs">
-              <div className="mx-auto h-12 w-12 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#087C80]">
-                <Sparkles className="h-6 w-6" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-base sm:text-lg font-bold text-[#102A35]">
-                  No Public Campaigns Active Yet
-                </h3>
-                <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
-                  Founders are actively preparing new beta test programs. Launch the first campaign or check back soon!
-                </p>
-              </div>
-              <div className="pt-2">
-                <Link to="/register?role=founder">
-                  <Button variant="primary" size="md">
-                    Launch a Campaign
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          )}
-        </Container>
-      </section>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="rounded-3xl border border-[#DCE7E3] bg-white p-8 sm:p-12 text-center max-w-lg mx-auto space-y-4 shadow-xs">
+                  <div className="mx-auto h-12 w-12 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#087C80]">
+                    <Sparkles className="h-6 w-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base sm:text-lg font-bold text-[#102A35]">
+                      No Public Campaigns Active Yet
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
+                      Founders are actively preparing new beta test programs. Launch the first campaign or check back soon!
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <Link to="/register?role=founder">
+                      <Button variant="primary" size="md">
+                        Launch a Campaign
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </Container>
+          </section>
+        </div>
+      </div>
 
       {/* =========================================================================
           SECTION 6: HOW TRYLO WORKS (STEP BY STEP WORKFLOW)
