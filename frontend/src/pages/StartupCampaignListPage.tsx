@@ -447,7 +447,7 @@ export const StartupCampaignListPage: React.FC = () => {
                     {campaign.reward_type === 'perk' && (
                       <span className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
                         <Gift className="h-3.5 w-3.5 text-[#087C80]" />
-                        <span>Perk Reward</span>
+                        <span>Perks</span>
                       </span>
                     )}
                     {campaign.reward_type === 'unpaid' && (

@@ -312,9 +312,9 @@ export const LandingPage: React.FC = () => {
                             </span>
                           </Badge>
                         ) : camp.reward_type === 'perk' ? (
-                          <Badge variant="aqua" size="sm">
+                          <Badge variant="aqua" size="sm" className="shrink-0">
                             <Gift className="h-3 w-3 mr-1" />
-                            <span>{camp.reward_description || 'Perk & License'}</span>
+                            <span>Perks</span>
                           </Badge>
                         ) : null}
                       </div>

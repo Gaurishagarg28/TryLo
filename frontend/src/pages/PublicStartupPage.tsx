@@ -198,9 +198,9 @@ export const PublicStartupPage: React.FC = () => {
                           <span>{camp.reward_currency || '$'}{camp.reward_amount}</span>
                         </Badge>
                       ) : camp.reward_type === 'perk' ? (
-                        <Badge variant="aqua" size="sm">
+                        <Badge variant="aqua" size="sm" className="shrink-0">
                           <Gift className="h-3 w-3 mr-1" />
-                          <span>Perk</span>
+                          <span>Perks</span>
                         </Badge>
                       ) : null}
                     </div>

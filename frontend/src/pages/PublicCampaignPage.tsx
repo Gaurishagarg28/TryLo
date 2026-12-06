@@ -146,14 +146,14 @@ export const PublicCampaignPage: React.FC = () => {
                 </div>
               )}
               {campaign.reward_type === 'perk' && (
-                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-0.5 shadow-xs">
+                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 max-w-xs sm:max-w-sm text-left sm:text-center space-y-1 shadow-xs">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-amber-800 block">
-                    Perk
+                    Perks
                   </span>
-                  <span className="text-xs font-bold text-amber-900 flex items-center justify-center space-x-1">
-                    <Gift className="h-3.5 w-3.5 text-amber-600" />
+                  <div className="text-xs font-bold text-amber-900 flex items-start sm:justify-center gap-1.5 leading-relaxed">
+                    <Gift className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
                     <span>{campaign.reward_description || 'Exclusive Perk'}</span>
-                  </span>
+                  </div>
                 </div>
               )}
               {campaign.reward_type === 'unpaid' && (

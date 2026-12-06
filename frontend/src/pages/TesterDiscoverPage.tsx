@@ -591,7 +591,7 @@ const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, isApplied }) => {
           {campaign.reward_type === 'perk' && (
             <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
               <Gift className="h-3 w-3 text-amber-600" />
-              <span>Perk Reward</span>
+              <span>Perks</span>
             </span>
           )}
           {campaign.reward_type === 'unpaid' && (

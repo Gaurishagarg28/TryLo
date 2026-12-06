@@ -326,7 +326,7 @@ export const StartupDetailPage: React.FC = () => {
                     {camp.reward_type === 'perk' && (
                       <span className="text-xs text-[#087C80] font-semibold flex items-center space-x-1">
                         <Gift className="h-3.5 w-3.5" />
-                        <span>Perk</span>
+                        <span>Perks</span>
                       </span>
                     )}
                     <Link

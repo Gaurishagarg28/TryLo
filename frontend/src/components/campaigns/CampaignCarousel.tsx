@@ -157,7 +157,7 @@ export const CampaignCarousel: React.FC = () => {
               {currentCampaign.reward_type === 'perk' && (
                 <Badge variant="warning" size="sm">
                   <Gift className="h-3 w-3 mr-1" />
-                  <span>Perk &amp; License</span>
+                  <span>Perks</span>
                 </Badge>
               )}
 

@@ -374,9 +374,12 @@ export const TesterApplicationsPage: React.FC = () => {
                     )}
 
                     {app.reward_type === 'perk' && (
-                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                      <span
+                        title={app.reward_description || undefined}
+                        className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold"
+                      >
                         <Gift className="h-3 w-3 text-amber-600" />
-                        <span>Perk: {app.reward_description || 'Product Access'}</span>
+                        <span>Perks</span>
                       </span>
                     )}
 
