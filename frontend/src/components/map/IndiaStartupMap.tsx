@@ -50,17 +50,20 @@ export const IndiaStartupMap: React.FC = () => {
   // Cards to display in the state panel strictly derived from database
   const displayCards = selectedState
     ? realStartups.map((s) => {
+        const trimmedLogo = s.logo_url?.trim() || '';
         const hasValidLogo = Boolean(
-          s.logo_url &&
-          s.logo_url.trim() &&
-          (s.logo_url.startsWith('http://') || s.logo_url.startsWith('https://')) &&
-          !s.logo_url.includes('phototourl.com') &&
-          !s.logo_url.includes('example.com')
+          trimmedLogo &&
+          (trimmedLogo.startsWith('http://') ||
+            trimmedLogo.startsWith('https://') ||
+            trimmedLogo.startsWith('/')) &&
+          !trimmedLogo.includes('phototourl.com') &&
+          !trimmedLogo.includes('example.com')
         );
         return {
+          id: s.id,
           name: s.name,
           category: s.industry || 'Technology',
-          image: hasValidLogo ? s.logo_url : null,
+          image: hasValidLogo ? trimmedLogo : null,
           slug: s.slug,
         };
       })
@@ -185,40 +188,47 @@ export const IndiaStartupMap: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {displayCards
                     .slice(carouselIndex, carouselIndex + 4)
-                    .map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-xl border border-[#DCE7E3] bg-[#F6F5ED]/40 hover:bg-white hover:border-[#087C80] transition-all p-2 flex flex-col justify-between group"
-                      >
-                        <div className="aspect-square w-full rounded-lg overflow-hidden mb-1.5 flex items-center justify-center">
-                          <StartupAvatar
-                            name={item.name}
-                            category={item.category}
-                            logoUrl={item.image}
-                            size="fill"
-                            shape="square"
-                            className="w-full h-full group-hover:scale-105 transition-transform duration-300"
-                          />
-                        </div>
-                        <div className="space-y-0.5">
-                          {item.slug ? (
-                            <Link
-                              to={`/startups/${item.slug}`}
-                              className="block font-bold text-xs text-[#102A35] hover:text-[#087C80] truncate"
-                            >
-                              {item.name}
-                            </Link>
-                          ) : (
-                            <span className="block font-bold text-xs text-[#102A35] truncate">
+                    .map((item) => {
+                      const cardContent = (
+                        <>
+                          <div className="aspect-square w-full rounded-lg overflow-hidden mb-1.5 flex items-center justify-center bg-white border border-[#DCE7E3]/70">
+                            <StartupAvatar
+                              name={item.name}
+                              category={item.category}
+                              logoUrl={item.image}
+                              size="fill"
+                              shape="square"
+                              className="w-full h-full group-hover:scale-105 transition-transform duration-300"
+                            />
+                          </div>
+                          <div className="space-y-0.5">
+                            <span className="block font-bold text-xs text-[#102A35] group-hover:text-[#087C80] truncate">
                               {item.name}
                             </span>
-                          )}
-                          <span className="block text-[10px] text-[#52656B] truncate">
-                            {item.category}
-                          </span>
+                            <span className="block text-[10px] text-[#52656B] truncate">
+                              {item.category}
+                            </span>
+                          </div>
+                        </>
+                      );
+
+                      return item.slug ? (
+                        <Link
+                          key={item.id || item.slug}
+                          to={`/startups/${item.slug}`}
+                          className="rounded-xl border border-[#DCE7E3] bg-[#F6F5ED]/40 hover:bg-white hover:border-[#087C80] transition-all p-2 flex flex-col justify-between group"
+                        >
+                          {cardContent}
+                        </Link>
+                      ) : (
+                        <div
+                          key={item.id || item.name}
+                          className="rounded-xl border border-[#DCE7E3] bg-[#F6F5ED]/40 p-2 flex flex-col justify-between group"
+                        >
+                          {cardContent}
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                 </div>
               ) : (
                 <div className="py-4 text-center space-y-2">
