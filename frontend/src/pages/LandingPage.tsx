@@ -18,6 +18,7 @@ import { Container } from '../components/ui/Container';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { BrandIcon } from '../components/ui/BrandLogo';
 import { HeroSection } from '../components/home/HeroSection';
 import { IndiaStartupMap } from '../components/map/IndiaStartupMap';
 import { ServicesSection } from '../components/home/ServicesSection';
@@ -651,8 +652,8 @@ export const LandingPage: React.FC = () => {
               <div className="lg:col-span-5 relative flex justify-center">
                 <div className="relative p-6 rounded-3xl bg-white border border-[#DCE7E3] shadow-lg max-w-sm w-full space-y-4">
                   <div className="flex items-center space-x-3 pb-3 border-b border-[#DCE7E3]">
-                    <div className="h-10 w-10 rounded-xl bg-[#087C80] text-white flex items-center justify-center font-bold text-sm">
-                      TL
+                    <div className="h-10 w-10 rounded-xl bg-[#EBF7F5] border border-[#DCE7E3] flex items-center justify-center p-1.5 shrink-0">
+                      <BrandIcon className="h-7 w-7" />
                     </div>
                     <div>
                       <h4 className="font-bold text-sm text-[#102A35]">TryLo Marketplace</h4>

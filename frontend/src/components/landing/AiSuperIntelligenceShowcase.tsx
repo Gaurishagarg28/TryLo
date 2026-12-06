@@ -125,7 +125,13 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
                 activeTab === 'playwright' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
               }`}
             />
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 group-hover:scale-110 transition-transform duration-300">
+            <div
+              className={`w-12 h-12 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-all duration-300 ${
+                activeTab === 'playwright'
+                  ? 'bg-[#087C80] border-[#087C80] text-white'
+                  : 'bg-[#D7EFEB] border-[#BCE1DA] text-[#087C80]'
+              }`}
+            >
               <Code2 className="h-6 w-6" />
             </div>
             <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
@@ -159,7 +165,13 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
                 activeTab === 'simulator' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
               }`}
             />
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 group-hover:scale-110 transition-transform duration-300">
+            <div
+              className={`w-12 h-12 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-all duration-300 ${
+                activeTab === 'simulator'
+                  ? 'bg-[#087C80] border-[#087C80] text-white'
+                  : 'bg-[#D7EFEB] border-[#BCE1DA] text-[#087C80]'
+              }`}
+            >
               <Sliders className="h-6 w-6" />
             </div>
             <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
@@ -193,7 +205,13 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
                 activeTab === 'synthetic' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
               }`}
             />
-            <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700 group-hover:scale-110 transition-transform duration-300">
+            <div
+              className={`w-12 h-12 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-all duration-300 ${
+                activeTab === 'synthetic'
+                  ? 'bg-[#087C80] border-[#087C80] text-white'
+                  : 'bg-[#D7EFEB] border-[#BCE1DA] text-[#087C80]'
+              }`}
+            >
               <Users className="h-6 w-6" />
             </div>
             <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
@@ -227,7 +245,13 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
                 activeTab === 'patch' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
               }`}
             />
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700 group-hover:scale-110 transition-transform duration-300">
+            <div
+              className={`w-12 h-12 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-all duration-300 ${
+                activeTab === 'patch'
+                  ? 'bg-[#087C80] border-[#087C80] text-white'
+                  : 'bg-[#D7EFEB] border-[#BCE1DA] text-[#087C80]'
+              }`}
+            >
               <Video className="h-6 w-6" />
             </div>
             <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
@@ -365,9 +389,9 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
 
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-1">
                 <span className="text-[10px] font-black uppercase text-[#7DE3DA]">Projected Churn</span>
-                <div className="text-2xl font-black text-purple-300 flex items-center space-x-2">
+                <div className="text-2xl font-black text-white flex items-center space-x-2">
                   <span>14%</span>
-                  <span className="text-xs font-bold text-purple-200 bg-purple-950 px-2 py-0.5 rounded-full border border-purple-800">
+                  <span className="text-xs font-bold text-[#7DE3DA] bg-[#087C80]/30 px-2 py-0.5 rounded-full border border-[#7DE3DA]/30">
                     <Zap className="h-3 w-3 inline mr-1" />-50% drop
                   </span>
                 </div>
@@ -390,7 +414,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">Alex (Power User)</span>
-                  <span className="text-xs font-black text-amber-400">74/100</span>
+                  <span className="text-xs font-black text-[#7DE3DA]">74/100</span>
                 </div>
                 <p className="text-[11px] text-gray-300">"Rapid double-click on payment fires 2 POST requests. Needs client debounce."</p>
               </div>
@@ -398,7 +422,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">Morgan (A11y Auditor)</span>
-                  <span className="text-xs font-black text-purple-300">80/100</span>
+                  <span className="text-xs font-black text-[#7DE3DA]">80/100</span>
                 </div>
                 <p className="text-[11px] text-gray-300">"Touch targets are solid (&gt;44px). Table columns need horizontal scroll indicator on 375px."</p>
               </div>
