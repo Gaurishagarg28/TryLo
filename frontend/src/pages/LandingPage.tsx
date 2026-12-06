@@ -11,8 +11,6 @@ import {
   Coins,
   Gift,
   CheckCircle2,
-  Compass,
-  Lock,
   Unlock,
   RotateCcw,
 } from 'lucide-react';
@@ -27,19 +25,26 @@ import { HowItWorksSection } from '../components/home/HowItWorksSection';
 import { AiSuperIntelligenceShowcase } from '../components/landing/AiSuperIntelligenceShowcase';
 import { usePublicCampaigns } from '../context/useCampaigns';
 import { usePublicStartups } from '../context/useStartups';
+import { useAuth } from '../context/useAuth';
 
 export const LandingPage: React.FC = () => {
   const location = useLocation();
+  const { user, isLoading: authLoading } = useAuth();
+  const isAuthenticated = Boolean(user);
   const [perspective, setPerspective] = useState<'startups' | 'testers'>('startups');
   const [isDiscoveryUnlocked, setIsDiscoveryUnlocked] = useState(false);
   const [dealCycle, setDealCycle] = useState(0);
 
+  const effectiveUnlocked = isAuthenticated && isDiscoveryUnlocked;
+
   const handleUnlockDiscovery = () => {
+    if (!isAuthenticated) return;
     setIsDiscoveryUnlocked(true);
     setDealCycle((prev) => prev + 1);
   };
 
   const handleReplayDeal = () => {
+    if (!isAuthenticated) return;
     setIsDiscoveryUnlocked(false);
     window.setTimeout(() => {
       setIsDiscoveryUnlocked(true);
@@ -104,6 +109,8 @@ export const LandingPage: React.FC = () => {
         const elementPosition = el.getBoundingClientRect().top + window.scrollY;
         window.scrollTo({ top: elementPosition - 88, behavior: 'smooth' });
       }
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     }
   }, [location.hash]);
 
@@ -146,7 +153,6 @@ export const LandingPage: React.FC = () => {
           activeTab={perspective}
           onTabChange={(tab) => {
             setPerspective(tab);
-            window.history.replaceState(null, '', tab === 'startups' ? '#for-startups' : '#for-testers');
           }}
         />
       </section>
@@ -158,53 +164,74 @@ export const LandingPage: React.FC = () => {
         {/* Floating Discover Tab Overlay when locked */}
         <div
           className={`absolute inset-0 z-20 flex items-center justify-center px-4 transition-all duration-500 ease-out ${
-            isDiscoveryUnlocked
+            effectiveUnlocked
               ? 'opacity-0 scale-95 pointer-events-none'
               : 'opacity-100 scale-100'
           }`}
         >
           <div className="rounded-3xl bg-white/95 backdrop-blur-md border border-[#BCE1DA] p-7 sm:p-9 shadow-2xl max-w-md w-full text-center space-y-5">
-            <div className="mx-auto h-12 w-12 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#087C80]">
-              <Compass className="h-6 w-6" />
-            </div>
-
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F6F5ED] border border-[#DCE7E3] text-[11px] font-bold uppercase tracking-wider text-[#07545A]">
-                <Lock className="h-3 w-3 text-[#087C80]" />
-                <span>
-                  {startupsData?.total || featuredStartups.length} Startups &bull;{' '}
-                  {campaignsData?.total || featuredCampaigns.length} Campaigns
-                </span>
-              </div>
+            <div className="space-y-2.5">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F6F5ED] border border-[#DCE7E3] text-[11px] font-bold uppercase tracking-wider text-[#07545A]">
+                Members Only
+              </span>
 
               <h3 className="text-xl sm:text-2xl font-extrabold text-[#102A35] tracking-tight">
-                Discover Live Startups &amp; Beta Campaigns
+                {isAuthenticated
+                  ? 'Discover Live Startups & Beta Campaigns'
+                  : 'Log In to Discover Startups & Campaigns'}
               </h3>
               <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
-                Reveal startups actively recruiting testers and explore open beta testing campaigns across India.
+                {isAuthenticated
+                  ? 'Reveal startups actively recruiting testers and explore open beta testing campaigns across India.'
+                  : 'Sign in or create a free TryLo account to unlock active startups and live beta testing campaigns.'}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleUnlockDiscovery}
-              className="group inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#087C80] hover:bg-[#07545A] text-white text-sm font-bold shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
-            >
-              <Unlock className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
-              <span>Discover</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={handleUnlockDiscovery}
+                className="group inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#087C80] hover:bg-[#07545A] text-white text-sm font-bold shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+              >
+                <Unlock className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
+                <span>Discover</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+              </button>
+            ) : (
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                <Link to="/login" className="w-full sm:w-auto">
+                  <Button
+                    size="md"
+                    variant="primary"
+                    isLoading={authLoading}
+                    className="w-full sm:w-auto rounded-full px-7"
+                    rightIcon={<ArrowRight className="h-4 w-4" />}
+                  >
+                    Log In to Discover
+                  </Button>
+                </Link>
+                <Link to="/register" className="w-full sm:w-auto">
+                  <Button
+                    size="md"
+                    variant="outline"
+                    className="w-full sm:w-auto rounded-full px-6"
+                  >
+                    Sign Up Free
+                  </Button>
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Background Layer: Blurred until unlocked, then deals cards cleanly */}
         <div
           className={`space-y-12 sm:space-y-16 transition-all duration-700 ease-out ${
-            isDiscoveryUnlocked
+            effectiveUnlocked
               ? 'blur-0 scale-100 opacity-100'
-              : 'blur-[7px] scale-[0.985] opacity-65 pointer-events-none select-none'
+              : 'blur-[8px] scale-[0.985] opacity-65 pointer-events-none select-none'
           }`}
-          aria-hidden={!isDiscoveryUnlocked}
+          aria-hidden={!effectiveUnlocked}
         >
           {/* SECTION 4: STARTUP DISCOVERY (REAL BACKEND STARTUP DIRECTORY) */}
           <section className="relative scroll-mt-24">
@@ -221,7 +248,7 @@ export const LandingPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-4 shrink-0">
-                  {isDiscoveryUnlocked && (
+                  {effectiveUnlocked && (
                     <button
                       type="button"
                       onClick={handleReplayDeal}
@@ -241,7 +268,34 @@ export const LandingPage: React.FC = () => {
                 </div>
               </div>
 
-              {startupsLoading ? (
+              {!isAuthenticated ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <Card
+                      key={`locked-startup-${n}`}
+                      className="h-full p-6 flex flex-col justify-between space-y-4 rounded-3xl border-[#DCE7E3]"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-start gap-3.5">
+                          <div className="h-12 w-12 rounded-xl bg-[#D7EFEB] border border-[#BCE1DA] shrink-0" />
+                          <div className="flex-1 space-y-2">
+                            <div className="h-4 w-2/3 rounded-md bg-[#DCE7E3]" />
+                            <div className="h-3 w-1/3 rounded-md bg-[#EBF7F5]" />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <div className="h-3 w-full rounded-md bg-[#EFEFE5]" />
+                          <div className="h-3 w-4/5 rounded-md bg-[#EFEFE5]" />
+                        </div>
+                      </div>
+                      <div className="pt-3 border-t border-[#DCE7E3] flex items-center justify-between">
+                        <div className="h-3 w-24 rounded-md bg-[#EFEFE5]" />
+                        <div className="h-3 w-20 rounded-md bg-[#D7EFEB]" />
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              ) : startupsLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {[1, 2, 3].map((n) => (
                     <div
@@ -256,9 +310,9 @@ export const LandingPage: React.FC = () => {
                     const location = [st.city, st.state].filter(Boolean).join(', ');
                     return (
                       <div
-                        key={isDiscoveryUnlocked ? `${dealCycle}-${st.id}` : st.id}
-                        style={isDiscoveryUnlocked ? getCardDealStyle(idx, 0) : undefined}
-                        className={isDiscoveryUnlocked ? 'animate-card-deal h-full' : 'h-full'}
+                        key={effectiveUnlocked ? `${dealCycle}-${st.id}` : st.id}
+                        style={effectiveUnlocked ? getCardDealStyle(idx, 0) : undefined}
+                        className={effectiveUnlocked ? 'animate-card-deal h-full' : 'h-full'}
                       >
                         <Card
                           variant="interactive"
@@ -377,7 +431,38 @@ export const LandingPage: React.FC = () => {
                 </Link>
               </div>
 
-              {campaignsLoading ? (
+              {!isAuthenticated ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <Card
+                      key={`locked-camp-${n}`}
+                      className="h-full p-6 flex flex-col justify-between space-y-4 rounded-3xl border-[#DCE7E3]"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="h-3 w-20 rounded-md bg-[#D7EFEB]" />
+                          <div className="h-5 w-16 rounded-full bg-[#D7EFEB]" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <div className="h-4 w-4/5 rounded-md bg-[#DCE7E3]" />
+                          <div className="h-3 w-1/3 rounded-md bg-[#EFEFE5]" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <div className="h-3 w-full rounded-md bg-[#EFEFE5]" />
+                          <div className="h-3 w-3/4 rounded-md bg-[#EFEFE5]" />
+                        </div>
+                      </div>
+                      <div className="pt-3 border-t border-[#DCE7E3] space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="h-3 w-20 rounded-md bg-[#EFEFE5]" />
+                          <div className="h-3 w-24 rounded-md bg-[#EFEFE5]" />
+                        </div>
+                        <div className="h-8 w-full rounded-xl bg-[#EFEFE5]" />
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              ) : campaignsLoading ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {[1, 2, 3].map((n) => (
                     <div
@@ -396,9 +481,9 @@ export const LandingPage: React.FC = () => {
 
                     return (
                       <div
-                        key={isDiscoveryUnlocked ? `${dealCycle}-${camp.id}` : camp.id}
-                        style={isDiscoveryUnlocked ? getCardDealStyle(idx, 160) : undefined}
-                        className={isDiscoveryUnlocked ? 'animate-card-deal h-full' : 'h-full'}
+                        key={effectiveUnlocked ? `${dealCycle}-${camp.id}` : camp.id}
+                        style={effectiveUnlocked ? getCardDealStyle(idx, 160) : undefined}
+                        className={effectiveUnlocked ? 'animate-card-deal h-full' : 'h-full'}
                       >
                         <Card
                           variant="interactive"
@@ -511,7 +596,6 @@ export const LandingPage: React.FC = () => {
           activeJourney={perspective === 'startups' ? 'founders' : 'testers'}
           onJourneyChange={(journey) => {
             setPerspective(journey === 'founders' ? 'startups' : 'testers');
-            window.history.replaceState(null, '', journey === 'founders' ? '#for-startups' : '#for-testers');
           }}
         />
       </div>
