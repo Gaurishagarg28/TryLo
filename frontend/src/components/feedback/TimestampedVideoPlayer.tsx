@@ -16,7 +16,7 @@ import {
   Volume2,
   VolumeX,
   Maximize2,
-  Sparkles,
+  Activity,
   Flame,
   Mic,
   Terminal,
@@ -159,15 +159,15 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
   const getTagColor = (tag?: string | null) => {
     switch (tag) {
       case 'crash':
-        return 'bg-rose-50 text-rose-700 border-rose-200';
+        return 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]';
       case 'ui_glitch':
-        return 'bg-amber-50 text-amber-700 border-amber-200';
+        return 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]';
       case 'console_error':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
+        return 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]';
       case 'root_cause':
-        return 'bg-sky-50 text-sky-700 border-sky-200';
+        return 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]';
       default:
-        return 'bg-[#E6F4F1] text-[#07545A] border-[#BCE1D8]';
+        return 'bg-[#EBF7F5] text-[#07545A] border-[#BCE1DA]';
     }
   };
 
@@ -175,7 +175,7 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
     <div className="rounded-3xl border border-[#DCE7E3] bg-white overflow-hidden shadow-xs space-y-4 p-5 sm:p-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#DCE7E3]">
         <div className="flex items-center space-x-2.5">
-          <div className="h-8 w-8 rounded-xl bg-[#E6F4F1] border border-[#BCE1D8] flex items-center justify-center text-[#07545A]">
+          <div className="h-8 w-8 rounded-xl bg-[#EBF7F5] border border-[#BCE1DA] flex items-center justify-center text-[#07545A]">
             <Film className="h-4 w-4" />
           </div>
           <div>
@@ -191,7 +191,7 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
         <a
           href={videoUrl}
           download="bug_reproduction.webm"
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EBE9DF] border border-[#DCE7E3] text-[#102A35] transition-colors"
+          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] border border-[#DCE7E3] text-[#102A35] transition-colors"
           title="Download original video file"
         >
           <Download className="h-3.5 w-3.5 text-[#087C80]" />
@@ -249,27 +249,27 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
               </span>
             </div>
 
-            {/* AI Frustration Timeline Heatmap Bar */}
+            {/* Frustration Timeline Heatmap Bar */}
             {aiVideo?.segments && aiVideo.segments.length > 0 && (
               <div className="space-y-1 pt-1.5 border-t border-[#DCE7E3]/60">
                 <div className="flex items-center justify-between text-[10px]">
                   <span className="font-extrabold uppercase tracking-wider text-[#07545A] flex items-center gap-1">
-                    <Sparkles className="h-3 w-3 text-[#168B98]" />
-                    <span>AI Frustration Heatmap</span>
+                    <Activity className="h-3 w-3 text-[#087C80]" />
+                    <span>Frustration Heatmap</span>
                   </span>
                   <span className="text-[#52656B]">
-                    Peak Friction: <strong className="text-rose-600">{aiVideo.peak_frustration_timestamp}</strong> ({aiVideo.average_frustration_score}/10 avg)
+                    Peak Friction: <strong className="text-[#B91C1C]">{aiVideo.peak_frustration_timestamp}</strong> ({aiVideo.average_frustration_score}/10 avg)
                   </span>
                 </div>
-                <div className="relative h-2 bg-slate-200/90 rounded-full overflow-hidden flex items-center">
+                <div className="relative h-2 bg-[#DCE7E3] rounded-full overflow-hidden flex items-center">
                   {aiVideo.segments.map((seg, idx) => {
                     const leftPct = duration > 0 ? (seg.timestamp_seconds / duration) * 100 : (idx + 1) * 18;
                     const heatColor =
                       seg.frustration_intensity >= 8
-                        ? 'bg-rose-500'
+                        ? 'bg-[#B91C1C]'
                         : seg.frustration_intensity >= 5
-                        ? 'bg-amber-400'
-                        : 'bg-emerald-400';
+                        ? 'bg-[#9A4200]'
+                        : 'bg-[#0E7C57]';
 
                     return (
                       <button
@@ -298,17 +298,17 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                     {aiVideo.telemetry_events.length} telemetry events synced
                   </span>
                 </div>
-                <div className="relative h-2 bg-slate-800 rounded-full overflow-hidden flex items-center">
+                <div className="relative h-2 bg-[#102A35] rounded-full overflow-hidden flex items-center">
                   {aiVideo.telemetry_events.map((evt, idx) => {
                     const leftPct = duration > 0 ? (evt.timestamp_seconds / duration) * 100 : (idx + 1) * 20;
                     const dotColor =
                       evt.level === 'error'
-                        ? 'bg-rose-500'
+                        ? 'bg-[#B91C1C]'
                         : evt.level === 'warn'
-                        ? 'bg-amber-400'
+                        ? 'bg-[#9A4200]'
                         : evt.event_type === 'network_request'
-                        ? 'bg-cyan-400'
-                        : 'bg-emerald-400';
+                        ? 'bg-[#087C80]'
+                        : 'bg-[#0E7C57]';
 
                     return (
                       <button
@@ -350,7 +350,7 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                   onClick={toggleMute}
                   className="p-1.5 rounded-lg bg-white border border-[#DCE7E3] text-[#52656B] hover:text-[#102A35] transition-colors cursor-pointer"
                 >
-                  {isMuted ? <VolumeX className="h-4 w-4 text-rose-600" /> : <Volume2 className="h-4 w-4" />}
+                  {isMuted ? <VolumeX className="h-4 w-4 text-[#B91C1C]" /> : <Volume2 className="h-4 w-4" />}
                 </button>
               </div>
 
@@ -384,7 +384,7 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
           </div>
         </div>
 
-        {/* Right Side: Timestamped Notes & AI Voice Intelligence (Col 5) */}
+        {/* Right Side: Timestamped Notes & Voice Insights (Col 5) */}
         <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             {/* Tab Selector */}
@@ -411,9 +411,9 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                   }`}
                 >
                   <Mic className="h-3 w-3" />
-                  <span>AI Voice Track</span>
+                  <span>Voice Track</span>
                   {aiVideo?.segments && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 ml-0.5 animate-pulse" />
+                    <span className={`w-1.5 h-1.5 rounded-full ml-0.5 animate-pulse ${activeSideTab === 'ai_voice' ? 'bg-[#D7EFEB]' : 'bg-[#087C80]'}`} />
                   )}
                 </button>
                 <button
@@ -428,7 +428,7 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                   <Terminal className="h-3 w-3" />
                   <span>Telemetry Replay</span>
                   {aiVideo?.telemetry_events && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 ml-0.5" />
+                    <span className={`w-1.5 h-1.5 rounded-full ml-0.5 ${activeSideTab === 'telemetry' ? 'bg-[#D7EFEB]' : 'bg-[#087C80]'}`} />
                   )}
                 </button>
               </div>
@@ -438,7 +438,7 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
             {/* TAB 1: Reproduction Markers */}
             {activeSideTab === 'notes' && (
               notes.length === 0 ? (
-                <div className="py-8 text-center bg-[#FAFAFA] rounded-2xl border border-dashed border-[#DCE7E3] p-4 text-xs text-[#52656B]">
+                <div className="py-8 text-center bg-[#FAF9F5] rounded-2xl border border-dashed border-[#DCE7E3] p-4 text-xs text-[#52656B]">
                   No markers attached yet. Pause video to add one.
                 </div>
               ) : (
@@ -451,12 +451,12 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                         onClick={() => seekTo(n.timestamp_seconds)}
                         className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
                           isActive
-                            ? 'bg-[#E6F4F1] border-[#087C80] shadow-xs'
-                            : 'bg-[#FAFAFA] border-[#DCE7E3] hover:border-[#087C80]/50'
+                            ? 'bg-[#EBF7F5] border-[#087C80] shadow-xs'
+                            : 'bg-[#FAF9F5] border-[#DCE7E3] hover:border-[#087C80]/50'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1 mb-1">
-                          <span className="inline-flex items-center space-x-1 font-mono font-bold text-[11px] text-[#07545A] bg-white px-2 py-0.5 rounded border border-[#BCE1D8]">
+                          <span className="inline-flex items-center space-x-1 font-mono font-bold text-[11px] text-[#07545A] bg-white px-2 py-0.5 rounded border border-[#BCE1DA]">
                             <Clock className="h-3 w-3" />
                             <span>{n.timestamp_display}</span>
                           </span>
@@ -479,12 +479,12 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
               )
             )}
 
-            {/* TAB 2: AI Speech Dialogue & Frustration Stream */}
+            {/* TAB 2: Speech Dialogue & Frustration Stream */}
             {activeSideTab === 'ai_voice' && (
               <div className="space-y-2.5">
                 {aiVideo?.executive_voice_summary && (
-                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 leading-relaxed font-medium">
-                    <strong className="block text-[10px] font-extrabold uppercase tracking-wider text-amber-800 mb-0.5">
+                  <div className="p-3 rounded-xl bg-[#EBF7F5] border border-[#BCE1DA] text-xs text-[#102A35] leading-relaxed font-medium">
+                    <strong className="block text-[10px] font-extrabold uppercase tracking-wider text-[#07545A] mb-0.5">
                       Executive Voice Summary
                     </strong>
                     {aiVideo.executive_voice_summary}
@@ -500,12 +500,12 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                         onClick={() => seekTo(seg.timestamp_seconds)}
                         className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
                           isHighFrustration
-                            ? 'bg-rose-50/70 border-rose-200 hover:border-rose-300'
-                            : 'bg-[#FAFAFA] border-[#DCE7E3] hover:border-[#087C80]/50'
+                            ? 'bg-[#FEE2E2] border-[#FECACA] hover:border-[#B91C1C]/40'
+                            : 'bg-[#FAF9F5] border-[#DCE7E3] hover:border-[#087C80]/50'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1 mb-1">
-                          <span className="inline-flex items-center space-x-1 font-mono font-bold text-[11px] text-[#07545A] bg-white px-2 py-0.5 rounded border border-[#BCE1D8]">
+                          <span className="inline-flex items-center space-x-1 font-mono font-bold text-[11px] text-[#07545A] bg-white px-2 py-0.5 rounded border border-[#BCE1DA]">
                             <Clock className="h-3 w-3" />
                             <span>{seg.timestamp_display}</span>
                           </span>
@@ -519,10 +519,10 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                             <span
                               className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase flex items-center gap-0.5 ${
                                 isHighFrustration
-                                  ? 'bg-rose-600 text-white'
+                                  ? 'bg-[#B91C1C] text-white'
                                   : seg.frustration_intensity >= 5
-                                  ? 'bg-amber-500 text-white'
-                                  : 'bg-emerald-100 text-emerald-800'
+                                  ? 'bg-[#9A4200] text-white'
+                                  : 'bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]'
                               }`}
                             >
                               <Flame className="h-2.5 w-2.5" />
@@ -567,7 +567,7 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                 </div>
 
                 {(!aiVideo?.telemetry_events || aiVideo.telemetry_events.length === 0) ? (
-                  <div className="py-8 text-center bg-[#FAFAFA] rounded-2xl border border-dashed border-[#DCE7E3] p-4 text-xs text-[#52656B]">
+                  <div className="py-8 text-center bg-[#FAF9F5] rounded-2xl border border-dashed border-[#DCE7E3] p-4 text-xs text-[#52656B]">
                     No synchronized telemetry logs recorded for this video session.
                   </div>
                 ) : (
@@ -586,13 +586,13 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                             onClick={() => seekTo(evt.timestamp_seconds)}
                             className={`p-2 rounded-xl border text-xs cursor-pointer transition-all ${
                               isCurrent
-                                ? 'bg-cyan-50 border-cyan-400 shadow-xs ring-1 ring-cyan-400/40'
-                                : 'bg-[#0B132B] border-slate-800 hover:border-slate-700 text-slate-200'
+                                ? 'bg-[#EBF7F5] border-[#087C80] shadow-xs ring-1 ring-[#087C80]/30'
+                                : 'bg-[#102A35] border-[#07545A] hover:border-[#087C80] text-[#D7EFEB]'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-1 mb-1 font-mono">
                               <span className={`inline-flex items-center space-x-1 font-bold text-[10px] px-1.5 py-0.2 rounded ${
-                                isCurrent ? 'bg-cyan-200 text-cyan-900' : 'bg-slate-800 text-slate-300'
+                                isCurrent ? 'bg-[#D7EFEB] text-[#07545A]' : 'bg-[#07545A] text-[#D7EFEB]'
                               }`}>
                                 <Clock className="h-2.5 w-2.5" />
                                 <span>{evt.timestamp_display}</span>
@@ -601,17 +601,17 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                               <div className="flex items-center space-x-1.5">
                                 {evt.http_status && (
                                   <span className={`px-1.5 py-0.2 rounded text-[9px] font-black ${
-                                    evt.http_status >= 400 ? 'bg-rose-950 text-rose-300 border border-rose-800' : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                                    evt.http_status >= 400 ? 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]' : 'bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]'
                                   }`}>
                                     {evt.http_status}
                                   </span>
                                 )}
                                 <span className={`px-1.5 py-0.2 rounded-full text-[8px] font-black uppercase tracking-wider ${
                                   evt.level === 'error'
-                                    ? 'bg-rose-500 text-white'
+                                    ? 'bg-[#B91C1C] text-white'
                                     : evt.level === 'warn'
-                                    ? 'bg-amber-400 text-slate-900'
-                                    : 'bg-cyan-500 text-white'
+                                    ? 'bg-[#9A4200] text-white'
+                                    : 'bg-[#087C80] text-white'
                                 }`}>
                                   {evt.event_type.replace('_', ' ')}
                                 </span>
@@ -619,13 +619,13 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
                             </div>
 
                             <p className={`font-mono text-[11px] leading-tight break-all ${
-                              isCurrent ? 'text-cyan-950 font-bold' : evt.level === 'error' ? 'text-rose-300' : 'text-slate-300'
+                              isCurrent ? 'text-[#102A35] font-bold' : evt.level === 'error' ? 'text-[#FEE2E2]' : 'text-white'
                             }`}>
                               {evt.message}
                             </p>
 
                             {evt.source_component && (
-                              <span className={`text-[9px] font-mono mt-0.5 block ${isCurrent ? 'text-cyan-800' : 'text-slate-500'}`}>
+                              <span className={`text-[9px] font-mono mt-0.5 block ${isCurrent ? 'text-[#07545A]' : 'text-[#D7EFEB]/75'}`}>
                                 src: {evt.source_component}
                               </span>
                             )}
@@ -640,12 +640,12 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
 
 
           {/* Add Annotation Form */}
-          <div className="bg-[#FAFAFA] p-3.5 rounded-2xl border border-[#DCE7E3] space-y-2.5">
+          <div className="bg-[#FAF9F5] p-3.5 rounded-2xl border border-[#DCE7E3] space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#102A35]">
                 {isFounder ? 'Pin Founder Root-Cause Note' : 'Add Time Annotation'}
               </span>
-              <span className="text-[11px] font-mono font-bold text-[#07545A] bg-[#E6F4F1] px-2 py-0.5 rounded border border-[#BCE1D8]">
+              <span className="text-[11px] font-mono font-bold text-[#07545A] bg-[#EBF7F5] px-2 py-0.5 rounded border border-[#BCE1DA]">
                 At {formatTime(currentTime)}
               </span>
             </div>

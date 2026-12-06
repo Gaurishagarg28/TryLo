@@ -584,6 +584,15 @@ class HighestLeverageFixItem(BaseModel):
 class LaunchRoiSimulationRequest(BaseModel):
     campaign_id: Optional[uuid.UUID] = None
     simulated_resolved_ids: List[uuid.UUID] = []
+    monthly_revenue: Optional[float] = Field(None, ge=0, le=100_000_000)
+
+
+class SimulatorOpenDefectItem(BaseModel):
+    id: uuid.UUID
+    title: str
+    severity: str
+    status: str
+    tester_name: str
 
 
 class LaunchRoiSimulationResponse(BaseModel):
@@ -601,6 +610,7 @@ class LaunchRoiSimulationResponse(BaseModel):
     churn_reduction_pct: int
     verdict: str
     highest_leverage_next_fix: Optional[HighestLeverageFixItem] = None
+    open_defects: List[SimulatorOpenDefectItem] = []
     strategic_advice: str
 
 

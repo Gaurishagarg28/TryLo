@@ -24,6 +24,9 @@ from app.api.tester_verification import router as tester_verification_router
 from app.api.payouts import router as payouts_router
 from app.api.free_payments import router as free_payments_router
 from app.api.shadow_twin import router as shadow_twin_router
+from app.api.release_gate import router as release_gate_router
+from app.api.widget import router as widget_router
+from app.api.suggestions import router as suggestions_router
 from app.db.base import Base
 from app.db.session import get_engine
 
@@ -104,6 +107,9 @@ app.include_router(tester_verification_router)
 app.include_router(payouts_router)
 app.include_router(free_payments_router)
 app.include_router(shadow_twin_router)
+app.include_router(release_gate_router)
+app.include_router(widget_router)
+app.include_router(suggestions_router)
 
 
 @app.get("/")

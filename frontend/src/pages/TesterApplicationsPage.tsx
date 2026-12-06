@@ -16,7 +16,7 @@ import {
   ChevronUp,
   ArrowRight,
   AlertCircle,
-  Sparkles,
+  Layers,
   Key,
   Copy,
   Check,
@@ -96,21 +96,21 @@ export const TesterApplicationsPage: React.FC = () => {
             to="/tester/discover"
             className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] text-white hover:bg-[#087C80] transition-all shadow-xs shrink-0"
           >
-            <Sparkles className="h-4 w-4" />
+            <Layers className="h-4 w-4" />
             <span>Discover Campaigns</span>
           </Link>
         </div>
 
         {/* Access Error Banner */}
         {accessError && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
+          <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
             <div className="flex items-center space-x-2">
-              <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+              <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0" />
               <span className="font-medium">{accessError}</span>
             </div>
             <button
               onClick={() => setAccessError(null)}
-              className="text-rose-700 hover:text-rose-900 transition-colors p-1"
+              className="text-[#B91C1C] hover:opacity-75 transition-colors p-1"
             >
               <X className="h-4 w-4" />
             </button>
@@ -133,7 +133,7 @@ export const TesterApplicationsPage: React.FC = () => {
             onClick={() => setFilter('pending')}
             className={`px-4 py-2 rounded-full text-xs font-semibold transition-all border ${
               filter === 'pending'
-                ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs'
+                ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A] shadow-xs'
                 : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
             }`}
           >
@@ -153,7 +153,7 @@ export const TesterApplicationsPage: React.FC = () => {
             onClick={() => setFilter('rejected')}
             className={`px-4 py-2 rounded-full text-xs font-semibold transition-all border ${
               filter === 'rejected'
-                ? 'bg-rose-100 text-rose-900 border-rose-300 shadow-xs'
+                ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA] shadow-xs'
                 : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
             }`}
           >
@@ -182,10 +182,10 @@ export const TesterApplicationsPage: React.FC = () => {
 
         {/* Error state */}
         {isError && (
-          <div className="p-8 rounded-3xl bg-rose-50 border border-rose-200 text-center space-y-3">
-            <AlertCircle className="h-8 w-8 text-rose-600 mx-auto" />
+          <div className="p-8 rounded-3xl bg-[#FEE2E2] border border-[#FECACA] text-center space-y-3">
+            <AlertCircle className="h-8 w-8 text-[#B91C1C] mx-auto" />
             <h3 className="text-sm font-bold text-[#102A35]">Failed to load applications</h3>
-            <p className="text-xs text-rose-700 max-w-md mx-auto">
+            <p className="text-xs text-[#B91C1C] max-w-md mx-auto">
               {error?.message || 'An error occurred while retrieving your submitted applications.'}
             </p>
             <button
@@ -281,10 +281,10 @@ export const TesterApplicationsPage: React.FC = () => {
                       <span
                         className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${
                           isPending
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]'
                             : isAccepted
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-rose-50 text-rose-800 border-rose-200'
+                            ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
+                            : 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
                         }`}
                       >
                         {isPending && <Clock className="h-3.5 w-3.5" />}
@@ -299,11 +299,11 @@ export const TesterApplicationsPage: React.FC = () => {
 
                   {/* Status-specific Callout / Explanation */}
                   {isPending && (
-                    <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start space-x-2.5">
-                      <Clock className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="p-4 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A] text-xs text-[#9A4200] flex items-start space-x-2.5">
+                      <Clock className="h-4 w-4 text-[#9A4200] shrink-0 mt-0.5" />
                       <div className="space-y-0.5">
                         <span className="font-semibold block text-[#102A35]">Awaiting Founder Review</span>
-                        <p className="text-[11px] text-amber-800 leading-relaxed">
+                        <p className="text-[11px] text-[#9A4200] leading-relaxed">
                           The startup founder has received your application and is reviewing your answers. Once accepted, your private product access instructions will appear here.
                         </p>
                       </div>
@@ -311,12 +311,12 @@ export const TesterApplicationsPage: React.FC = () => {
                   )}
 
                   {isAccepted && (
-                    <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                    <div className="p-4 rounded-2xl bg-[#E6F7F0] border border-[#B6EDD5] text-xs text-[#0E7C57] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                       <div className="flex items-start space-x-2.5">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="h-4 w-4 text-[#0E7C57] shrink-0 mt-0.5" />
                         <div>
                           <span className="font-bold text-[#102A35] block">You're Accepted!</span>
-                          <p className="text-[11px] text-emerald-800 leading-relaxed">
+                          <p className="text-[11px] text-[#0E7C57] leading-relaxed">
                             The founder has selected you for this test round. Retrieve your authorized access credentials and testing instructions below.
                           </p>
                         </div>
@@ -346,7 +346,7 @@ export const TesterApplicationsPage: React.FC = () => {
 
                   {isRejected && (
                     <div className="p-3.5 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] text-xs text-[#52656B] flex items-start space-x-2.5">
-                      <XCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                      <XCircle className="h-4 w-4 text-[#B91C1C] shrink-0 mt-0.5" />
                       <div>
                         <span className="font-semibold text-[#102A35] block">Not Selected</span>
                         <p className="text-[11px] text-[#52656B] leading-relaxed">
@@ -376,9 +376,9 @@ export const TesterApplicationsPage: React.FC = () => {
                     {app.reward_type === 'perk' && (
                       <span
                         title={app.reward_description || undefined}
-                        className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold"
+                        className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] font-semibold"
                       >
-                        <Gift className="h-3 w-3 text-amber-600" />
+                        <Gift className="h-3 w-3 text-[#087C80]" />
                         <span>Perks</span>
                       </span>
                     )}
@@ -463,9 +463,9 @@ export const TesterApplicationsPage: React.FC = () => {
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white border border-[#DCE7E3] rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl animate-in zoom-in-95">
               <div className="flex items-center justify-between border-b border-[#DCE7E3] pb-4">
-                <div className="flex items-center space-x-3 text-emerald-800">
-                  <div className="h-10 w-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-                    <Key className="h-5 w-5 text-emerald-600" />
+                <div className="flex items-center space-x-3 text-[#0E7C57]">
+                  <div className="h-10 w-10 rounded-2xl bg-[#E6F7F0] border border-[#B6EDD5] flex items-center justify-center">
+                    <Key className="h-5 w-5 text-[#0E7C57]" />
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-[#102A35]">Product Access Instructions</h3>
@@ -482,8 +482,8 @@ export const TesterApplicationsPage: React.FC = () => {
                 </button>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-start space-x-2">
-                <Lock className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-2xl bg-[#E6F7F0] border border-[#B6EDD5] text-xs text-[#0E7C57] flex items-start space-x-2">
+                <Lock className="h-4 w-4 text-[#0E7C57] shrink-0 mt-0.5" />
                 <span>
                   Confidential credentials: These instructions are private and provided solely to authorized beta testers for this campaign.
                 </span>
@@ -520,7 +520,7 @@ export const TesterApplicationsPage: React.FC = () => {
                       onClick={() => handleCopyInstructions(activeAccess.access_instructions)}
                       className="inline-flex items-center space-x-1 text-[11px] text-[#07545A] hover:text-[#087C80] font-medium cursor-pointer"
                     >
-                      {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                      {copied ? <Check className="h-3 w-3 text-[#0E7C57]" /> : <Copy className="h-3 w-3" />}
                       <span>{copied ? 'Copied!' : 'Copy Instructions'}</span>
                     </button>
                   )}

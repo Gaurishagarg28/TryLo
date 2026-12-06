@@ -5,7 +5,7 @@ import {
   Copy,
   Check,
   Loader2,
-  Sparkles,
+  Layers,
   GitBranch,
   Share2,
   Rocket,
@@ -69,12 +69,12 @@ export const AiChangelogGeneratorModal: React.FC<AiChangelogGeneratorModalProps>
         <div className="flex items-center justify-between pb-4 border-b border-[#DCE7E3]">
           <div className="flex items-center space-x-3">
             <div className="p-2.5 rounded-xl bg-[#07545A] text-white">
-              <FileText className="h-5 w-5 text-[#7DE3DA]" />
+              <FileText className="h-5 w-5 text-[#D7EFEB]" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
                 <h3 className="text-base font-extrabold text-[#102A35]">
-                  AI Release Notes &amp; Changelog Generator
+                  Release Notes &amp; Changelog Generator
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#D7EFEB] text-[#07545A]">
                   Multi-Channel
@@ -96,7 +96,7 @@ export const AiChangelogGeneratorModal: React.FC<AiChangelogGeneratorModalProps>
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+          <div className="p-3 rounded-xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs">
             {errorMsg}
           </div>
         )}
@@ -130,8 +130,8 @@ export const AiChangelogGeneratorModal: React.FC<AiChangelogGeneratorModalProps>
               </>
             ) : (
               <>
-                <Sparkles className="h-3.5 w-3.5 text-[#7DE3DA]" />
-                <span>{changelog ? 'Regenerate Notes' : 'Generate Notes with AI'}</span>
+                <Layers className="h-3.5 w-3.5 text-[#D7EFEB]" />
+                <span>{changelog ? 'Regenerate Notes' : 'Generate Release Notes'}</span>
               </>
             )}
           </button>
@@ -164,7 +164,7 @@ export const AiChangelogGeneratorModal: React.FC<AiChangelogGeneratorModalProps>
                       : 'text-[#52656B] hover:text-[#102A35]'
                   }`}
                 >
-                  <Share2 className="h-3.5 w-3.5 text-sky-400" />
+                  <Share2 className="h-3.5 w-3.5" />
                   <span>Twitter / X</span>
                 </button>
 
@@ -177,7 +177,7 @@ export const AiChangelogGeneratorModal: React.FC<AiChangelogGeneratorModalProps>
                       : 'text-[#52656B] hover:text-[#102A35]'
                   }`}
                 >
-                  <Rocket className="h-3.5 w-3.5 text-orange-400" />
+                  <Rocket className="h-3.5 w-3.5" />
                   <span>Product Hunt</span>
                 </button>
               </div>
@@ -189,7 +189,7 @@ export const AiChangelogGeneratorModal: React.FC<AiChangelogGeneratorModalProps>
               >
                 {copiedTab === activeTab ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <Check className="h-3.5 w-3.5 text-[#0E7C57]" />
                     <span>Copied!</span>
                   </>
                 ) : (

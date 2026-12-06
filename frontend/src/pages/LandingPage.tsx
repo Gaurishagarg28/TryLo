@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   Rocket,
   ShieldCheck,
-  Sparkles,
+  Layers,
   ArrowRight,
   Building2,
   MapPin,
@@ -331,7 +331,7 @@ export const LandingPage: React.FC = () => {
                                   }}
                                 />
                               ) : (
-                                <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[#D7EFEB] to-[#A5E1D8] text-[#087C80] font-bold text-base flex items-center justify-center border border-[#BCE1DA] shrink-0">
+                                <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[#D7EFEB] to-[#BCE1DA] text-[#087C80] font-bold text-base flex items-center justify-center border border-[#BCE1DA] shrink-0">
                                   {st.name.slice(0, 2).toUpperCase()}
                                 </div>
                               )}
@@ -565,7 +565,7 @@ export const LandingPage: React.FC = () => {
               ) : (
                 <div className="rounded-3xl border border-[#DCE7E3] bg-white p-8 sm:p-12 text-center max-w-lg mx-auto space-y-4 shadow-xs">
                   <div className="mx-auto h-12 w-12 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#087C80]">
-                    <Sparkles className="h-6 w-6" />
+                    <Layers className="h-6 w-6" />
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-base sm:text-lg font-bold text-[#102A35]">

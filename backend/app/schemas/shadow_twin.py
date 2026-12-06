@@ -126,3 +126,33 @@ class ShadowBugReproductionResponse(BaseModel):
 class ShadowBugReproductionStatusResponse(BaseModel):
     has_reproduction: bool
     reproduction: Optional[ShadowBugReproductionResponse] = None
+
+
+class FixVerifyAssertion(BaseModel):
+    name: str
+    status: str  # pass | fail | warn
+    detail: str
+
+
+class FixVerifyRequest(BaseModel):
+    target_url: Optional[str] = Field(None, max_length=500)
+    mark_resolved_on_pass: bool = False
+
+
+class FixVerifyResponse(BaseModel):
+    feedback_id: uuid.UUID
+    target_url: Optional[str] = None
+    engine_mode: str
+    verdict: str  # verified_fixed | still_failing | inconclusive
+    verified_fixed: bool
+    checks_passed: int
+    checks_total: int
+    http_status: Optional[int] = None
+    dom_hash: str
+    duration_ms: int
+    assertions: List[FixVerifyAssertion] = Field(default_factory=list)
+    console_errors: List[str] = Field(default_factory=list)
+    network_failures: List[Dict[str, Any]] = Field(default_factory=list)
+    summary: str
+    feedback_status: str
+    status_updated: bool = False

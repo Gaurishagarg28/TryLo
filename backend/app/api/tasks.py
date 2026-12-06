@@ -42,6 +42,35 @@ logger = logging.getLogger("trylo.tasks")
 router = APIRouter(tags=["Tester Task Execution"])
 
 
+def _as_utc(dt: Optional[datetime]) -> Optional[datetime]:
+    """Normalize naive datetimes (e.g. from SQLite) to timezone-aware UTC."""
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def _compute_task_overdue_flags(
+    *,
+    task_status: str,
+    completed_at: Optional[datetime],
+    testing_end_date: Optional[datetime],
+    now: datetime,
+) -> Tuple[bool, bool]:
+    """Compute soft overdue flags (is_overdue, submitted_late) relative to testing_end_date."""
+    end_dt = _as_utc(testing_end_date)
+    if end_dt is None:
+        return False, False
+
+    if task_status == TASK_PROGRESS_COMPLETED:
+        completed_dt = _as_utc(completed_at)
+        submitted_late = bool(completed_dt is not None and completed_dt > end_dt)
+        return False, submitted_late
+
+    return now > end_dt, False
+
+
 def validate_tester_profile_completed(user: User) -> None:
     """Ensure the user is an active tester with a completed onboarding profile."""
     if not user.is_active:
@@ -161,9 +190,11 @@ def get_campaign_tasks(
     progress_map = {p.task_id: p for p in progress_records}
 
     # 3. Merge task definitions with progress
+    now = datetime.now(timezone.utc)
     task_details: List[TestingTaskDetail] = []
     completed_count = 0
     in_progress_count = 0
+    overdue_count = 0
 
     for idx, t in enumerate(tasks_data):
         tid = str(t.get("id"))
@@ -180,6 +211,15 @@ def get_campaign_tasks(
         elif task_status == TASK_PROGRESS_IN_PROGRESS:
             in_progress_count += 1
 
+        task_overdue, submitted_late = _compute_task_overdue_flags(
+            task_status=task_status,
+            completed_at=completed_at,
+            testing_end_date=campaign.testing_end_date,
+            now=now,
+        )
+        if task_overdue:
+            overdue_count += 1
+
         task_details.append(
             TestingTaskDetail(
                 id=tid,
@@ -194,6 +234,8 @@ def get_campaign_tasks(
                 proof_url=proof_url,
                 completed_at=completed_at,
                 updated_at=updated_at,
+                is_overdue=task_overdue,
+                submitted_late=submitted_late,
             )
         )
 
@@ -214,6 +256,8 @@ def get_campaign_tasks(
         total_tasks=len(task_details),
         completed_tasks=completed_count,
         in_progress_tasks=in_progress_count,
+        overdue_tasks_count=overdue_count,
+        is_overdue=overdue_count > 0,
         tasks=task_details,
     )
 
@@ -303,6 +347,13 @@ def update_task_progress(
         payload.status,
     )
 
+    _, submitted_late = _compute_task_overdue_flags(
+        task_status=progress.status,
+        completed_at=progress.completed_at,
+        testing_end_date=campaign.testing_end_date,
+        now=now,
+    )
+
     return TaskProgressResponse(
         id=progress.id,
         campaign_id=progress.campaign_id,
@@ -314,6 +365,7 @@ def update_task_progress(
         completed_at=progress.completed_at,
         created_at=progress.created_at,
         updated_at=progress.updated_at,
+        submitted_late=submitted_late,
     )
 
 
@@ -344,6 +396,7 @@ def list_tester_campaign_tasks(
     ).all()
 
     items: List[TesterCampaignAssignmentItem] = []
+    now = datetime.now(timezone.utc)
 
     for app in accepted_apps:
         campaign = app.campaign
@@ -363,6 +416,13 @@ def list_tester_campaign_tasks(
 
         completed_count = sum(1 for p in progress_records if p.status == TASK_PROGRESS_COMPLETED)
         in_progress_count = sum(1 for p in progress_records if p.status == TASK_PROGRESS_IN_PROGRESS)
+
+        end_dt = _as_utc(campaign.testing_end_date)
+        overdue_count = (
+            max(0, total_tasks - completed_count)
+            if (end_dt is not None and now > end_dt)
+            else 0
+        )
 
         if total_tasks > 0 and completed_count >= total_tasks:
             assignment_status = "completed"
@@ -385,6 +445,8 @@ def list_tester_campaign_tasks(
                 total_tasks=total_tasks,
                 completed_tasks=completed_count,
                 in_progress_tasks=in_progress_count,
+                overdue_tasks_count=overdue_count,
+                is_overdue=overdue_count > 0,
                 assignment_status=assignment_status,
                 accepted_at=app.updated_at,
             )

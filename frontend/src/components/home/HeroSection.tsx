@@ -75,7 +75,7 @@ const DEFAULT_DECK_ITEMS: HeroStartupItem[] = [
   {
     id: 'lingoai',
     name: 'StudyGenie',
-    tagline: 'AI interactive study & learning companion',
+    tagline: 'Interactive study & learning companion',
     category: 'EdTech',
     image: '/images/product-studygenie.jpg',
     icon: <MessageSquare className="h-6 w-6 text-[#087C80]" />,
@@ -237,7 +237,7 @@ export const HeroSection: React.FC = () => {
         aria-hidden="true"
       >
         {/* Soft atmospheric radial gradient glows */}
-        <div className="absolute top-0 right-1/4 w-[600px] h-[500px] rounded-full bg-gradient-to-bl from-[#D7EFEB]/80 via-[#A5E1D8]/30 to-transparent blur-3xl opacity-75" />
+        <div className="absolute top-0 right-1/4 w-[600px] h-[500px] rounded-full bg-gradient-to-bl from-[#D7EFEB]/80 via-[#BCE1DA]/30 to-transparent blur-3xl opacity-75" />
         <div className="absolute -top-20 -left-20 w-[500px] h-[500px] rounded-full bg-gradient-to-tr from-[#087C80]/10 via-[#D7EFEB]/50 to-transparent blur-3xl opacity-60" />
 
         {/* Dynamic Curved Flowing Teal Waves (Ribbon arc matching reference) */}
@@ -251,18 +251,18 @@ export const HeroSection: React.FC = () => {
           <defs>
             <linearGradient id="heroRibbon1" x1="0%" y1="0%" x2="100%" y2="80%">
               <stop offset="0%" stopColor="#087C80" stopOpacity="0.25" />
-              <stop offset="45%" stopColor="#2DD4BF" stopOpacity="0.3" />
+              <stop offset="45%" stopColor="#BCE1DA" stopOpacity="0.3" />
               <stop offset="85%" stopColor="#D7EFEB" stopOpacity="0.15" />
               <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="heroRibbon2" x1="100%" y1="10%" x2="0%" y2="90%">
               <stop offset="0%" stopColor="#07545A" stopOpacity="0.18" />
-              <stop offset="60%" stopColor="#14B8A6" stopOpacity="0.2" />
+              <stop offset="60%" stopColor="#087C80" stopOpacity="0.2" />
               <stop offset="100%" stopColor="#EBF7F5" stopOpacity="0.05" />
             </linearGradient>
             <linearGradient id="heroLineStroke" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#087C80" stopOpacity="0.4" />
-              <stop offset="50%" stopColor="#2DD4BF" stopOpacity="0.6" />
+              <stop offset="50%" stopColor="#BCE1DA" stopOpacity="0.6" />
               <stop offset="100%" stopColor="#DCE7E3" stopOpacity="0.2" />
             </linearGradient>
           </defs>
@@ -285,9 +285,9 @@ export const HeroSection: React.FC = () => {
 
         {/* 3D Pearl / Glass Spheres */}
         <div className="absolute top-24 left-[18%] w-8 h-8 rounded-full bg-gradient-to-tr from-[#087C80]/30 to-white/90 shadow-md border border-white/60 animate-float-slow" />
-        <div className="absolute top-48 right-[12%] w-12 h-12 rounded-full bg-gradient-to-tr from-[#2DD4BF]/30 to-white/80 shadow-lg border border-white/70 animate-float-reverse" />
+        <div className="absolute top-48 right-[12%] w-12 h-12 rounded-full bg-gradient-to-tr from-[#BCE1DA]/50 to-white/80 shadow-lg border border-white/70 animate-float-reverse" />
         <div className="absolute top-72 right-[38%] w-6 h-6 rounded-full bg-gradient-to-br from-[#087C80]/20 to-white/90 shadow-xs animate-float-slow" />
-        <div className="absolute bottom-20 left-[8%] w-9 h-9 rounded-full bg-gradient-to-tr from-[#A5E1D8]/40 to-white/70 shadow-sm animate-float-reverse" />
+        <div className="absolute bottom-20 left-[8%] w-9 h-9 rounded-full bg-gradient-to-tr from-[#D7EFEB]/60 to-white/70 shadow-sm animate-float-reverse" />
       </div>
 
       <Container size="xl" className="space-y-12 sm:space-y-16">
@@ -372,7 +372,7 @@ export const HeroSection: React.FC = () => {
               ===================================================================== */}
           <div className="lg:col-span-6 relative flex flex-col items-center justify-center">
             {/* Ambient teal wave pedestal glow */}
-            <div className="absolute w-[520px] sm:w-[600px] h-[380px] sm:h-[440px] bg-gradient-to-tr from-[#087C80]/15 via-[#2DD4BF]/20 to-transparent rounded-full blur-3xl -z-10" />
+            <div className="absolute w-[520px] sm:w-[600px] h-[380px] sm:h-[440px] bg-gradient-to-tr from-[#087C80]/15 via-[#D7EFEB]/40 to-transparent rounded-full blur-3xl -z-10" />
 
             {/* Deck of 3D Fanned Startup Cards with Enriched Proportions */}
             <div
@@ -432,7 +432,7 @@ export const HeroSection: React.FC = () => {
                             }}
                           />
                         ) : (
-                          <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-[#D7EFEB] to-[#A5E1D8] flex items-center justify-center text-[#087C80] shadow-2xs">
+                          <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-[#D7EFEB] to-[#BCE1DA] flex items-center justify-center text-[#087C80] shadow-2xs">
                             {item.icon || (
                               <span className="font-extrabold text-xl text-[#087C80]">
                                 {item.name.slice(0, 2).toUpperCase()}
@@ -443,7 +443,7 @@ export const HeroSection: React.FC = () => {
 
                         {/* Heart / Badge for center card */}
                         {isCenter && (
-                          <div className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-[#EA580C] text-white flex items-center justify-center shadow-md">
+                          <div className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-[#087C80] text-white flex items-center justify-center shadow-md">
                             <Heart className="h-4 w-4 fill-current" />
                           </div>
                         )}

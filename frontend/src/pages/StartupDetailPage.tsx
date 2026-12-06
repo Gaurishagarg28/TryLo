@@ -17,7 +17,7 @@ import {
   Coins,
   Gift,
   ArrowRight,
-  Sparkles,
+  Rocket,
 } from 'lucide-react';
 import { StartupAvatar } from '../components/ui/StartupAvatar';
 import { StartupVerificationBadge } from '../components/ui/VerificationBadge';
@@ -31,15 +31,15 @@ export const StartupDetailPage: React.FC = () => {
   const getStageBadgeColor = (stage: string | null) => {
     switch (stage) {
       case 'Idea':
-        return 'bg-amber-50 text-amber-800 border-amber-200';
+        return 'bg-[#FAF9F5] text-[#52656B] border-[#DCE7E3]';
       case 'Prototype':
-        return 'bg-sky-50 text-sky-800 border-sky-200';
+        return 'bg-[#EBF7F5] text-[#07545A] border-[#DCE7E3]';
       case 'MVP':
         return 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA] font-semibold';
       case 'Early Traction':
         return 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5] font-semibold';
       case 'Growth':
-        return 'bg-indigo-50 text-indigo-800 border-indigo-200 font-semibold';
+        return 'bg-[#087C80] text-white border-[#087C80] font-semibold';
       default:
         return 'bg-[#EFEFE5] text-[#52656B] border-[#DCE7E3]';
     }
@@ -58,7 +58,7 @@ export const StartupDetailPage: React.FC = () => {
   if (isError || !startup) {
     return (
       <div className="flex-1 py-12 px-4 max-w-xl mx-auto text-center space-y-4 bg-[#F6F5ED]">
-        <div className="mx-auto h-12 w-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
+        <div className="mx-auto h-12 w-12 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-center text-[#B91C1C]">
           <AlertCircle className="h-6 w-6" />
         </div>
         <h2 className="text-xl font-bold text-[#102A35]">Startup Not Found</h2>
@@ -256,8 +256,8 @@ export const StartupDetailPage: React.FC = () => {
                 id="detail-ai-onboard-campaign-btn"
                 className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>AI Campaign Onboarding</span>
+                <Rocket className="h-3.5 w-3.5" />
+                <span>Guided Campaign Setup</span>
               </Link>
               <Link
                 to={`/founder/startups/${startup.id}/campaigns/new`}
@@ -302,7 +302,7 @@ export const StartupDetailPage: React.FC = () => {
                             ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
                             : camp.status === 'closed'
                             ? 'bg-[#EFEFE5] text-[#52656B] border-[#DCE7E3]'
-                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]'
                         }`}
                       >
                         {camp.status}

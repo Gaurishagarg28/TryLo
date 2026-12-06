@@ -32,14 +32,14 @@ export const AiCampaignOnboardingPage: React.FC = () => {
                 <span>{startupId ? 'Back to Campaigns' : 'Back to Workspace'}</span>
               </Link>
               <span>/</span>
-              <span className="text-[#102A35] font-semibold">AI Campaign Onboarding</span>
+              <span className="text-[#102A35] font-semibold">Guided Campaign Onboarding</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#102A35] tracking-tight">
-              AI-Based Campaign Onboarding
+              Quick Campaign Onboarding
             </h1>
             <p className="text-xs sm:text-sm text-[#52656B]">
-              Launch effortlessly with a single prompt — no manual multi-step form required.
+              Launch your beta campaign from a concise product brief — no manual multi-step form required.
             </p>
           </div>
 

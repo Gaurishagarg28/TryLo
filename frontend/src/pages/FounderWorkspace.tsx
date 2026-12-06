@@ -6,7 +6,7 @@ import { useMyStartups } from '../context/useStartups';
 import {
   Rocket,
   LogOut,
-  Sparkles,
+  ClipboardCheck,
   Layers,
   ArrowRight,
   Building2,
@@ -22,6 +22,7 @@ import {
   Coins,
   ShieldCheck,
   Download,
+  Lightbulb,
 } from 'lucide-react';
 import type { FounderProfile } from '../api/profile';
 import { useFounderAnalyticsOverview } from '../context/useCampaigns';
@@ -93,9 +94,9 @@ export const FounderWorkspace: React.FC = () => {
             <button
               onClick={handleLogout}
               id="founder-logout-btn"
-              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold text-rose-700 hover:bg-rose-50 bg-white border border-rose-200 transition-all shadow-xs"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2] bg-white border border-[#FECACA] transition-all shadow-xs"
             >
-              <LogOut className="h-3.5 w-3.5 text-rose-600" />
+              <LogOut className="h-3.5 w-3.5 text-[#B91C1C]" />
               <span>Log Out</span>
             </button>
           </div>
@@ -238,8 +239,8 @@ export const FounderWorkspace: React.FC = () => {
                   to="/founder/campaigns/ai-onboard"
                   className="inline-flex items-center space-x-1.5 px-4.5 py-2.5 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white transition-all shadow-xs"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>AI Campaign Onboarding</span>
+                  <ClipboardCheck className="h-3.5 w-3.5" />
+                  <span>Guided Campaign Onboarding</span>
                 </Link>
                 <Link
                   to="/founder/startups/new"
@@ -370,7 +371,7 @@ export const FounderWorkspace: React.FC = () => {
                 <div className="text-2xl font-black text-[#102A35]">
                   {analyticsOverview.total_bugs_reported}
                 </div>
-                <div className="text-[11px] text-rose-600 font-semibold">
+                <div className="text-[11px] text-[#B91C1C] font-semibold">
                   {analyticsOverview.critical_bugs_count} critical priority
                 </div>
               </div>
@@ -378,9 +379,9 @@ export const FounderWorkspace: React.FC = () => {
               <div className="p-4 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-1">
                 <div className="flex items-center justify-between text-xs text-[#52656B]">
                   <span>Resolution Rate</span>
-                  <CheckCircle2 className="h-4 w-4 text-[#0E7C57]" />
+                  <CheckCircle2 className="h-4 w-4 text-[#087C80]" />
                 </div>
-                <div className="text-2xl font-black text-[#0E7C57]">
+                <div className="text-2xl font-black text-[#07545A]">
                   {analyticsOverview.overall_resolution_rate}%
                 </div>
                 <div className="text-[11px] text-[#52656B]">
@@ -409,7 +410,7 @@ export const FounderWorkspace: React.FC = () => {
           <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 sm:p-7 space-y-5 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#DCE7E3]">
               <div className="flex items-center space-x-3">
-                <div className="h-10 w-10 rounded-2xl bg-[#E6F4F1] border border-[#BCE1D8] flex items-center justify-center text-[#07545A] shadow-xs">
+                <div className="h-10 w-10 rounded-2xl bg-[#EBF7F5] border border-[#BCE1DA] flex items-center justify-center text-[#07545A] shadow-xs">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div>
@@ -439,7 +440,7 @@ export const FounderWorkspace: React.FC = () => {
                 {startups && startups.length > 0 && (
                   <Link
                     to={`/founder/startups/${startups[0].id}/campaigns`}
-                    className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E6F4F1] hover:bg-[#D4EBE7] border border-[#BCE1D8] text-[#07545A] transition-colors"
+                    className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#EBF7F5] hover:bg-[#D7EFEB] border border-[#BCE1DA] text-[#07545A] transition-colors"
                   >
                     <Coins className="h-3.5 w-3.5 text-[#087C80]" />
                     <span>Manage Campaign Vaults</span>
@@ -449,7 +450,7 @@ export const FounderWorkspace: React.FC = () => {
             </div>
 
             {macroExportMsg && (
-              <div className="p-3 rounded-xl bg-[#E6F4F1] border border-[#BCE1D8] text-[#07545A] text-xs flex items-center space-x-2">
+              <div className="p-3 rounded-xl bg-[#EBF7F5] border border-[#BCE1DA] text-[#07545A] text-xs flex items-center space-x-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{macroExportMsg}</span>
               </div>
@@ -464,7 +465,7 @@ export const FounderWorkspace: React.FC = () => {
                 <p className="text-[10px] text-[#52656B]">{escrowOverview.active_escrow_campaigns_count} active escrow pools</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#E6F4F1]/60 border border-[#BCE1D8] space-y-1">
+              <div className="p-4 rounded-2xl bg-[#EBF7F5]/60 border border-[#BCE1DA] space-y-1">
                 <span className="text-[11px] font-bold text-[#07545A]">Vault Liquidity</span>
                 <p className="text-xl sm:text-2xl font-extrabold text-[#07545A]">
                   ₹{escrowOverview.total_escrow_remaining.toLocaleString()}
@@ -494,7 +495,7 @@ export const FounderWorkspace: React.FC = () => {
               <div className="p-4 rounded-2xl bg-[#F6F5ED]/60 border border-[#DCE7E3] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[#102A35]">Portfolio Capital Allocation</span>
-                  <span className="text-[11px] font-semibold text-[#07545A] bg-[#E6F4F1] px-2 py-0.5 rounded-full border border-[#BCE1D8]">
+                  <span className="text-[11px] font-semibold text-[#07545A] bg-[#EBF7F5] px-2 py-0.5 rounded-full border border-[#BCE1DA]">
                     {escrowOverview.total_escrow_funded > 0
                       ? Math.round((escrowOverview.total_escrow_disbursed / escrowOverview.total_escrow_funded) * 100)
                       : 0}% Burn Rate
@@ -510,7 +511,7 @@ export const FounderWorkspace: React.FC = () => {
                     {
                       label: 'Available Vault Liquidity',
                       value: escrowOverview.total_escrow_remaining,
-                      color: '#10B981',
+                      color: '#0E7C57',
                     },
                   ]}
                   centerLabel="Vault"
@@ -529,7 +530,7 @@ export const FounderWorkspace: React.FC = () => {
                         <div className="space-y-0.5">
                           <div className="flex items-center space-x-2">
                             <span className="font-bold text-[#102A35]">{d.tester_name || 'Tester'}</span>
-                            <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[#E6F4F1] text-[#07545A]">
+                            <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[#EBF7F5] text-[#07545A]">
                               {d.milestone_type.replace('_', ' ')}
                             </span>
                           </div>
@@ -577,13 +578,13 @@ export const FounderWorkspace: React.FC = () => {
             >
               <div className="flex items-center justify-between text-[#07545A] text-xs font-semibold">
                 <div className="flex items-center space-x-2">
-                  <Sparkles className="h-4 w-4" />
-                  <span>AI Campaign Onboarding</span>
+                  <ClipboardCheck className="h-4 w-4" />
+                  <span>Guided Campaign Onboarding</span>
                 </div>
                 <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
               </div>
               <p className="text-[11px] text-[#52656B]">
-                Describe your campaign, skills &amp; perks in 1 prompt — AI creates it in your account.
+                Describe your campaign, skills &amp; perks in 1 prompt — TryLo builds it in your account.
               </p>
             </Link>
 
@@ -624,10 +625,10 @@ export const FounderWorkspace: React.FC = () => {
               id="founder-workspace-review-feedback-btn"
               className="p-4.5 rounded-2xl bg-[#F6F5ED] hover:bg-white border border-[#DCE7E3] hover:border-[#087C80]/50 transition-all space-y-1.5 block group shadow-2xs"
             >
-              <div className="flex items-center justify-between text-[#0E7C57] text-xs font-semibold">
+              <div className="flex items-center justify-between text-[#07545A] text-xs font-semibold">
                 <div className="flex items-center space-x-2">
-                  <Sparkles className="h-4 w-4" />
-                  <span className="group-hover:text-[#102A35] transition-colors">Review Feedback</span>
+                  <ClipboardCheck className="h-4 w-4" />
+                  <span className="group-hover:text-[#087C80] transition-colors">Review Feedback</span>
                 </div>
                 <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
               </div>
@@ -637,7 +638,16 @@ export const FounderWorkspace: React.FC = () => {
             </Link>
           </div>
 
-          <div className="pt-4 flex items-center space-x-4 border-t border-[#DCE7E3]">
+          <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE7E3]">
+            <Link
+              to="/founder/feedback?tab=suggestions"
+              className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#07545A] hover:text-[#087C80]"
+            >
+              <Lightbulb className="h-3.5 w-3.5" />
+              <span>View Tester Suggestions Inbox</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+
             <Link
               to="/"
               className="inline-flex items-center space-x-1.5 text-xs text-[#087C80] hover:text-[#07545A] font-semibold"
@@ -649,7 +659,7 @@ export const FounderWorkspace: React.FC = () => {
         </div>
       </div>
 
-      {/* Floating Ask TryLo AI Co-Pilot Assistant */}
+      {/* Floating TryLo Assistant */}
       <FounderAiCopilotDrawer />
     </div>
   );

@@ -620,12 +620,27 @@ def get_user_journey_funnel(
         .where(FeedbackSubmission.campaign_id.in_(campaign_ids))
         .order_by(FeedbackSubmission.created_at.desc())
     )
-    submissions = db.scalars(stmt).all()
+    submissions = list(db.scalars(stmt).all())
+
+    # Count distinct testers participating via accepted applications or submissions
+    from app.models.application import APPLICATION_STATUS_ACCEPTED, CampaignApplication
+
+    accepted_tester_ids = set(
+        db.scalars(
+            select(CampaignApplication.tester_id).where(
+                CampaignApplication.campaign_id.in_(campaign_ids),
+                CampaignApplication.status == APPLICATION_STATUS_ACCEPTED,
+            )
+        ).all()
+    )
+    submission_tester_ids = {s.tester_id for s in submissions if s.tester_id is not None}
+    real_tester_count = len(accepted_tester_ids | submission_tester_ids)
 
     funnel_dict = reconstruct_user_journey_funnel(
         submissions=submissions,
         campaign_title=campaign_title,
         campaign_id=parsed_campaign_id if len(campaigns) == 1 else None,
+        total_testers=real_tester_count,
     )
 
     logger.info(
@@ -1668,16 +1683,22 @@ def simulate_launch_readiness_roi(
 
     campaign_ids = [c.id for c in campaigns]
 
-    # Fetch feedback
+    # Fetch open actionable bug reports in scope
     stmt = (
         select(FeedbackSubmission)
-        .where(FeedbackSubmission.campaign_id.in_(campaign_ids))
+        .options(joinedload(FeedbackSubmission.tester))
+        .where(
+            FeedbackSubmission.campaign_id.in_(campaign_ids),
+            FeedbackSubmission.feedback_type == "bug_report",
+            FeedbackSubmission.status != "resolved",
+        )
     )
     submissions = list(db.scalars(stmt).all())
 
     sim_result = simulate_launch_readiness_and_roi(
         submissions=submissions,
         simulated_resolved_ids=payload.simulated_resolved_ids,
+        monthly_revenue=payload.monthly_revenue,
     )
     return LaunchRoiSimulationResponse(**sim_result)
 

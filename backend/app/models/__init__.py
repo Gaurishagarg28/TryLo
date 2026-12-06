@@ -95,6 +95,17 @@ from app.models.shadow_twin import (
     ShadowTwinGraph,
     ShadowBugReproduction,
 )
+from app.models.suggestion import (
+    TesterSuggestion,
+    SUGGESTION_CATEGORIES,
+    SUGGESTION_IMPACTS,
+    SUGGESTION_STATUS_SUBMITTED,
+    SUGGESTION_STATUS_UNDER_REVIEW,
+    SUGGESTION_STATUS_PLANNED,
+    SUGGESTION_STATUS_IMPLEMENTED,
+    SUGGESTION_STATUS_DECLINED,
+    ALLOWED_SUGGESTION_STATUSES,
+)
 
 __all__ = [
     "User",
@@ -175,4 +186,13 @@ __all__ = [
     "ALLOWED_PAYOUT_STATUSES",
     "ShadowTwinGraph",
     "ShadowBugReproduction",
+    "TesterSuggestion",
+    "SUGGESTION_CATEGORIES",
+    "SUGGESTION_IMPACTS",
+    "SUGGESTION_STATUS_SUBMITTED",
+    "SUGGESTION_STATUS_UNDER_REVIEW",
+    "SUGGESTION_STATUS_PLANNED",
+    "SUGGESTION_STATUS_IMPLEMENTED",
+    "SUGGESTION_STATUS_DECLINED",
+    "ALLOWED_SUGGESTION_STATUSES",
 ]

@@ -152,7 +152,7 @@ export const FeedbackSubmissionPage: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#102A35] flex items-center gap-2">
               {feedbackType === 'bug_report' ? (
                 <>
-                  <Bug className="h-6 w-6 text-rose-600" />
+                  <Bug className="h-6 w-6 text-[#087C80]" />
                   <span>Report a Bug</span>
                 </>
               ) : (
@@ -180,8 +180,8 @@ export const FeedbackSubmissionPage: React.FC = () => {
         {/* Success View */}
         {isSubmittedSuccess ? (
           <div className="bg-white border border-[#DCE7E3] rounded-3xl p-8 sm:p-10 text-center space-y-4 shadow-sm">
-            <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-              <CheckCircle2 className="h-8 w-8 text-emerald-600" />
+            <div className="w-16 h-16 mx-auto rounded-3xl bg-[#E6F7F0] border border-[#B6EDD5] flex items-center justify-center">
+              <CheckCircle2 className="h-8 w-8 text-[#0E7C57]" />
             </div>
             <h2 className="text-xl font-bold text-[#102A35]">Submission Recorded Successfully!</h2>
             <p className="text-xs sm:text-sm text-[#52656B] max-w-md mx-auto leading-relaxed">
@@ -241,11 +241,11 @@ export const FeedbackSubmissionPage: React.FC = () => {
                   onClick={() => setFeedbackType('bug_report')}
                   className={`flex items-center justify-center space-x-2 py-3 px-4 rounded-2xl border text-xs font-semibold transition-all cursor-pointer ${
                     feedbackType === 'bug_report'
-                      ? 'bg-rose-50 border-rose-200 text-rose-800 shadow-xs'
+                      ? 'bg-[#D7EFEB] border-[#BCE1DA] text-[#07545A] shadow-xs'
                       : 'bg-white border-[#DCE7E3] text-[#52656B] hover:text-[#102A35]'
                   }`}
                 >
-                  <Bug className="h-4 w-4 text-rose-600" />
+                  <Bug className="h-4 w-4 text-[#087C80]" />
                   <span>Bug Report</span>
                 </button>
               </div>
@@ -253,8 +253,8 @@ export const FeedbackSubmissionPage: React.FC = () => {
 
             {/* Error Banner */}
             {errorMessage && (
-              <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center space-x-2">
-                <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600" />
+              <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-center space-x-2">
+                <AlertCircle className="h-4 w-4 flex-shrink-0 text-[#B91C1C]" />
                 <span className="font-medium">{errorMessage}</span>
               </div>
             )}
@@ -295,12 +295,12 @@ export const FeedbackSubmissionPage: React.FC = () => {
                       className={`py-2 px-3 rounded-full text-xs font-semibold uppercase tracking-wider border transition-all cursor-pointer ${
                         severity === level
                           ? level === 'critical'
-                            ? 'bg-rose-600 text-white border-rose-600 font-bold'
+                            ? 'bg-[#B91C1C] text-white border-[#B91C1C] font-bold'
                             : level === 'high'
-                            ? 'bg-orange-600 text-white border-orange-600 font-bold'
+                            ? 'bg-[#9A4200] text-white border-[#9A4200] font-bold'
                             : level === 'medium'
-                            ? 'bg-amber-600 text-white border-amber-600 font-bold'
-                            : 'bg-emerald-600 text-white border-emerald-600 font-bold'
+                            ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A] font-bold'
+                            : 'bg-[#0E7C57] text-white border-[#0E7C57] font-bold'
                           : 'bg-white border-[#DCE7E3] text-[#52656B] hover:text-[#102A35]'
                       }`}
                     >
@@ -425,8 +425,8 @@ export const FeedbackSubmissionPage: React.FC = () => {
                   </p>
                 </div>
                 {videoData && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5] shrink-0">
+                    <span className="w-2 h-2 rounded-full bg-[#0E7C57] animate-pulse"></span>
                     Video Attached ({Math.floor(videoData.video_duration_seconds)}s)
                   </span>
                 )}
@@ -438,7 +438,7 @@ export const FeedbackSubmissionPage: React.FC = () => {
               />
             </div>
 
-            {/* AI Feedback Quality Meter & 1-Click Auto-Polisher */}
+            {/* Feedback Quality Meter & 1-Click Polisher */}
             <AiFeedbackQualityMeter
               title={title}
               description={description}

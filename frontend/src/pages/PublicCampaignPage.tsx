@@ -53,7 +53,7 @@ export const PublicCampaignPage: React.FC = () => {
     return (
       <div className="min-h-[calc(100vh-140px)] bg-[#F6F5ED] py-16 px-4 max-w-lg mx-auto text-center space-y-4">
         <div className="mx-auto h-12 w-12 rounded-2xl bg-[#EFEFE5] border border-[#DCE7E3] flex items-center justify-center text-[#52656B]">
-          <AlertCircle className="h-6 w-6 text-rose-600" />
+          <AlertCircle className="h-6 w-6 text-[#B91C1C]" />
         </div>
         <h2 className="text-xl font-bold text-[#102A35]">Campaign Not Available</h2>
         <p className="text-xs sm:text-sm text-[#52656B]">
@@ -146,12 +146,12 @@ export const PublicCampaignPage: React.FC = () => {
                 </div>
               )}
               {campaign.reward_type === 'perk' && (
-                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 max-w-xs sm:max-w-sm text-left sm:text-center space-y-1 shadow-xs">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-amber-800 block">
+                <div className="p-4 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] max-w-xs sm:max-w-sm text-left sm:text-center space-y-1 shadow-xs">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-[#07545A] block">
                     Perks
                   </span>
-                  <div className="text-xs font-bold text-amber-900 flex items-start sm:justify-center gap-1.5 leading-relaxed">
-                    <Gift className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
+                  <div className="text-xs font-bold text-[#07545A] flex items-start sm:justify-center gap-1.5 leading-relaxed">
+                    <Gift className="h-3.5 w-3.5 text-[#087C80] shrink-0 mt-0.5" />
                     <span>{campaign.reward_description || 'Exclusive Perk'}</span>
                   </div>
                 </div>
@@ -238,7 +238,7 @@ export const PublicCampaignPage: React.FC = () => {
                     <div className="flex items-center space-x-2">
                       <span className="text-xs sm:text-sm font-bold text-[#102A35]">{task.title}</span>
                       {task.is_required && (
-                        <span className="text-[10px] font-semibold text-rose-800 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                        <span className="text-[10px] font-semibold text-[#B91C1C] bg-[#FEE2E2] px-2 py-0.5 rounded-full border border-[#FECACA]">
                           Required
                         </span>
                       )}
@@ -449,7 +449,7 @@ const TesterApplicationSection: React.FC<TesterApplicationSectionProps> = ({ cam
       <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 sm:p-8 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DCE7E3] pb-4">
           <div className="flex items-center space-x-3">
-            <div className="h-10 w-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200">
+            <div className="h-10 w-10 rounded-2xl bg-[#E6F7F0] text-[#0E7C57] flex items-center justify-center shrink-0 border border-[#B6EDD5]">
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div>
@@ -464,10 +464,10 @@ const TesterApplicationSection: React.FC<TesterApplicationSectionProps> = ({ cam
             <span
               className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${
                 isPending
-                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                  ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]'
                   : isAccepted
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : 'bg-rose-50 text-rose-800 border-rose-200'
+                  ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
+                  : 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
               }`}
             >
               Status: {app.status}
@@ -520,9 +520,9 @@ const TesterApplicationSection: React.FC<TesterApplicationSectionProps> = ({ cam
 
   if (isExpired) {
     return (
-      <div className="rounded-3xl bg-rose-50 border border-rose-200 p-6 text-center space-y-2 shadow-xs">
-        <h3 className="text-sm font-bold text-rose-800">Application Deadline Passed</h3>
-        <p className="text-xs text-rose-700 max-w-md mx-auto">
+      <div className="rounded-3xl bg-[#FEE2E2] border border-[#FECACA] p-6 text-center space-y-2 shadow-xs">
+        <h3 className="text-sm font-bold text-[#B91C1C]">Application Deadline Passed</h3>
+        <p className="text-xs text-[#B91C1C] max-w-md mx-auto">
           The application cutoff for this campaign expired on{' '}
           {new Date(campaign.application_deadline!).toLocaleDateString()}.
         </p>
@@ -541,8 +541,8 @@ const TesterApplicationSection: React.FC<TesterApplicationSectionProps> = ({ cam
       </div>
 
       {formError && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start space-x-2">
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600" />
+        <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-xs text-[#B91C1C] flex items-start space-x-2">
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#B91C1C]" />
           <span>{formError}</span>
         </div>
       )}
@@ -564,7 +564,7 @@ const TesterApplicationSection: React.FC<TesterApplicationSectionProps> = ({ cam
                   <label className="text-xs sm:text-sm font-semibold text-[#102A35] flex items-center space-x-1.5">
                     <span className="text-[#07545A]">Q{idx + 1}.</span>
                     <span>{q.prompt}</span>
-                    {q.is_required && <span className="text-rose-600 font-bold">*</span>}
+                    {q.is_required && <span className="text-[#B91C1C] font-bold">*</span>}
                   </label>
                   <span className="text-[10px] text-[#52656B] font-medium">
                     {q.is_required ? 'Required' : 'Optional'}
@@ -628,7 +628,7 @@ const TesterApplicationSection: React.FC<TesterApplicationSectionProps> = ({ cam
                       onClick={() => handleAnswerChange(q.id, false)}
                       className={`px-5 py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                         answers[q.id] === false
-                          ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                          ? 'bg-[#102A35] text-white border-[#102A35] shadow-xs'
                           : 'bg-white border-[#DCE7E3] text-[#52656B] hover:text-[#102A35]'
                       }`}
                     >

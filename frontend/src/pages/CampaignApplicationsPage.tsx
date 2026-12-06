@@ -22,7 +22,7 @@ import {
   Check,
   X,
   MessageSquare,
-  Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import type { FounderApplicationItem } from '../api/applications';
 import { TesterTierBadge } from '../components/ui/VerificationBadge';
@@ -200,14 +200,14 @@ export const CampaignApplicationsPage: React.FC = () => {
 
         {/* Action Error Notification */}
         {actionError && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
+          <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
             <div className="flex items-center space-x-2">
-              <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+              <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0" />
               <span>{actionError}</span>
             </div>
             <button
               onClick={() => setActionError(null)}
-              className="text-rose-700 hover:text-rose-900 transition-colors"
+              className="text-[#B91C1C] hover:opacity-75 transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
@@ -232,20 +232,20 @@ export const CampaignApplicationsPage: React.FC = () => {
                 <span
                   className={`inline-flex items-center space-x-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${
                     isFull
-                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                      ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]'
                       : 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
                   }`}
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      isFull ? 'bg-amber-500' : 'bg-[#0E7C57] animate-pulse'
+                      isFull ? 'bg-[#9A4200]' : 'bg-[#0E7C57] animate-pulse'
                     }`}
                   ></span>
                   <span>{isFull ? 'Capacity Reached' : `${maxTesters - acceptedCount} Slots Remaining`}</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#EFEFE5] text-[#52656B] border border-[#DCE7E3]">
-                  <Sparkles className="h-3 w-3 text-[#087C80]" />
+                  <ShieldCheck className="h-3 w-3 text-[#087C80]" />
                   <span>Unlimited Tester Quota</span>
                 </span>
               )}
@@ -268,15 +268,15 @@ export const CampaignApplicationsPage: React.FC = () => {
               <div className="h-2.5 w-full bg-[#EFEFE5] rounded-full overflow-hidden p-0.5 border border-[#DCE7E3]">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    isFull ? 'bg-gradient-to-r from-amber-500 to-amber-400' : 'bg-gradient-to-r from-[#087C80] to-[#0E7C57]'
+                    isFull ? 'bg-[#9A4200]' : 'bg-[#087C80]'
                   }`}
                   style={{ width: `${Math.min(100, (acceptedCount / maxTesters) * 100)}%` }}
                 ></div>
               </div>
 
               {isFull && (
-                <p className="text-[11px] text-amber-800 pt-1 flex items-center space-x-1.5 font-medium">
-                  <AlertCircle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                <p className="text-[11px] text-[#9A4200] pt-1 flex items-center space-x-1.5 font-medium">
+                  <AlertCircle className="h-3.5 w-3.5 text-[#9A4200] shrink-0" />
                   <span>
                     This campaign has reached its max tester quota. Acceptance buttons are disabled until quota is adjusted or slots become available.
                   </span>
@@ -367,8 +367,8 @@ export const CampaignApplicationsPage: React.FC = () => {
               onClick={() => setMinAtsScore(90)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 minAtsScore === 90
-                  ? 'bg-emerald-600 text-white shadow-2xs'
-                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                  ? 'bg-[#0E7C57] text-white shadow-2xs'
+                  : 'bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5] hover:bg-[#D7EFEB]'
               }`}
             >
               90+ Elite (Top 5%)
@@ -379,7 +379,7 @@ export const CampaignApplicationsPage: React.FC = () => {
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 minAtsScore === 80
                   ? 'bg-[#087C80] text-white shadow-2xs'
-                  : 'bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] hover:bg-[#c9eae4]'
+                  : 'bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] hover:bg-[#EBF7F5]'
               }`}
             >
               80+ Strong QA
@@ -389,8 +389,8 @@ export const CampaignApplicationsPage: React.FC = () => {
               onClick={() => setMinAtsScore(70)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 minAtsScore === 70
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100'
+                  ? 'bg-[#07545A] text-white shadow-2xs'
+                  : 'bg-[#EBF7F5] text-[#07545A] border border-[#BCE1DA] hover:bg-[#D7EFEB]'
               }`}
             >
               70+ Qualified
@@ -432,15 +432,15 @@ export const CampaignApplicationsPage: React.FC = () => {
 
         {/* Error State */}
         {isError && (
-          <div className="p-6 rounded-3xl bg-rose-50 border border-rose-200 text-center space-y-3">
-            <AlertCircle className="h-8 w-8 text-rose-600 mx-auto" />
-            <h3 className="text-sm font-bold text-rose-900">Failed to load applications</h3>
-            <p className="text-xs text-rose-700 max-w-md mx-auto">
+          <div className="p-6 rounded-3xl bg-[#FEE2E2] border border-[#FECACA] text-center space-y-3">
+            <AlertCircle className="h-8 w-8 text-[#B91C1C] mx-auto" />
+            <h3 className="text-sm font-bold text-[#B91C1C]">Failed to load applications</h3>
+            <p className="text-xs text-[#B91C1C] max-w-md mx-auto">
               {error?.message || 'An error occurred while loading applicants for this campaign.'}
             </p>
             <button
               onClick={() => refetch()}
-              className="px-4.5 py-2 rounded-full text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors"
+              className="px-4.5 py-2 rounded-full text-xs font-semibold bg-[#B91C1C] text-white hover:opacity-90 transition-colors"
             >
               Try Again
             </button>
@@ -506,12 +506,12 @@ export const CampaignApplicationsPage: React.FC = () => {
                             <span
                               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border shadow-2xs ${
                                 tester.ats_score >= 90
-                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                  ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
                                   : tester.ats_score >= 80
                                   ? 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
                                   : tester.ats_score >= 70
-                                  ? 'bg-blue-50 text-blue-800 border-blue-200'
-                                  : 'bg-stone-100 text-stone-700 border-stone-300'
+                                  ? 'bg-[#EBF7F5] text-[#07545A] border-[#BCE1DA]'
+                                  : 'bg-[#EFEFE5] text-[#52656B] border-[#DCE7E3]'
                               }`}
                               title="ATS Score automatically evaluated from verified LaTeX resume source"
                             >
@@ -567,10 +567,10 @@ export const CampaignApplicationsPage: React.FC = () => {
                       <span
                         className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${
                           isPending
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]'
                             : isAccepted
                             ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
-                            : 'bg-rose-50 text-rose-700 border-rose-200'
+                            : 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
                         }`}
                       >
                         {isPending && <Clock className="h-3.5 w-3.5" />}
@@ -624,8 +624,8 @@ export const CampaignApplicationsPage: React.FC = () => {
 
                   {/* Rejection note if internal note exists */}
                   {app.rejection_note && (
-                    <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs space-y-0.5 text-rose-800">
-                      <span className="font-bold text-rose-900 text-[10px] uppercase tracking-wider block">
+                    <div className="p-3 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-xs space-y-0.5 text-[#B91C1C]">
+                      <span className="font-bold text-[#B91C1C] text-[10px] uppercase tracking-wider block">
                         Internal Founder Note:
                       </span>
                       <p>{app.rejection_note}</p>
@@ -693,7 +693,7 @@ export const CampaignApplicationsPage: React.FC = () => {
                         <button
                           onClick={() => handleOpenReject(app)}
                           disabled={rejectMutation.isPending || acceptMutation.isPending}
-                          className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 transition-all cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] transition-all cursor-pointer disabled:opacity-50"
                         >
                           <X className="h-3.5 w-3.5" />
                           <span>Reject</span>
@@ -729,7 +729,7 @@ export const CampaignApplicationsPage: React.FC = () => {
 
                     {isRejected && (
                       <span className="text-xs text-[#52656B] font-medium inline-flex items-center space-x-1">
-                        <XCircle className="h-3.5 w-3.5 text-rose-600" />
+                        <XCircle className="h-3.5 w-3.5 text-[#B91C1C]" />
                         <span>Application Decision Finalized</span>
                       </span>
                     )}
@@ -802,8 +802,8 @@ export const CampaignApplicationsPage: React.FC = () => {
         {rejectModalApp && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white border border-[#DCE7E3] rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-4 shadow-2xl animate-in zoom-in-95">
-              <div className="flex items-center space-x-3 text-rose-600">
-                <div className="h-10 w-10 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center">
+              <div className="flex items-center space-x-3 text-[#B91C1C]">
+                <div className="h-10 w-10 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-center">
                   <XCircle className="h-5 w-5" />
                 </div>
                 <div>
@@ -847,7 +847,7 @@ export const CampaignApplicationsPage: React.FC = () => {
                   type="button"
                   onClick={handleConfirmReject}
                   disabled={rejectMutation.isPending}
-                  className="px-5 py-2 rounded-full text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center space-x-1.5 shadow-xs"
+                  className="px-5 py-2 rounded-full text-xs font-semibold bg-[#B91C1C] hover:opacity-90 text-white transition-colors flex items-center space-x-1.5 shadow-xs"
                 >
                   {rejectMutation.isPending ? (
                     <span>Updating...</span>

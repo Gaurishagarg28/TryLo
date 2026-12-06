@@ -7,9 +7,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles,
+  FileSearch,
   RefreshCw,
-  Cpu,
   Copy,
   Check,
   ExternalLink,
@@ -104,22 +103,22 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
 
   const getComplexityColor = (complexity: string) => {
     const c = complexity.toLowerCase();
-    if (c.includes('low')) return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-    if (c.includes('high')) return 'bg-rose-50 text-rose-800 border-rose-200';
-    return 'bg-amber-50 text-amber-800 border-amber-200';
+    if (c.includes('low')) return 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]';
+    if (c.includes('high')) return 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]';
+    return 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]';
   };
 
   const getFrictionColor = (score: number) => {
-    if (score >= 8) return { text: 'text-rose-600', bg: 'bg-rose-500', border: 'border-rose-200' };
-    if (score >= 5) return { text: 'text-amber-600', bg: 'bg-amber-500', border: 'border-amber-200' };
-    return { text: 'text-emerald-600', bg: 'bg-emerald-500', border: 'border-emerald-200' };
+    if (score >= 8) return { text: 'text-[#B91C1C]', bg: 'bg-[#B91C1C]', border: 'border-[#FECACA]' };
+    if (score >= 5) return { text: 'text-[#9A4200]', bg: 'bg-[#9A4200]', border: 'border-[#FDE68A]' };
+    return { text: 'text-[#0E7C57]', bg: 'bg-[#0E7C57]', border: 'border-[#B6EDD5]' };
   };
 
   const getSentimentIcon = (sentiment: string) => {
     const s = sentiment.toLowerCase();
-    if (s === 'frustrated') return <Frown className="h-3.5 w-3.5 text-rose-600" />;
-    if (s === 'confused') return <Meh className="h-3.5 w-3.5 text-amber-600" />;
-    return <Smile className="h-3.5 w-3.5 text-emerald-600" />;
+    if (s === 'frustrated') return <Frown className="h-3.5 w-3.5 text-[#B91C1C]" />;
+    if (s === 'confused') return <Meh className="h-3.5 w-3.5 text-[#9A4200]" />;
+    return <Smile className="h-3.5 w-3.5 text-[#0E7C57]" />;
   };
 
   return (
@@ -128,17 +127,17 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#DCE7E3]">
         <div className="flex items-center space-x-2.5">
           <div className="w-8 h-8 rounded-xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center">
-            <Sparkles className="h-4 w-4 text-[#07545A]" />
+            <FileSearch className="h-4 w-4 text-[#07545A]" />
           </div>
           <div>
             <h2 className="text-sm font-bold text-[#102A35] flex items-center gap-2">
-              <span>AI Automated Root Cause &amp; Triage Intelligence</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F4F1] text-[#07545A] border border-[#BCE1D8]">
-                v2 Powered
+              <span>Root Cause &amp; Triage Diagnostics</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
+                v2
               </span>
             </h2>
             <p className="text-[11px] text-[#52656B]">
-              Deterministic semantic root cause analysis, duplicate clustering, and 1-click developer tickets.
+              Root cause analysis, duplicate clustering, and 1-click developer tickets.
             </p>
           </div>
         </div>
@@ -150,7 +149,7 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
           className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors cursor-pointer shadow-xs disabled:opacity-50 shrink-0 self-start sm:self-auto"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isRunningTriage ? 'animate-spin' : ''}`} />
-          <span>{isRunningTriage ? 'Synthesizing...' : triage ? 'Re-run Analysis' : 'Run AI Triage'}</span>
+          <span>{isRunningTriage ? 'Analyzing...' : triage ? 'Re-run Analysis' : 'Run Triage'}</span>
         </button>
       </div>
 
@@ -159,12 +158,12 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
         /* Empty / Not run state */
         <div className="py-8 text-center bg-[#F6F5ED] rounded-2xl border border-dashed border-[#DCE7E3] p-6 space-y-3">
           <div className="w-10 h-10 mx-auto rounded-xl bg-white border border-[#DCE7E3] flex items-center justify-center">
-            <Cpu className="h-5 w-5 text-[#07545A]" />
+            <Wrench className="h-5 w-5 text-[#07545A]" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-xs font-bold text-[#102A35]">AI Triage Ready to Analyze</h3>
+            <h3 className="text-xs font-bold text-[#102A35]">Triage Ready to Analyze</h3>
             <p className="text-[11px] text-[#52656B] max-w-sm mx-auto leading-relaxed">
-              Click &quot;Run AI Triage&quot; above to deduce likely root causes, detect duplicate issues in this campaign, evaluate friction, and generate a GitHub/Linear ticket.
+              Click &quot;Run Triage&quot; above to deduce likely root causes, detect duplicate issues in this campaign, evaluate friction, and generate a GitHub/Linear ticket.
             </p>
           </div>
           <button
@@ -173,8 +172,8 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
             disabled={isRunningTriage}
             className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#07545A] text-white hover:bg-[#087C80] shadow-xs cursor-pointer transition-all"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Generate AI Triage</span>
+            <FileSearch className="h-3.5 w-3.5" />
+            <span>Generate Triage Report</span>
           </button>
         </div>
       ) : (
@@ -183,19 +182,19 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
           {/* Engine & Status Banner */}
           <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] text-xs">
             <div className="flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full ${triage.engine_metadata?.is_live_llm ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+              <span className={`w-2 h-2 rounded-full ${triage.engine_metadata?.is_live_llm ? 'bg-[#0E7C57] animate-pulse' : 'bg-[#9A4200]'}`} />
               <span className="font-bold text-[#102A35]">
-                {triage.engine_metadata?.is_live_llm ? 'TryLo AI Engine' : (triage.engine_metadata?.provider || 'Local Offline Engine')}
+                {triage.engine_metadata?.is_live_llm ? 'TryLo Diagnostic Engine' : (triage.engine_metadata?.provider || 'Local Diagnostic Engine')}
               </span>
               {triage.engine_metadata?.fallback_used && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]">
                   Heuristic Fallback
                 </span>
               )}
             </div>
             {triage.gemini_hypotheses && (
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#E6F4F1] text-[#07545A] border border-[#BCE1D8]">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
                   {triage.gemini_hypotheses.suggested_priority} • {triage.gemini_hypotheses.bug_category}
                 </span>
                 <span className="text-[11px] font-semibold text-[#52656B]">
@@ -208,7 +207,7 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
           {/* Top Metric Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Fix Complexity */}
-            <div className="p-3.5 rounded-2xl bg-[#FAFAFA] border border-[#DCE7E3] space-y-1">
+            <div className="p-3.5 rounded-2xl bg-[#FDFCFA] border border-[#DCE7E3] space-y-1">
               <div className="flex items-center space-x-1.5 text-[#52656B] text-[11px] font-semibold">
                 <Wrench className="h-3.5 w-3.5" />
                 <span>Estimated Fix Complexity</span>
@@ -221,7 +220,7 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
             </div>
 
             {/* Friction Score */}
-            <div className="p-3.5 rounded-2xl bg-[#FAFAFA] border border-[#DCE7E3] space-y-1">
+            <div className="p-3.5 rounded-2xl bg-[#FDFCFA] border border-[#DCE7E3] space-y-1">
               <div className="flex items-center space-x-1.5 text-[#52656B] text-[11px] font-semibold">
                 <Gauge className="h-3.5 w-3.5" />
                 <span>User Friction Score</span>
@@ -240,7 +239,7 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
             </div>
 
             {/* Tester Sentiment */}
-            <div className="p-3.5 rounded-2xl bg-[#FAFAFA] border border-[#DCE7E3] space-y-1">
+            <div className="p-3.5 rounded-2xl bg-[#FDFCFA] border border-[#DCE7E3] space-y-1">
               <div className="flex items-center space-x-1.5 text-[#52656B] text-[11px] font-semibold">
                 <span>Tester Sentiment</span>
               </div>
@@ -277,12 +276,12 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
           </div>
 
           {/* Actionable Code Fix Suggestion */}
-          <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1.5">
-            <div className="flex items-center space-x-1.5 text-emerald-900 font-bold text-xs">
-              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+          <div className="p-4 rounded-2xl bg-[#EBF7F5] border border-[#BCE1DA] space-y-1.5">
+            <div className="flex items-center space-x-1.5 text-[#07545A] font-bold text-xs">
+              <Wrench className="h-3.5 w-3.5 text-[#07545A]" />
               <span>Architectural Fix Recommendation</span>
             </div>
-            <p className="text-xs text-emerald-800 leading-relaxed">
+            <p className="text-xs text-[#102A35] leading-relaxed">
               {triage.suggested_fix}
             </p>
           </div>
@@ -302,7 +301,7 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
           )}
 
           {triage.gemini_hypotheses && triage.gemini_hypotheses.supporting_evidence.length > 0 && (
-            <div className="p-4 rounded-2xl bg-[#FAFAFA] border border-[#DCE7E3] space-y-2">
+            <div className="p-4 rounded-2xl bg-[#FDFCFA] border border-[#DCE7E3] space-y-2">
               <span className="text-[10px] font-bold text-[#52656B] uppercase tracking-wider block">
                 Tester Citations &amp; Supporting Evidence
               </span>
@@ -324,7 +323,7 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
               <ul className="space-y-1.5 text-xs text-[#52656B]">
                 {triage.gemini_hypotheses.recommended_debugging_steps.map((step, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="w-4 h-4 rounded bg-[#E6F4F1] text-[#07545A] font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-4 h-4 rounded bg-[#D7EFEB] text-[#07545A] font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                       {i + 1}
                     </span>
                     <span className="text-[#102A35]">{step}</span>
@@ -335,7 +334,7 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
           )}
 
           {triage.gemini_hypotheses?.uncertainty_notes && (
-            <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200/80 text-[11px] text-amber-900 flex items-start gap-2">
+            <div className="p-3 rounded-xl bg-[#FEF3C7] border border-[#FDE68A] text-[11px] text-[#9A4200] flex items-start gap-2">
               <span className="font-bold shrink-0">Note:</span>
               <span>{triage.gemini_hypotheses.uncertainty_notes}</span>
             </div>
@@ -353,8 +352,8 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
             </div>
 
             {triage.potential_duplicates.length === 0 ? (
-              <div className="p-3 bg-[#FAFAFA] rounded-xl border border-[#DCE7E3] text-xs text-[#52656B] flex items-center space-x-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <div className="p-3 bg-[#FDFCFA] rounded-xl border border-[#DCE7E3] text-xs text-[#52656B] flex items-center space-x-2">
+                <span className="w-2 h-2 rounded-full bg-[#0E7C57]" />
                 <span>Zero duplicate reports detected. This appears to be a unique issue submission.</span>
               </div>
             ) : (
@@ -362,11 +361,11 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                 {triage.potential_duplicates.map((dup) => (
                   <div
                     key={dup.id}
-                    className="p-3 rounded-xl bg-[#FAFAFA] border border-[#DCE7E3] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:border-[#087C80]/50 transition-colors"
+                    className="p-3 rounded-xl bg-[#FDFCFA] border border-[#DCE7E3] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:border-[#087C80]/50 transition-colors"
                   >
                     <div className="space-y-0.5 flex-1 min-w-0">
                       <div className="flex items-center space-x-2">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]">
                           {dup.similarity_score}% Similar
                         </span>
                         {dup.severity && (
@@ -425,7 +424,7 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                 >
                   {copiedTicket ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-300" />
+                      <Check className="h-3.5 w-3.5 text-[#D7EFEB]" />
                       <span>Copied to Clipboard!</span>
                     </>
                   ) : (
@@ -455,18 +454,18 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                     <Terminal className="h-3.5 w-3.5 text-[#07545A]" />
                     <span>Autonomous E2E Reproduction Script</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
                     Playwright &amp; Cypress
                   </span>
                 </div>
                 <p className="text-[10px] text-[#52656B]">
-                  Auto-generates runnable browser automation tests to replicate this defect locally in headless Chrome.
+                  Generates runnable browser automation tests to replicate this defect locally in headless Chrome.
                 </p>
               </div>
 
               {/* Framework Toggle & Generate Button */}
               <div className="flex items-center space-x-2 shrink-0">
-                <div className="inline-flex rounded-lg border border-[#DCE7E3] p-0.5 bg-[#FAF9F5]">
+                <div className="inline-flex rounded-lg border border-[#DCE7E3] p-0.5 bg-[#FDFCFA]">
                   <button
                     type="button"
                     onClick={() => handleGenerateE2e('playwright')}
@@ -495,16 +494,16 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                   type="button"
                   onClick={() => handleGenerateE2e(selectedFramework)}
                   disabled={isGeneratingE2e}
-                  className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#102A35] hover:bg-[#1E3A4B] text-white transition-colors cursor-pointer inline-flex items-center space-x-1.5 shadow-xs disabled:opacity-50"
+                  className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#102A35] hover:bg-[#07545A] text-white transition-colors cursor-pointer inline-flex items-center space-x-1.5 shadow-xs disabled:opacity-50"
                 >
                   {isGeneratingE2e ? (
                     <>
-                      <Loader2 className="h-3 w-3 animate-spin text-[#7DE3DA]" />
-                      <span>Synthesizing Script...</span>
+                      <Loader2 className="h-3 w-3 animate-spin text-[#D7EFEB]" />
+                      <span>Generating Script...</span>
                     </>
                   ) : (
                     <>
-                      <Play className="h-3 w-3 text-emerald-400 fill-emerald-400" />
+                      <Play className="h-3 w-3 text-[#D7EFEB] fill-[#D7EFEB]" />
                       <span>{e2eData ? 'Regenerate Script' : 'Generate Test Code'}</span>
                     </>
                   )}
@@ -514,14 +513,14 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
 
             {/* Generated E2E Script Box */}
             {e2eData && showE2eSection && (
-              <div className="rounded-2xl bg-[#0B132B] border border-slate-800 p-4 space-y-3 shadow-inner">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+              <div className="rounded-2xl bg-[#102A35] border border-[#07545A] p-4 space-y-3 shadow-inner">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#07545A]">
                   <div className="flex items-center space-x-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span className="text-xs font-mono font-bold text-slate-300">
+                    <span className="w-2 h-2 rounded-full bg-[#0E7C57]"></span>
+                    <span className="text-xs font-mono font-bold text-white">
                       {e2eData.filename}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-mono">
+                    <span className="text-[10px] text-[#7E939B] font-mono">
                       ({e2eData.framework.toUpperCase()})
                     </span>
                   </div>
@@ -530,16 +529,16 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                     <button
                       type="button"
                       onClick={handleCopyCode}
-                      className="px-3 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer inline-flex items-center space-x-1.5"
+                      className="px-3 py-1 rounded-md text-[11px] font-semibold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors cursor-pointer inline-flex items-center space-x-1.5"
                     >
                       {copiedCode ? (
                         <>
-                          <Check className="h-3 w-3 text-emerald-400" />
-                          <span className="text-emerald-400">Copied!</span>
+                          <Check className="h-3 w-3 text-[#D7EFEB]" />
+                          <span className="text-[#D7EFEB]">Copied!</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3 w-3 text-slate-400" />
+                          <Copy className="h-3 w-3 text-[#D7EFEB]" />
                           <span>Copy Script</span>
                         </>
                       )}
@@ -548,30 +547,30 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                     <button
                       type="button"
                       onClick={handleDownloadCode}
-                      className="px-3 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer inline-flex items-center space-x-1.5"
+                      className="px-3 py-1 rounded-md text-[11px] font-semibold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors cursor-pointer inline-flex items-center space-x-1.5"
                     >
-                      <Download className="h-3 w-3 text-slate-400" />
+                      <Download className="h-3 w-3 text-[#D7EFEB]" />
                       <span>Download File</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Code Block */}
-                <pre className="text-[11px] font-mono text-emerald-300 leading-relaxed overflow-x-auto max-h-72 p-2 bg-slate-950/70 rounded-xl select-all">
+                <pre className="text-[11px] font-mono text-[#D7EFEB] leading-relaxed overflow-x-auto max-h-72 p-2.5 bg-black/25 rounded-xl select-all">
                   <code>{e2eData.test_script_code}</code>
                 </pre>
 
                 {/* Execution CLI Command */}
-                <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                <div className="p-2.5 rounded-xl bg-black/25 border border-[#07545A] space-y-1">
+                  <span className="text-[10px] font-bold text-[#7E939B] uppercase tracking-wider block">
                     Execution Command
                   </span>
-                  <div className="flex items-center justify-between font-mono text-xs text-sky-300">
+                  <div className="flex items-center justify-between font-mono text-xs text-white">
                     <code>{e2eData.cli_command}</code>
                     <button
                       type="button"
                       onClick={() => navigator.clipboard.writeText(e2eData.cli_command)}
-                      className="text-[10px] text-slate-400 hover:text-white transition-colors cursor-pointer underline ml-2"
+                      className="text-[10px] text-[#D7EFEB] hover:text-white transition-colors cursor-pointer underline ml-2"
                     >
                       copy cmd
                     </button>
@@ -588,15 +587,15 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                 <div className="space-y-0.5">
                   <div className="flex items-center space-x-2">
                     <span className="text-xs font-bold text-[#102A35] flex items-center gap-1.5">
-                      <Terminal className="h-3.5 w-3.5 text-emerald-600" />
+                      <Terminal className="h-3.5 w-3.5 text-[#07545A]" />
                       <span>Unified Git Diff Patch (.patch)</span>
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
                       1-Click Hotfix
                     </span>
                   </div>
                   <p className="text-[10px] text-[#52656B]">
-                    Production unified diff ready to apply locally to your source tree using <code className="font-mono bg-slate-100 px-1 py-0.5 rounded">git apply</code>.
+                    Production unified diff ready to apply locally to your source tree using <code className="font-mono bg-[#EFEFE5] px-1 py-0.5 rounded">git apply</code>.
                   </p>
                 </div>
 
@@ -604,7 +603,7 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                   <button
                     type="button"
                     onClick={handleDownloadPatch}
-                    className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#07545A] hover:bg-[#064247] text-white transition-all cursor-pointer inline-flex items-center space-x-1.5 shadow-xs"
+                    className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#07545A] hover:bg-[#087C80] text-white transition-all cursor-pointer inline-flex items-center space-x-1.5 shadow-xs"
                   >
                     <Download className="h-3 w-3" />
                     <span>Download .patch</span>
@@ -620,8 +619,8 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                   >
                     {copiedPatchDiff ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-600" />
-                        <span className="text-emerald-600 font-bold">Copied!</span>
+                        <Check className="h-3 w-3 text-[#0E7C57]" />
+                        <span className="text-[#0E7C57] font-bold">Copied!</span>
                       </>
                     ) : (
                       <>
@@ -634,11 +633,11 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
               </div>
 
               {/* Terminal Quick-Fix Command Bar */}
-              <div className="p-3 rounded-2xl bg-[#0B132B] border border-slate-800 space-y-2">
+              <div className="p-3 rounded-2xl bg-[#102A35] border border-[#07545A] space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    <span className="w-2 h-2 rounded-full bg-[#0E7C57]"></span>
+                    <span className="text-[10px] font-bold text-[#7E939B] uppercase tracking-wider">
                       Terminal Hotfix Command
                     </span>
                   </div>
@@ -649,7 +648,7 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                       setCopiedPatchCmd(true);
                       setTimeout(() => setCopiedPatchCmd(false), 2000);
                     }}
-                    className="text-[10px] font-mono text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer inline-flex items-center space-x-1"
+                    className="text-[10px] font-mono text-[#D7EFEB] hover:text-white transition-colors cursor-pointer inline-flex items-center space-x-1"
                   >
                     {copiedPatchCmd ? (
                       <>
@@ -665,16 +664,16 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                   </button>
                 </div>
 
-                <div className="font-mono text-xs text-sky-300 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80 overflow-x-auto select-all">
+                <div className="font-mono text-xs text-white bg-black/25 p-2.5 rounded-xl border border-[#07545A] overflow-x-auto select-all">
                   <code>{patchApplyCommand}</code>
                 </div>
 
                 {/* Diff Viewer with Line Highlighting */}
-                <div className="mt-2 pt-2 border-t border-slate-800/60">
-                  <span className="text-[10px] text-slate-400 block mb-1">
+                <div className="mt-2 pt-2 border-t border-[#07545A]">
+                  <span className="text-[10px] text-[#7E939B] block mb-1">
                     Patch Preview:
                   </span>
-                  <pre className="text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56 p-2.5 bg-slate-950/60 rounded-xl text-slate-300">
+                  <pre className="text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56 p-2.5 bg-black/25 rounded-xl text-[#D7EFEB]">
                     {(triage.git_diff_patch || '').split('\n').map((line: string, idx: number) => {
                       const isAdded = line.startsWith('+') && !line.startsWith('+++');
                       const isRemoved = line.startsWith('-') && !line.startsWith('---');
@@ -685,12 +684,12 @@ export const AiTriageCard: React.FC<AiTriageCardProps> = ({ feedback }) => {
                           key={idx}
                           className={
                             isAdded
-                              ? 'text-emerald-400 bg-emerald-950/30 -mx-2.5 px-2.5'
+                              ? 'text-[#E6F7F0] bg-[#0E7C57]/30 -mx-2.5 px-2.5'
                               : isRemoved
-                              ? 'text-rose-400 bg-rose-950/30 -mx-2.5 px-2.5'
+                              ? 'text-[#FEE2E2] bg-[#B91C1C]/30 -mx-2.5 px-2.5'
                               : isHeader
-                              ? 'text-cyan-400 font-semibold'
-                              : 'text-slate-300'
+                              ? 'text-[#D7EFEB] font-semibold'
+                              : 'text-[#DCE7E3]'
                           }
                         >
                           {line || ' '}

@@ -21,6 +21,8 @@ export interface TestingTaskDetail {
   completion_note?: string | null;
   completed_at?: string | null;
   updated_at?: string | null;
+  is_overdue?: boolean;
+  submitted_late?: boolean;
 }
 
 export interface CampaignTasksResponse {
@@ -37,6 +39,8 @@ export interface CampaignTasksResponse {
   total_tasks: number;
   completed_tasks: number;
   in_progress_tasks: number;
+  overdue_tasks_count?: number;
+  is_overdue?: boolean;
   tasks: TestingTaskDetail[];
 }
 
@@ -55,6 +59,7 @@ export interface TaskProgressResponse {
   completed_at?: string | null;
   created_at: string;
   updated_at: string;
+  submitted_late?: boolean;
 }
 
 export interface TesterCampaignAssignmentItem {
@@ -70,6 +75,8 @@ export interface TesterCampaignAssignmentItem {
   total_tasks: number;
   completed_tasks: number;
   in_progress_tasks: number;
+  overdue_tasks_count?: number;
+  is_overdue?: boolean;
   assignment_status: 'not_started' | 'in_progress' | 'completed';
   accepted_at?: string | null;
 }

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Sparkles,
+  Compass,
   AlertCircle,
   Calendar,
   Layers,
@@ -14,7 +14,9 @@ import { useTesterTasks } from '../context/useTasks';
 export const TesterTasksPage: React.FC = () => {
   const { data, isLoading, isError, error, refetch } = useTesterTasks();
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'not_started' | 'in_progress' | 'completed'>('all');
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'not_started' | 'in_progress' | 'completed' | 'overdue'
+  >('all');
 
   const campaigns = data?.items || [];
 
@@ -22,7 +24,12 @@ export const TesterTasksPage: React.FC = () => {
     const matchesSearch =
       item.campaign_title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.startup_name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || item.assignment_status === statusFilter;
+    const matchesStatus =
+      statusFilter === 'all'
+        ? true
+        : statusFilter === 'overdue'
+        ? Boolean(item.is_overdue)
+        : item.assignment_status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
@@ -60,7 +67,7 @@ export const TesterTasksPage: React.FC = () => {
               to="/tester/discover"
               className="inline-flex items-center space-x-1.5 px-5 py-2 text-xs font-semibold rounded-full bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
             >
-              <Sparkles className="h-4 w-4 text-[#FFC928]" />
+              <Compass className="h-4 w-4 text-[#D7EFEB]" />
               <span>Discover Campaigns</span>
             </Link>
           </div>
@@ -84,7 +91,7 @@ export const TesterTasksPage: React.FC = () => {
               onClick={() => setStatusFilter('in_progress')}
               className={`px-4 py-2 rounded-full font-semibold transition-colors border ${
                 statusFilter === 'in_progress'
-                  ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs'
+                  ? 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA] shadow-xs'
                   : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
               }`}
             >
@@ -94,7 +101,7 @@ export const TesterTasksPage: React.FC = () => {
               onClick={() => setStatusFilter('completed')}
               className={`px-4 py-2 rounded-full font-semibold transition-colors border ${
                 statusFilter === 'completed'
-                  ? 'bg-emerald-100 text-emerald-900 border-emerald-300 shadow-xs'
+                  ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5] shadow-xs'
                   : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
               }`}
             >
@@ -109,6 +116,16 @@ export const TesterTasksPage: React.FC = () => {
               }`}
             >
               Not Started ({campaigns.filter((c) => c.assignment_status === 'not_started').length})
+            </button>
+            <button
+              onClick={() => setStatusFilter('overdue')}
+              className={`px-4 py-2 rounded-full font-semibold transition-colors border ${
+                statusFilter === 'overdue'
+                  ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA] shadow-xs'
+                  : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
+              }`}
+            >
+              Overdue ({campaigns.filter((c) => c.is_overdue).length})
             </button>
           </div>
 
@@ -139,16 +156,16 @@ export const TesterTasksPage: React.FC = () => {
 
         {/* Error State */}
         {isError && (
-          <div className="p-6 rounded-3xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between">
+          <div className="p-6 rounded-3xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <AlertCircle className="h-5 w-5 flex-shrink-0 text-rose-600" />
+              <AlertCircle className="h-5 w-5 flex-shrink-0 text-[#B91C1C]" />
               <span className="text-sm font-medium">
                 {error instanceof Error ? error.message : 'Failed to load testing tasks.'}
               </span>
             </div>
             <button
               onClick={() => refetch()}
-              className="text-xs px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-full font-semibold transition-colors"
+              className="text-xs px-4 py-2 bg-[#B91C1C] hover:bg-[#B91C1C]/90 text-white rounded-full font-semibold transition-colors"
             >
               Retry
             </button>
@@ -182,7 +199,7 @@ export const TesterTasksPage: React.FC = () => {
                 to="/tester/discover"
                 className="inline-flex items-center space-x-2 text-xs font-semibold px-5 py-2.5 rounded-full bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
               >
-                <Sparkles className="h-4 w-4 text-[#FFC928]" />
+                <Compass className="h-4 w-4 text-[#D7EFEB]" />
                 <span>Browse Available Campaigns</span>
               </Link>
             )}
@@ -219,9 +236,9 @@ export const TesterTasksPage: React.FC = () => {
                         <span
                           className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${
                             campaign.assignment_status === 'completed'
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
                               : campaign.assignment_status === 'in_progress'
-                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              ? 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
                               : 'bg-[#EFEFE5] text-[#52656B] border-[#DCE7E3]'
                           }`}
                         >
@@ -231,6 +248,14 @@ export const TesterTasksPage: React.FC = () => {
                             ? 'In Progress'
                             : 'Not Started'}
                         </span>
+                        {campaign.is_overdue && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
+                            <AlertCircle className="h-3 w-3" />
+                            <span>
+                              Overdue ({campaign.overdue_tasks_count ?? campaign.total_tasks - campaign.completed_tasks})
+                            </span>
+                          </span>
+                        )}
                       </div>
 
                       <h2 className="text-lg font-bold text-[#102A35] hover:text-[#07545A] transition-colors">
@@ -241,18 +266,29 @@ export const TesterTasksPage: React.FC = () => {
 
                       {/* Dates */}
                       {(campaign.testing_start_date || campaign.testing_end_date) && (
-                        <div className="flex items-center space-x-1.5 text-xs text-[#52656B]">
-                          <Calendar className="h-3.5 w-3.5 text-[#07545A]" />
-                          <span>
-                            Testing Period:{' '}
-                            {campaign.testing_start_date
-                              ? new Date(campaign.testing_start_date).toLocaleDateString()
-                              : 'Now'}{' '}
-                            -{' '}
-                            {campaign.testing_end_date
-                              ? new Date(campaign.testing_end_date).toLocaleDateString()
-                              : 'Open'}
-                          </span>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#52656B]">
+                          <div className="flex items-center space-x-1.5">
+                            <Calendar
+                              className={`h-3.5 w-3.5 ${
+                                campaign.is_overdue ? 'text-[#B91C1C]' : 'text-[#07545A]'
+                              }`}
+                            />
+                            <span>
+                              Testing Period:{' '}
+                              {campaign.testing_start_date
+                                ? new Date(campaign.testing_start_date).toLocaleDateString()
+                                : 'Now'}{' '}
+                              -{' '}
+                              {campaign.testing_end_date
+                                ? new Date(campaign.testing_end_date).toLocaleDateString()
+                                : 'Open'}
+                            </span>
+                          </div>
+                          {campaign.is_overdue && (
+                            <span className="text-[11px] font-semibold text-[#9A4200]">
+                              · Past deadline (still completable)
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>
@@ -271,7 +307,7 @@ export const TesterTasksPage: React.FC = () => {
                           <div
                             className={`h-full transition-all duration-300 rounded-full ${
                               progressPercent === 100
-                                ? 'bg-emerald-600'
+                                ? 'bg-[#0E7C57]'
                                 : progressPercent > 0
                                 ? 'bg-[#087C80]'
                                 : 'bg-[#DCE7E3]'

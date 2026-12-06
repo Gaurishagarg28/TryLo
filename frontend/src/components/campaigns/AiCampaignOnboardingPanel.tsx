@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles,
+  Layers,
   Loader2,
   CheckCircle2,
   AlertCircle,
@@ -12,9 +12,9 @@ import {
   Gift,
   Coins,
   Users,
-  Cpu,
+  Sliders,
   Lock,
-  Wand2,
+  FileText,
   RotateCcw,
   ArrowRight,
   Building2,
@@ -114,7 +114,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
       });
       setResult(res);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to create campaign with AI.';
+      const msg = err instanceof Error ? err.message : 'Failed to create campaign from brief.';
       setErrorMsg(msg);
     }
   };
@@ -199,8 +199,8 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
         </div>
 
         {errorMsg && (
-          <div className="p-4 rounded-2xl bg-[#F6F5ED] border border-rose-300 text-rose-800 text-xs flex items-center space-x-2">
-            <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+          <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-center space-x-2">
+            <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
@@ -242,7 +242,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                   key={idx}
                   className="p-3 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] text-xs text-[#102A35] flex items-start space-x-2"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-[#087C80] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#087C80] shrink-0 mt-0.5" />
                   <span>{note}</span>
                 </div>
               ))}
@@ -253,7 +253,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div className="space-y-2">
               <span className="text-xs font-bold text-[#102A35] uppercase tracking-wider flex items-center space-x-1.5">
-                <Cpu className="h-3.5 w-3.5 text-[#087C80]" />
+                <Sliders className="h-3.5 w-3.5 text-[#087C80]" />
                 <span>Required Tester Skills</span>
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -390,8 +390,8 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
       <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 sm:p-7 shadow-xs space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-2 text-[#07545A]">
-            <Sparkles className="h-4 w-4" />
-            <span className="text-xs font-bold uppercase tracking-wider">AI-Based Campaign Onboarding</span>
+            <Layers className="h-4 w-4" />
+            <span className="text-xs font-bold uppercase tracking-wider">Express Campaign Onboarding</span>
           </div>
           {onSwitchToManual && (
             <button
@@ -404,24 +404,24 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
           )}
         </div>
         <h2 className="text-xl sm:text-2xl font-extrabold text-[#102A35] tracking-tight">
-          Describe your campaign in plain English — AI builds &amp; saves it to your account.
+          Describe your campaign in plain English — TryLo builds &amp; saves it to your account.
         </h2>
         <p className="text-xs sm:text-sm text-[#52656B] max-w-2xl">
-          Mention what your product does, the tester skills you need, perks or bounties, and target devices. TryLo AI
+          Mention what your product does, the tester skills you need, perks or bounties, and target devices. TryLo
           configures tasks, screening questions, and audience targeting directly in your workspace.
         </p>
       </div>
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-[#F6F5ED] border border-rose-300 text-rose-800 text-xs sm:text-sm flex items-start justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs sm:text-sm flex items-start justify-between gap-3">
           <div className="flex items-start space-x-2">
-            <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
           <button
             type="button"
             onClick={() => setErrorMsg(null)}
-            className="text-xs font-bold text-rose-700 hover:text-rose-900"
+            className="text-xs font-bold text-[#B91C1C] hover:underline"
           >
             Dismiss
           </button>
@@ -482,7 +482,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label htmlFor="ai-onboard-prompt" className="block text-xs font-semibold text-[#102A35] uppercase tracking-wider">
-              Campaign Onboarding Prompt <span className="text-rose-500">*</span>
+              Campaign Onboarding Prompt <span className="text-[#B91C1C]">*</span>
             </label>
             <span className="text-[11px] text-[#52656B]">Include goals, skills, perks/bounty &amp; devices</span>
           </div>
@@ -525,7 +525,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                 className="p-3 rounded-2xl bg-[#F6F5ED] hover:bg-[#EFEFE5] border border-[#DCE7E3] text-left transition-colors cursor-pointer space-y-1"
               >
                 <span className="text-xs font-bold text-[#07545A] flex items-center space-x-1.5">
-                  <Wand2 className="h-3 w-3" />
+                  <FileText className="h-3 w-3" />
                   <span>{tpl.label}</span>
                 </span>
                 <p className="text-[11px] text-[#52656B] line-clamp-2">{tpl.prompt}</p>
@@ -554,7 +554,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
 
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-[#102A35] uppercase tracking-wider">
-              After AI Creates Campaign
+              After Campaign Creation
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -586,7 +586,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
         {/* Submit CTA */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#DCE7E3]">
           <p className="text-[11px] text-[#52656B]">
-            AI creates the full campaign in your account immediately — you can still edit any field afterward.
+            TryLo creates the full campaign in your account immediately — you can still edit any field afterward.
           </p>
           <button
             type="submit"
@@ -601,8 +601,8 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4" />
-                <span>{autoPublish ? 'Create & Publish Campaign' : 'Create Campaign with AI'}</span>
+                <Layers className="h-4 w-4" />
+                <span>{autoPublish ? 'Create & Publish Campaign' : 'Create Campaign Draft'}</span>
               </>
             )}
           </button>

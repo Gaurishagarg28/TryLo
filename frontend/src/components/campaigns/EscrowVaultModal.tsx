@@ -16,7 +16,7 @@ import {
   Receipt,
   Download,
   Smartphone,
-  Sparkles,
+  Layers,
   ExternalLink,
 } from 'lucide-react';
 import {
@@ -220,7 +220,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
     {
       label: 'Liquid Balance in Vault',
       value: escrow?.remaining_balance || 0,
-      color: '#10B981',
+      color: '#0E7C57',
     },
   ];
 
@@ -234,12 +234,12 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
     {
       label: 'Bug Bounties',
       value: analytics?.milestone_breakdown?.bug_bounty?.amount || 0,
-      color: '#EF4444',
+      color: '#B91C1C',
     },
     {
       label: 'Campaign Rewards',
       value: analytics?.milestone_breakdown?.campaign_reward?.amount || 0,
-      color: '#F59E0B',
+      color: '#9A4200',
     },
   ];
 
@@ -262,7 +262,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
         {/* Header */}
         <div className="flex items-start justify-between border-b border-[#DCE7E3] pb-4 shrink-0">
           <div className="space-y-1">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-[11px] font-bold bg-[#E6F4F1] text-[#07545A]">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-[11px] font-bold bg-[#EBF7F5] text-[#07545A]">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>TryLo Trust Escrow & Payout Engine • Version 2</span>
             </div>
@@ -334,7 +334,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
         </div>
 
         {csvExportSuccess && (
-          <div className="p-3 rounded-xl bg-[#E6F4F1] border border-[#BCE1D8] text-[#07545A] text-xs flex items-center space-x-2">
+          <div className="p-3 rounded-xl bg-[#EBF7F5] border border-[#BCE1DA] text-[#07545A] text-xs flex items-center space-x-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{csvExportSuccess}</span>
           </div>
@@ -357,7 +357,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                 <p className="text-[10px] text-[#52656B] capitalize">Status: {escrow?.status || 'unfunded'}</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#E6F4F1]/60 border border-[#BCE1D8] space-y-1">
+              <div className="p-4 rounded-2xl bg-[#EBF7F5]/60 border border-[#BCE1DA] space-y-1">
                 <span className="text-[11px] font-bold text-[#07545A]">Available Liquidity</span>
                 <p className="text-xl sm:text-2xl font-extrabold text-[#07545A]">
                   ₹{(escrow?.remaining_balance || 0).toLocaleString()}
@@ -387,13 +387,13 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
           {activeTab === 'actions' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Section 1: Fund Escrow (100% Free UPI & Developer Sandbox) */}
-              <div className="bg-[#FAFAFA] rounded-2xl p-5 border border-[#DCE7E3] space-y-4">
+              <div className="bg-[#FAF9F5] rounded-2xl p-5 border border-[#DCE7E3] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2 text-sm font-bold text-[#102A35]">
                     <Coins className="h-4 w-4 text-[#087C80]" />
                     <span>Deposit / Top-up Escrow Vault</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]">
                     100% Free • 0% MDR
                   </span>
                 </div>
@@ -402,7 +402,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                 </p>
 
                 {depositSuccess && (
-                  <div className="p-3 rounded-xl bg-[#E6F4F1] border border-[#BCE1D8] text-[#07545A] text-xs space-y-1">
+                  <div className="p-3 rounded-xl bg-[#EBF7F5] border border-[#BCE1DA] text-[#07545A] text-xs space-y-1">
                     <div className="flex items-center space-x-2 font-bold">
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
                       <span>{depositSuccess}</span>
@@ -444,7 +444,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                         : 'text-[#52656B] hover:text-[#102A35]'
                     }`}
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Layers className="h-3.5 w-3.5" />
                     <span>Free Sandbox</span>
                   </button>
                 </div>
@@ -505,7 +505,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                           href={upiIntentUri}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#0E7C57] hover:bg-[#0E7C57]/90 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           <span>Pay ₹{depositAmount.toLocaleString()} in UPI App</span>
@@ -558,9 +558,9 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                 {/* MODE 2: FREE DEVELOPER SANDBOX */}
                 {depositMode === 'sandbox' && (
                   <div className="space-y-3 pt-2 border-t border-[#DCE7E3]/60">
-                    <div className="p-3 rounded-xl bg-[#E6F4F1] border border-[#BCE1D8] space-y-1 text-xs text-[#07545A]">
+                    <div className="p-3 rounded-xl bg-[#EBF7F5] border border-[#BCE1DA] space-y-1 text-xs text-[#07545A]">
                       <p className="font-bold flex items-center space-x-1.5">
-                        <Sparkles className="h-3.5 w-3.5" />
+                        <Layers className="h-3.5 w-3.5" />
                         <span>Developer Test Sandbox (Zero Cost)</span>
                       </p>
                       <p className="text-[11px] opacity-80">
@@ -586,7 +586,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
               </div>
 
               {/* Section 2: Disburse Payout */}
-              <div className="bg-[#FAFAFA] rounded-2xl p-5 border border-[#DCE7E3] space-y-4">
+              <div className="bg-[#FAF9F5] rounded-2xl p-5 border border-[#DCE7E3] space-y-4">
                 <div className="flex items-center space-x-2 text-sm font-bold text-[#102A35]">
                   <Send className="h-4 w-4 text-[#087C80]" />
                   <span>Instant UPI Disbursal to Tester</span>
@@ -603,13 +603,13 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                 )}
 
                 {lastPayout && (
-                  <div className="p-3.5 rounded-xl bg-[#E6F4F1] border border-[#BCE1D8] space-y-1.5 animate-in fade-in">
+                  <div className="p-3.5 rounded-xl bg-[#EBF7F5] border border-[#BCE1DA] space-y-1.5 animate-in fade-in">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-1.5 text-xs font-bold text-[#07545A]">
                         <CheckCircle2 className="h-4 w-4" />
                         <span>UPI Disbursal Successful!</span>
                       </div>
-                      <span className="text-[10px] font-bold text-[#07545A] bg-white px-2 py-0.5 rounded-full border border-[#BCE1D8]">
+                      <span className="text-[10px] font-bold text-[#07545A] bg-white px-2 py-0.5 rounded-full border border-[#BCE1DA]">
                         ₹{lastPayout.amount.toLocaleString()}
                       </span>
                     </div>
@@ -621,10 +621,10 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                         <button
                           type="button"
                           onClick={() => copyUtr(lastPayout.utr_number)}
-                          className="p-1 hover:bg-[#BCE1D8] rounded transition-colors text-[#07545A]"
+                          className="p-1 hover:bg-[#BCE1DA] rounded transition-colors text-[#07545A]"
                           title="Copy UTR"
                         >
-                          {copiedUtr ? <Check className="h-3 w-3 text-green-700" /> : <Copy className="h-3 w-3" />}
+                          {copiedUtr ? <Check className="h-3 w-3 text-[#0E7C57]" /> : <Copy className="h-3 w-3" />}
                         </button>
                       </p>
                       <p className="text-[10px] text-[#52656B]">Ref: {lastPayout.reference_id}</p>
@@ -746,7 +746,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                 <>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Donut Chart 1: Capital Allocation */}
-                    <div className="bg-[#FAFAFA] rounded-2xl p-5 border border-[#DCE7E3] space-y-4">
+                    <div className="bg-[#FAF9F5] rounded-2xl p-5 border border-[#DCE7E3] space-y-4">
                       <div>
                         <h3 className="text-sm font-bold text-[#102A35]">
                           Escrow Capital Allocation
@@ -764,7 +764,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                     </div>
 
                     {/* Donut Chart 2: Milestone Breakdown */}
-                    <div className="bg-[#FAFAFA] rounded-2xl p-5 border border-[#DCE7E3] space-y-4">
+                    <div className="bg-[#FAF9F5] rounded-2xl p-5 border border-[#DCE7E3] space-y-4">
                       <div>
                         <h3 className="text-sm font-bold text-[#102A35]">
                           Payouts by Milestone Type
@@ -783,7 +783,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                   </div>
 
                   {/* Velocity Bar Chart */}
-                  <div className="bg-[#FAFAFA] rounded-2xl p-5 border border-[#DCE7E3] space-y-4">
+                  <div className="bg-[#FAF9F5] rounded-2xl p-5 border border-[#DCE7E3] space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="text-sm font-bold text-[#102A35]">
@@ -793,7 +793,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                           Daily capital outflow to verified beta testers.
                         </p>
                       </div>
-                      <div className="text-xs font-bold text-[#07545A] bg-[#E6F4F1] px-3 py-1 rounded-full border border-[#BCE1D8]">
+                      <div className="text-xs font-bold text-[#07545A] bg-[#EBF7F5] px-3 py-1 rounded-full border border-[#BCE1DA]">
                         Total Disbursed: ₹{(analytics?.disbursed_amount || escrow?.disbursed_amount || 0).toLocaleString()}
                       </div>
                     </div>
@@ -812,7 +812,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                 <div className="space-y-0.5">
                   <div className="flex items-center space-x-2">
                     <h3 className="text-sm font-bold text-[#102A35]">Executive Settlement Audit Report</h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F4F1] text-[#07545A] border border-[#BCE1D8]">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EBF7F5] text-[#07545A] border border-[#BCE1DA]">
                       NPCI Simulated Rails
                     </span>
                   </div>
@@ -881,7 +881,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
                               ₹{p.amount.toLocaleString()}
                             </td>
                             <td className="py-2.5 px-3 text-center">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F4F1] text-[#07545A] border border-[#BCE1D8]">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EBF7F5] text-[#07545A] border border-[#BCE1DA]">
                                 {p.status}
                               </span>
                             </td>
@@ -905,7 +905,7 @@ export const EscrowVaultModal: React.FC<EscrowVaultModalProps> = ({
 
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EBE9DF] text-[#102A35] transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] transition-colors cursor-pointer"
           >
             Close Vault
           </button>

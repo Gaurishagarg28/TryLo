@@ -1,11 +1,11 @@
 /**
  * TryLo Beta Tester Mission Control & Intelligence Dashboard
  * Unified hub for active testing missions, real-time task progress,
- * AI Sentinel bug verification status, and simulated NPCI UPI payout vault.
+ * Verified bug status and simulated NPCI UPI payout vault.
  */
 
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { useProfile } from '../context/useProfile';
 import { useTesterEarnings, useUpdateTesterUpi } from '../context/usePayouts';
@@ -16,7 +16,7 @@ import { validateUpiVpa, type VpaValidationResponse } from '../api/freePayments'
 import {
   ShieldCheck,
   LogOut,
-  Sparkles,
+  Layers,
   ArrowRight,
   Edit3,
   CheckCircle2,
@@ -31,13 +31,16 @@ import {
   Award,
   Play,
   RotateCcw,
+  Lightbulb,
 } from 'lucide-react';
 import type { TesterProfile } from '../api/profile';
 import { TesterTierBadge } from '../components/ui/VerificationBadge';
 import { TesterCredibilityHub } from '../components/tester/TesterCredibilityHub';
 import { TesterEarningsModal } from '../components/tester/TesterEarningsModal';
+import { TesterSuggestionsPanel } from '../components/suggestions/TesterSuggestionsPanel';
+import { useMyTesterSuggestions } from '../context/useSuggestions';
 
-type DashboardTab = 'overview' | 'missions' | 'feedback' | 'payouts' | 'applications' | 'credibility';
+type DashboardTab = 'overview' | 'missions' | 'feedback' | 'suggestions' | 'payouts' | 'applications' | 'credibility';
 
 export const TesterWorkspace: React.FC = () => {
   const { user, logout } = useAuth();
@@ -49,7 +52,32 @@ export const TesterWorkspace: React.FC = () => {
   const { data: applications } = useMyApplications();
   const { data: _publicCampaignsData } = usePublicCampaigns();
 
-  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const campaignParam = searchParams.get('campaignId') || undefined;
+  const initialTab: DashboardTab =
+    tabParam === 'suggestions' ||
+    tabParam === 'missions' ||
+    tabParam === 'feedback' ||
+    tabParam === 'payouts' ||
+    tabParam === 'applications' ||
+    tabParam === 'credibility'
+      ? tabParam
+      : 'overview';
+
+  const { data: mySuggestionsData } = useMyTesterSuggestions();
+  const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab);
+  const [suggestionCampaignId, setSuggestionCampaignId] = useState<string | undefined>(campaignParam);
+
+  const selectTab = (tab: DashboardTab) => {
+    setActiveTab(tab);
+    if (tab === 'overview') {
+      searchParams.delete('tab');
+    } else {
+      searchParams.set('tab', tab);
+    }
+    setSearchParams(searchParams);
+  };
   const [showEarningsModal, setShowEarningsModal] = useState<boolean>(false);
   const [isEditingUpiInline, setIsEditingUpiInline] = useState<boolean>(false);
   const [inlineUpiText, setInlineUpiText] = useState<string>('');
@@ -138,8 +166,8 @@ export const TesterWorkspace: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#52656B]">
                 <span className="font-mono text-[#102A35]">{user?.email}</span>
                 <span>&bull;</span>
-                <span className="text-emerald-700 flex items-center space-x-1 font-semibold">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[#0E7C57] flex items-center space-x-1 font-semibold">
+                  <span className="h-2 w-2 rounded-full bg-[#0E7C57] animate-pulse" />
                   <span>Active Verified Tester</span>
                 </span>
                 <span>&bull;</span>
@@ -153,7 +181,7 @@ export const TesterWorkspace: React.FC = () => {
                 to="/tester/discover"
                 className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#07545A] hover:bg-[#087C80] text-white transition-all shadow-xs"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#FFC928]" />
+                <Layers className="h-3.5 w-3.5 text-[#D7EFEB]" />
                 <span>Browse Campaigns</span>
               </Link>
 
@@ -177,7 +205,7 @@ export const TesterWorkspace: React.FC = () => {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-semibold text-rose-700 hover:text-rose-800 bg-white hover:bg-rose-50 border border-rose-200 transition-all cursor-pointer shadow-xs"
+                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-semibold text-[#B91C1C] hover:opacity-90 bg-white hover:bg-[#FEE2E2] border border-[#FECACA] transition-all cursor-pointer shadow-xs"
                 title="Log out of account"
               >
                 <LogOut className="h-3.5 w-3.5" />
@@ -193,7 +221,7 @@ export const TesterWorkspace: React.FC = () => {
                 <span className="text-[10px] font-bold text-[#52656B] uppercase tracking-wider">
                   Lifetime Earnings
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#E6F4F1] text-[#07545A] border border-[#BCE1D8]">
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#EBF7F5] text-[#07545A] border border-[#BCE1DA]">
                   Simulated UPI
                 </span>
               </div>
@@ -221,7 +249,7 @@ export const TesterWorkspace: React.FC = () => {
                 <span className="text-[10px] font-bold text-[#52656B] uppercase tracking-wider">
                   Active Missions
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
                   {activeAssignments.length} Enrolled
                 </span>
               </div>
@@ -249,15 +277,15 @@ export const TesterWorkspace: React.FC = () => {
                 <span className="text-[10px] font-bold text-[#52656B] uppercase tracking-wider">
                   Bounties Reported
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
-                  AI Sentinel
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
+                  Verified Audit
                 </span>
               </div>
               <div className="flex items-baseline space-x-1">
                 <span className="text-2xl font-black text-[#102A35]">
                   {feedbackItems.length}
                 </span>
-                <span className="text-xs text-emerald-700 font-bold">
+                <span className="text-xs text-[#0E7C57] font-bold">
                   ({resolvedFeedbackCount} settled)
                 </span>
               </div>
@@ -273,21 +301,21 @@ export const TesterWorkspace: React.FC = () => {
               </div>
             </div>
 
-            {/* Tile 4: AI Sentinel Trust Score */}
+            {/* Tile 4: Verified Trust Score */}
             <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#DCE7E3] space-y-2 hover:border-[#087C80]/40 transition-colors">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-bold text-[#52656B] uppercase tracking-wider">
-                  Sentinel Trust Rating
+                  Verified Trust Rating
                 </span>
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-[#087C80] animate-pulse" />
               </div>
               <div className="flex items-baseline space-x-1.5">
-                <span className="text-2xl font-black text-emerald-700">96%</span>
+                <span className="text-2xl font-black text-[#07545A]">96%</span>
                 <span className="text-xs font-extrabold text-[#102A35]">Top 5%</span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-emerald-800 pt-1 border-t border-[#DCE7E3]/60 font-semibold">
+              <div className="flex items-center justify-between text-[11px] text-[#07545A] pt-1 border-t border-[#DCE7E3]/60 font-semibold">
                 <span>Entropy &amp; Telemetry Verified</span>
-                <Award className="h-3.5 w-3.5 text-emerald-600" />
+                <Award className="h-3.5 w-3.5 text-[#087C80]" />
               </div>
             </div>
           </div>
@@ -295,7 +323,7 @@ export const TesterWorkspace: React.FC = () => {
           {/* Inline Primary UPI Quick Bar */}
           <div className="p-3.5 bg-[#FAF9F5] rounded-2xl border border-[#DCE7E3] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="flex items-center space-x-2.5">
-              <div className="h-8 w-8 rounded-xl bg-[#E6F4F1] text-[#07545A] flex items-center justify-center shrink-0">
+              <div className="h-8 w-8 rounded-xl bg-[#EBF7F5] text-[#07545A] flex items-center justify-center shrink-0">
                 <Coins className="h-4 w-4" />
               </div>
               <div>
@@ -304,12 +332,12 @@ export const TesterWorkspace: React.FC = () => {
                   <span className="font-mono font-bold text-[#102A35]">
                     {earnings?.saved_upi_id || 'tester.official@paytm'}
                   </span>
-                  <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  <span className="text-[10px] text-[#0E7C57] font-bold bg-[#E6F7F0] px-2 py-0.5 rounded-full border border-[#B6EDD5]">
                     Instant Auto-Disbursal Active
                   </span>
                   {vpaValidation?.is_valid && (
-                    <span className="text-[10px] text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200 flex items-center space-x-1">
-                      <CheckCircle2 className="h-3 w-3 text-teal-600" />
+                    <span className="text-[10px] text-[#07545A] font-bold bg-[#D7EFEB] px-2 py-0.5 rounded-full border border-[#BCE1DA] flex items-center space-x-1">
+                      <CheckCircle2 className="h-3 w-3 text-[#087C80]" />
                       <span>{vpaValidation.bank} ({vpaValidation.app})</span>
                     </span>
                   )}
@@ -368,7 +396,7 @@ export const TesterWorkspace: React.FC = () => {
             )}
           </div>
           {upiToast && (
-            <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-semibold flex items-center space-x-2 animate-fade-in">
+            <div className="p-2.5 bg-[#E6F7F0] border border-[#B6EDD5] rounded-xl text-[#0E7C57] text-xs font-semibold flex items-center space-x-2 animate-fade-in">
               <CheckCircle2 className="h-4 w-4" />
               <span>{upiToast}</span>
             </div>
@@ -407,7 +435,7 @@ export const TesterWorkspace: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setActiveTab('feedback')}
+            onClick={() => selectTab('feedback')}
             className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center space-x-1.5 ${
               activeTab === 'feedback'
                 ? 'bg-[#07545A] text-white shadow-xs'
@@ -415,9 +443,25 @@ export const TesterWorkspace: React.FC = () => {
             }`}
           >
             <Bug className="h-3.5 w-3.5" />
-            <span>Bug Reports &amp; Sentinel</span>
+            <span>Bug Reports &amp; Audits</span>
             <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
               {feedbackItems.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => selectTab('suggestions')}
+            className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center space-x-1.5 ${
+              activeTab === 'suggestions'
+                ? 'bg-[#07545A] text-white shadow-xs'
+                : 'bg-white text-[#52656B] hover:text-[#102A35] border border-[#DCE7E3]'
+            }`}
+          >
+            <Lightbulb className="h-3.5 w-3.5" />
+            <span>Suggestions to Founders</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
+              {mySuggestionsData?.stats?.total ?? 0}
             </span>
           </button>
 
@@ -502,15 +546,22 @@ export const TesterWorkspace: React.FC = () => {
                           <span className="text-[10px] font-bold text-[#52656B] uppercase tracking-wider">
                             {assignment.startup_name}
                           </span>
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                              assignment.assignment_status === 'completed'
-                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                : 'bg-amber-50 text-amber-800 border border-amber-200'
-                            }`}
-                          >
-                            {assignment.assignment_status === 'completed' ? 'Tasks Finished' : 'In Progress'}
-                          </span>
+                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                            {assignment.is_overdue && (
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
+                                Overdue ({assignment.overdue_tasks_count ?? assignment.total_tasks - assignment.completed_tasks})
+                              </span>
+                            )}
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                assignment.assignment_status === 'completed'
+                                  ? 'bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]'
+                                  : 'bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]'
+                              }`}
+                            >
+                              {assignment.assignment_status === 'completed' ? 'Tasks Finished' : 'In Progress'}
+                            </span>
+                          </div>
                         </div>
 
                         <div>
@@ -521,7 +572,7 @@ export const TesterWorkspace: React.FC = () => {
                             <span className="px-2 py-0.5 rounded-md bg-[#FAF9F5] border border-[#DCE7E3] text-[10px] font-semibold text-[#52656B]">
                               {assignment.product_type || 'Web Application'}
                             </span>
-                            <span className="px-2 py-0.5 rounded-md bg-[#E6F4F1] border border-[#BCE1D8] text-[10px] font-bold text-[#07545A]">
+                            <span className="px-2 py-0.5 rounded-md bg-[#EBF7F5] border border-[#BCE1DA] text-[10px] font-bold text-[#07545A]">
                               ₹1,500 Reward
                             </span>
                           </div>
@@ -552,13 +603,26 @@ export const TesterWorkspace: React.FC = () => {
                           <span>Resume Testing Tasks</span>
                         </Link>
 
-                        <Link
-                          to={`/tester/campaigns/${assignment.campaign_id}/feedback/new`}
-                          className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 transition-colors"
-                        >
-                          <Bug className="h-3.5 w-3.5" />
-                          <span>Report Bug</span>
-                        </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            to={`/tester/campaigns/${assignment.campaign_id}/feedback/new`}
+                            className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#EBF7F5] hover:bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] transition-colors"
+                          >
+                            <Bug className="h-3.5 w-3.5" />
+                            <span>Report Bug</span>
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSuggestionCampaignId(assignment.campaign_id);
+                              selectTab('suggestions');
+                            }}
+                            className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-[#FAF9F5] text-[#07545A] border border-[#DCE7E3] transition-colors cursor-pointer"
+                          >
+                            <Lightbulb className="h-3.5 w-3.5" />
+                            <span>Suggest Idea</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -566,8 +630,8 @@ export const TesterWorkspace: React.FC = () => {
               </div>
             ) : (
               <div className="p-8 text-center bg-white rounded-3xl border border-dashed border-[#DCE7E3] space-y-3">
-                <div className="h-12 w-12 rounded-2xl bg-[#E6F4F1] text-[#07545A] flex items-center justify-center mx-auto">
-                  <Sparkles className="h-6 w-6" />
+                <div className="h-12 w-12 rounded-2xl bg-[#EBF7F5] text-[#07545A] flex items-center justify-center mx-auto">
+                  <Layers className="h-6 w-6" />
                 </div>
                 <h3 className="text-sm font-extrabold text-[#102A35]">No Active Testing Missions Yet</h3>
                 <p className="text-xs text-[#52656B] max-w-sm mx-auto">
@@ -587,14 +651,14 @@ export const TesterWorkspace: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 2: BUG REPORTS & AI SENTINEL VERIFICATION FEED */}
+        {/* TAB 2: BUG REPORTS & VERIFICATION FEED */}
         {(activeTab === 'overview' || activeTab === 'feedback') && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg font-extrabold text-[#102A35] flex items-center gap-2">
-                  <Bug className="h-5 w-5 text-rose-600" />
-                  <span>My Reported Defects &amp; AI Sentinel Audits</span>
+                  <Bug className="h-5 w-5 text-[#087C80]" />
+                  <span>My Reported Defects &amp; Verification Audits</span>
                 </h2>
                 <p className="text-xs text-[#52656B]">
                   Real-time status of your submitted bugs, screen recording evidence, and verified escrow releases.
@@ -622,10 +686,10 @@ export const TesterWorkspace: React.FC = () => {
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
                               item.severity === 'critical'
-                                ? 'bg-rose-100 text-rose-900 border border-rose-300'
-                                : item.severity === 'high'
-                                ? 'bg-orange-100 text-orange-900 border border-orange-300'
-                                : 'bg-amber-100 text-amber-900 border border-amber-300'
+                                ? 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]'
+                                : item.severity === 'high' || item.severity === 'medium'
+                                ? 'bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]'
+                                : 'bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]'
                             }`}
                           >
                             {item.severity || 'Medium'}
@@ -638,18 +702,18 @@ export const TesterWorkspace: React.FC = () => {
                         {/* Status Badge */}
                         <div className="flex items-center space-x-2">
                           {isResolved ? (
-                            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]">
+                              <CheckCircle2 className="h-3 w-3 text-[#0E7C57]" />
                               <span>Bounty Disbursed &bull; Verified</span>
                             </span>
                           ) : item.status === 'needs_retest' ? (
-                            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-800 border border-orange-200">
-                              <RotateCcw className="h-3 w-3 text-orange-600" />
+                            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]">
+                              <RotateCcw className="h-3 w-3 text-[#9A4200]" />
                               <span>Founder Requested Retest</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                              <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#9A4200] animate-pulse" />
                               <span>Analyzing Telemetry (Under Review)</span>
                             </span>
                           )}
@@ -666,7 +730,7 @@ export const TesterWorkspace: React.FC = () => {
                           <span>&bull;</span>
                           <span>{new Date(item.created_at).toLocaleDateString()}</span>
                           {hasVideo && (
-                            <span className="inline-flex items-center space-x-1 text-[#07545A] font-semibold bg-[#E6F4F1] px-2 py-0.5 rounded border border-[#BCE1D8]">
+                            <span className="inline-flex items-center space-x-1 text-[#07545A] font-semibold bg-[#EBF7F5] px-2 py-0.5 rounded border border-[#BCE1DA]">
                               <Video className="h-3 w-3" />
                               <span>{item.video_duration_seconds ? `${item.video_duration_seconds}s Video Proof` : 'Video Attached'}</span>
                             </span>
@@ -674,7 +738,7 @@ export const TesterWorkspace: React.FC = () => {
                         </div>
 
                         {item.resolution_notes && (
-                          <span className="text-emerald-800 font-mono text-[10px] truncate max-w-xs">
+                          <span className="text-[#0E7C57] font-mono text-[10px] truncate max-w-xs">
                             {item.resolution_notes}
                           </span>
                         )}
@@ -696,7 +760,7 @@ export const TesterWorkspace: React.FC = () => {
           <div className="bg-white rounded-3xl border border-[#DCE7E3] p-6 sm:p-8 space-y-6 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DCE7E3] pb-4">
               <div className="flex items-center space-x-3">
-                <div className="p-2.5 rounded-2xl bg-[#E6F4F1] text-[#07545A]">
+                <div className="p-2.5 rounded-2xl bg-[#EBF7F5] text-[#07545A]">
                   <Coins className="h-6 w-6" />
                 </div>
                 <div>
@@ -735,7 +799,7 @@ export const TesterWorkspace: React.FC = () => {
                           <span className="font-extrabold text-[#102A35]">
                             ₹{payout.amount.toFixed(2)} {payout.currency}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]">
                             SETTLED
                           </span>
                         </div>
@@ -754,7 +818,7 @@ export const TesterWorkspace: React.FC = () => {
                               className="p-1 hover:text-[#087C80]"
                               title="Copy NPCI UTR"
                             >
-                              {copiedUtr === payout.id ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                              {copiedUtr === payout.id ? <Check className="h-3 w-3 text-[#0E7C57]" /> : <Copy className="h-3 w-3" />}
                             </button>
                           </div>
                           <span className="text-[10px] text-[#52656B]">
@@ -816,10 +880,10 @@ export const TesterWorkspace: React.FC = () => {
                       <span
                         className={`px-2 py-0.5 rounded-full font-bold ${
                           app.status === 'accepted'
-                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            ? 'bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]'
                             : app.status === 'rejected'
-                            ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                            : 'bg-amber-50 text-amber-800 border border-amber-200'
+                            ? 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]'
+                            : 'bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]'
                         }`}
                       >
                         {app.status === 'accepted' ? 'Accepted ✓' : app.status === 'rejected' ? 'Declined' : 'In Review'}
@@ -872,9 +936,19 @@ export const TesterWorkspace: React.FC = () => {
           </div>
         )}
 
+        {/* TAB 6: TESTER SUGGESTIONS TO FOUNDERS */}
+        {(activeTab === 'overview' || activeTab === 'suggestions') && (
+          <div className="space-y-4">
+            <TesterSuggestionsPanel
+              key={suggestionCampaignId || 'default'}
+              initialCampaignId={suggestionCampaignId}
+            />
+          </div>
+        )}
+
         {/* DIGITAL RECEIPT MODAL */}
         {selectedReceipt && (
-          <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-[#102A35]/60 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl max-w-md w-full border border-[#DCE7E3] shadow-2xl p-6 space-y-4 animate-scale-up">
               <div className="flex items-center justify-between pb-3 border-b border-[#DCE7E3]">
                 <div className="flex items-center space-x-2.5">
@@ -891,7 +965,7 @@ export const TesterWorkspace: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedReceipt(null)}
-                  className="text-slate-400 hover:text-slate-700 cursor-pointer font-bold text-sm"
+                  className="text-[#7E939B] hover:text-[#102A35] cursor-pointer font-bold text-sm"
                 >
                   ✕
                 </button>
@@ -904,7 +978,7 @@ export const TesterWorkspace: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#52656B]">Bounty Disbursed:</span>
-                  <span className="font-black text-emerald-800">₹{selectedReceipt.amount.toFixed(2)} {selectedReceipt.currency}</span>
+                  <span className="font-black text-[#0E7C57]">₹{selectedReceipt.amount.toFixed(2)} {selectedReceipt.currency}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#52656B]">Destination UPI VPA:</span>
@@ -920,7 +994,7 @@ export const TesterWorkspace: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#52656B]">Settlement Status:</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]">
                     SETTLED ✓
                   </span>
                 </div>
@@ -929,7 +1003,7 @@ export const TesterWorkspace: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedReceipt(null)}
-                className="w-full py-2 bg-[#102A35] hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                className="w-full py-2 bg-[#102A35] hover:bg-[#07545A] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
               >
                 Close Receipt
               </button>

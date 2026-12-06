@@ -26,7 +26,7 @@ import {
   Send,
   Users,
   TrendingUp,
-  Sparkles,
+  ClipboardCheck,
 } from 'lucide-react';
 import type { Campaign, CampaignStatus } from '../api/campaigns';
 import { CampaignAnalyticsModal } from '../components/campaigns/CampaignAnalyticsModal';
@@ -161,8 +161,8 @@ export const StartupCampaignListPage: React.FC = () => {
     switch (status) {
       case 'draft':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+          <span className="inline-flex items-center space-x-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#9A4200]"></span>
             <span>Draft</span>
           </span>
         );
@@ -245,8 +245,8 @@ export const StartupCampaignListPage: React.FC = () => {
                   id="ai-onboard-campaign-btn"
                   className="inline-flex items-center space-x-2 px-4.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
                 >
-                  <Sparkles className="h-4 w-4" />
-                  <span>AI Campaign Onboarding</span>
+                  <ClipboardCheck className="h-4 w-4" />
+                  <span>Guided Campaign Onboarding</span>
                 </Link>
                 <Link
                   to={`/founder/startups/${startupId}/campaigns/new`}
@@ -263,17 +263,17 @@ export const StartupCampaignListPage: React.FC = () => {
 
         {/* Action Error Banner */}
         {actionError && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs sm:text-sm flex items-start justify-between gap-3">
             <div className="flex items-start space-x-2">
-              <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-rose-900">Operation Error</p>
+                <p className="font-semibold text-[#B91C1C]">Operation Error</p>
                 <p className="mt-0.5">{actionError}</p>
               </div>
             </div>
             <button
               onClick={() => setActionError(null)}
-              className="text-rose-700 hover:text-rose-900 font-bold text-xs"
+              className="text-[#B91C1C] hover:opacity-75 font-bold text-xs"
             >
               Dismiss
             </button>
@@ -341,8 +341,8 @@ export const StartupCampaignListPage: React.FC = () => {
 
         {/* Network / Retrieval Error */}
         {isError && (
-          <div className="rounded-3xl bg-white border border-rose-200 p-8 text-center space-y-3">
-            <div className="mx-auto h-12 w-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
+          <div className="rounded-3xl bg-white border border-[#FECACA] p-8 text-center space-y-3">
+            <div className="mx-auto h-12 w-12 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-center text-[#B91C1C]">
               <AlertCircle className="h-6 w-6" />
             </div>
             <h3 className="text-base font-bold text-[#102A35]">Failed to load campaigns</h3>
@@ -378,8 +378,8 @@ export const StartupCampaignListPage: React.FC = () => {
                   to={`/founder/startups/${startupId}/campaigns/ai-onboard`}
                   className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
                 >
-                  <Sparkles className="h-4 w-4" />
-                  <span>Try AI Campaign Onboarding</span>
+                  <ClipboardCheck className="h-4 w-4" />
+                  <span>Try Guided Campaign Onboarding</span>
                 </Link>
                 <Link
                   to={`/founder/startups/${startupId}/campaigns/new`}
@@ -497,7 +497,7 @@ export const StartupCampaignListPage: React.FC = () => {
 
                     <Link
                       to={`/founder/campaigns/${campaign.id}/applications`}
-                      className="inline-flex items-center space-x-1 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#D7EFEB] hover:bg-[#bde5df] text-[#07545A] border border-[#BCE1DA] transition-colors"
+                      className="inline-flex items-center space-x-1 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#D7EFEB] hover:bg-[#EBF7F5] text-[#07545A] border border-[#BCE1DA] transition-colors"
                     >
                       <Users className="h-3.5 w-3.5" />
                       <span>Applications</span>
@@ -516,7 +516,7 @@ export const StartupCampaignListPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setEscrowModalCampaign(campaign)}
-                      className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E6F4F1] hover:bg-[#D4EBE7] border border-[#BCE1D8] text-[#07545A] transition-colors cursor-pointer"
+                      className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#EBF7F5] hover:bg-[#D7EFEB] border border-[#BCE1DA] text-[#07545A] transition-colors cursor-pointer"
                       title="Manage Escrow Vault & Disburse UPI Rewards"
                     >
                       <Coins className="h-3.5 w-3.5 text-[#087C80]" />
@@ -539,7 +539,7 @@ export const StartupCampaignListPage: React.FC = () => {
                         to={`/campaigns/${startup.slug}/${campaign.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center space-x-1 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#E6F7F0] text-[#0E7C57] hover:bg-[#d0f3e3] border border-[#B6EDD5] transition-colors"
+                        className="inline-flex items-center space-x-1 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#E6F7F0] text-[#0E7C57] hover:bg-[#D7EFEB] border border-[#B6EDD5] transition-colors"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>Public Page</span>
@@ -568,7 +568,7 @@ export const StartupCampaignListPage: React.FC = () => {
                         id={`close-btn-${campaign.id}`}
                         onClick={() => handleOpenClose(campaign)}
                         disabled={closingId === campaign.id}
-                        className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-rose-700 hover:bg-rose-50 border border-rose-200 disabled:opacity-50 transition-all cursor-pointer"
+                        className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#B91C1C] hover:bg-[#FEE2E2] border border-[#FECACA] disabled:opacity-50 transition-all cursor-pointer"
                       >
                         <XCircle className="h-3.5 w-3.5" />
                         <span>{closingId === campaign.id ? 'Closing...' : 'Close Campaign'}</span>
@@ -581,7 +581,7 @@ export const StartupCampaignListPage: React.FC = () => {
                         id={`delete-btn-${campaign.id}`}
                         onClick={() => handleOpenDelete(campaign)}
                         disabled={deletingId === campaign.id}
-                        className="p-1.5 rounded-full text-[#52656B] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-full text-[#52656B] hover:text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors cursor-pointer"
                         title="Delete Draft"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -640,7 +640,7 @@ export const StartupCampaignListPage: React.FC = () => {
                   onClick={handleExecuteModal}
                   className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-white shadow-xs transition-all cursor-pointer ${
                     modalConfig.isDestructive
-                      ? 'bg-rose-600 hover:bg-rose-700'
+                      ? 'bg-[#B91C1C] hover:opacity-90'
                       : 'bg-[#07545A] hover:bg-[#087C80]'
                   }`}
                 >

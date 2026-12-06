@@ -16,8 +16,13 @@ import {
   RotateCcw,
   Video,
   FileText,
+  Compass,
+  ClipboardCheck,
+  Sliders,
+  Lightbulb,
 } from 'lucide-react';
 import { useFounderFeedback } from '../context/useFeedback';
+import { useFounderSuggestions } from '../context/useSuggestions';
 import type { FeedbackStatus, FeedbackType, BugSeverity } from '../api/tasks';
 import { AiExecutiveSummaryCard } from '../components/feedback/AiExecutiveSummaryCard';
 import { AiUserJourneyFunnel } from '../components/feedback/AiUserJourneyFunnel';
@@ -25,10 +30,12 @@ import { AiSyntheticPersonaAudit } from '../components/feedback/AiSyntheticPerso
 import { AiLaunchRoiSimulator } from '../components/feedback/AiLaunchRoiSimulator';
 import { AiChangelogGeneratorModal } from '../components/feedback/AiChangelogGeneratorModal';
 import { FounderAiCopilotDrawer } from '../components/feedback/FounderAiCopilotDrawer';
+import { FounderSuggestionsPanel } from '../components/suggestions/FounderSuggestionsPanel';
 
 export const FounderFeedbackDashboardPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const campaignParam = searchParams.get('campaignId') || '';
+  const tabParam = searchParams.get('tab');
 
   const [statusFilter, setStatusFilter] = useState<'all' | FeedbackStatus>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | FeedbackType>('all');
@@ -38,7 +45,21 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const [isChangelogOpen, setIsChangelogOpen] = useState(false);
+  const [activeInsightTab, setActiveInsightTab] = useState<
+    'summary' | 'funnel' | 'preflight' | 'simulator' | 'suggestions'
+  >(
+    tabParam === 'suggestions' ||
+    tabParam === 'funnel' ||
+    tabParam === 'preflight' ||
+    tabParam === 'simulator'
+      ? tabParam
+      : 'summary'
+  );
   const pageSize = 15;
+
+  const { data: suggestionsSummary } = useFounderSuggestions({
+    campaign_id: selectedCampaignId && selectedCampaignId !== 'all' ? selectedCampaignId : undefined,
+  });
 
   const {
     data: feedbackData,
@@ -88,8 +109,8 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
     switch (status) {
       case 'submitted':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#087C80]"></span>
             <span>Submitted</span>
           </span>
         );
@@ -102,15 +123,15 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
         );
       case 'needs_retest':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200">
-            <RotateCcw className="h-3 w-3 text-orange-600" />
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#9A4200] border border-[#DCE7E3]">
+            <RotateCcw className="h-3 w-3 text-[#9A4200]" />
             <span>Needs Retest</span>
           </span>
         );
       case 'resolved':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#EBF7F5] text-[#07545A] border border-[#BCE1DA]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0E7C57]"></span>
             <span>Resolved</span>
           </span>
         );
@@ -162,7 +183,7 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
               title="Generate multi-channel release notes"
             >
               <FileText className="h-3.5 w-3.5 text-[#07545A]" />
-              <span className="hidden sm:inline">AI Release Notes</span>
+              <span className="hidden sm:inline">Release Notes</span>
             </button>
 
             <Link
@@ -175,40 +196,113 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* AI Holistic Executive Synthesis & Blocker Intelligence Hub */}
-        <AiExecutiveSummaryCard
-          campaignId={selectedCampaignId && selectedCampaignId !== 'all' ? selectedCampaignId : undefined}
-          campaignTitle={
-            selectedCampaignId && selectedCampaignId !== 'all'
-              ? allFeedback[0]?.campaign_title || 'Selected Campaign'
-              : 'All Active Campaigns'
-          }
-        />
+        {/* Unified Release Intelligence Switcher */}
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'summary' as const, label: 'Executive Summary', icon: FileText },
+              { id: 'funnel' as const, label: 'Journey Funnel', icon: Compass },
+              { id: 'preflight' as const, label: '10-Second Pre-Flight Audit', icon: ClipboardCheck },
+              { id: 'simulator' as const, label: 'Launch Simulator', icon: Sliders },
+              {
+                id: 'suggestions' as const,
+                label: 'Tester Suggestions',
+                icon: Lightbulb,
+                count: suggestionsSummary?.stats?.total ?? 0,
+              },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = activeInsightTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveInsightTab(tab.id)}
+                  className={`inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                    active
+                      ? 'bg-[#07545A] text-white border-[#07545A] shadow-xs'
+                      : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35] hover:bg-[#FAF9F5]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                  {typeof tab.count === 'number' && (
+                    <span
+                      className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                        active ? 'bg-white/20 text-white' : 'bg-[#D7EFEB] text-[#07545A]'
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-        {/* AI User Journey Funnel & Conversion Drop-off Reconstruction */}
-        <AiUserJourneyFunnel
-          campaignId={selectedCampaignId && selectedCampaignId !== 'all' ? selectedCampaignId : undefined}
-        />
+          {activeInsightTab === 'summary' && (
+            <AiExecutiveSummaryCard
+              campaignId={selectedCampaignId && selectedCampaignId !== 'all' ? selectedCampaignId : undefined}
+              campaignTitle={
+                selectedCampaignId && selectedCampaignId !== 'all'
+                  ? allFeedback[0]?.campaign_title || 'Selected Campaign'
+                  : 'All Active Campaigns'
+              }
+            />
+          )}
 
-        {/* Synthetic AI Pre-Flight Testing Personas */}
-        {((selectedCampaignId && selectedCampaignId !== 'all') || allFeedback[0]?.campaign_id) && (
-          <AiSyntheticPersonaAudit
-            campaignId={
-              selectedCampaignId && selectedCampaignId !== 'all'
-                ? selectedCampaignId
-                : allFeedback[0].campaign_id
-            }
-            campaignTitle={allFeedback[0]?.campaign_title || 'Selected Campaign'}
-          />
-        )}
+          {activeInsightTab === 'funnel' && (
+            <AiUserJourneyFunnel
+              campaignId={selectedCampaignId && selectedCampaignId !== 'all' ? selectedCampaignId : undefined}
+            />
+          )}
 
-        {/* Predictive Launch & Revenue ROI Simulator */}
-        {allFeedback.length > 0 && (
-          <AiLaunchRoiSimulator
-            campaignId={selectedCampaignId && selectedCampaignId !== 'all' ? selectedCampaignId : undefined}
-            feedbackItems={allFeedback}
-          />
-        )}
+          {activeInsightTab === 'preflight' && (
+            ((selectedCampaignId && selectedCampaignId !== 'all') || allFeedback[0]?.campaign_id) ? (
+              <AiSyntheticPersonaAudit
+                key={
+                  selectedCampaignId && selectedCampaignId !== 'all'
+                    ? selectedCampaignId
+                    : allFeedback[0].campaign_id
+                }
+                campaignId={
+                  selectedCampaignId && selectedCampaignId !== 'all'
+                    ? selectedCampaignId
+                    : allFeedback[0].campaign_id
+                }
+                campaignTitle={
+                  (selectedCampaignId && selectedCampaignId !== 'all'
+                    ? allFeedback.find((f) => f.campaign_id === selectedCampaignId)?.campaign_title
+                    : allFeedback[0]?.campaign_title) || 'Selected Campaign'
+                }
+              />
+            ) : (
+              <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 text-xs text-[#52656B]">
+                Select a campaign or collect initial campaign feedback to run the 10-Second Pre-Flight Audit.
+              </div>
+            )
+          )}
+
+          {activeInsightTab === 'simulator' && (
+            allFeedback.length > 0 ? (
+              <AiLaunchRoiSimulator
+                key={selectedCampaignId && selectedCampaignId !== 'all' ? selectedCampaignId : 'all'}
+                campaignId={selectedCampaignId && selectedCampaignId !== 'all' ? selectedCampaignId : undefined}
+                feedbackItems={allFeedback}
+              />
+            ) : (
+              <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 text-xs text-[#52656B]">
+                No feedback items loaded yet for simulation.
+              </div>
+            )
+          )}
+
+          {activeInsightTab === 'suggestions' && (
+            <FounderSuggestionsPanel
+              campaignId={selectedCampaignId && selectedCampaignId !== 'all' ? selectedCampaignId : undefined}
+            />
+          )}
+        </div>
 
         {/* Filter & Search Bar */}
         <div className="rounded-3xl bg-white border border-[#DCE7E3] p-5 sm:p-6 space-y-4 shadow-xs">
@@ -357,15 +451,15 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
 
         {/* Error State */}
         {isError && (
-          <div className="p-8 rounded-3xl bg-rose-50 border border-rose-200 text-center space-y-3">
-            <AlertCircle className="h-8 w-8 text-rose-600 mx-auto" />
+          <div className="p-8 rounded-3xl bg-white border border-[#DCE7E3] text-center space-y-3 shadow-xs">
+            <AlertCircle className="h-8 w-8 text-[#B91C1C] mx-auto" />
             <h3 className="text-sm font-bold text-[#102A35]">Failed to load feedback</h3>
-            <p className="text-xs text-rose-700 max-w-md mx-auto">
+            <p className="text-xs text-[#52656B] max-w-md mx-auto">
               {error?.message || 'An error occurred while loading feedback records.'}
             </p>
             <button
               onClick={() => refetch()}
-              className="px-4 py-2 rounded-full text-xs font-semibold bg-[#07545A] text-white hover:bg-[#087C80] transition-colors"
+              className="px-4 py-2 rounded-full text-xs font-semibold bg-[#07545A] text-white hover:bg-[#087C80] transition-colors cursor-pointer"
             >
               Retry
             </button>
@@ -429,15 +523,11 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       {/* Feedback Type Badge */}
                       <span
-                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1 ${
-                          item.feedback_type === 'bug_report'
-                            ? 'bg-rose-50 text-rose-800 border-rose-200'
-                            : 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
-                        }`}
+                        className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1 bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]"
                       >
                         {item.feedback_type === 'bug_report' ? (
                           <>
-                            <Bug className="h-3 w-3 text-rose-600" />
+                            <Bug className="h-3 w-3 text-[#087C80]" />
                             <span>BUG REPORT</span>
                           </>
                         ) : (
@@ -450,18 +540,17 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
 
                       {/* Severity Pill (if bug) */}
                       {item.severity && (
-                        <span
-                          className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
-                            item.severity === 'critical'
-                              ? 'bg-rose-100 text-rose-900 border-rose-300'
-                              : item.severity === 'high'
-                              ? 'bg-orange-100 text-orange-900 border-orange-300'
-                              : item.severity === 'medium'
-                              ? 'bg-amber-100 text-amber-900 border-amber-300'
-                              : 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                          }`}
-                        >
-                          {item.severity} severity
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full bg-white text-[#102A35] border border-[#DCE7E3]">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              item.severity === 'critical'
+                                ? 'bg-[#B91C1C]'
+                                : item.severity === 'high'
+                                ? 'bg-[#9A4200]'
+                                : 'bg-[#087C80]'
+                            }`}
+                          />
+                          <span>{item.severity}</span>
                         </span>
                       )}
 
@@ -470,8 +559,8 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
 
                       {/* Video Proof Badge */}
                       {item.video_url && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200 flex items-center gap-1">
-                          <Video className="h-3 w-3 text-emerald-600" />
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-[#EBF7F5] text-[#07545A] border-[#BCE1DA] flex items-center gap-1">
+                          <Video className="h-3 w-3 text-[#087C80]" />
                           <span>Video Proof</span>
                         </span>
                       )}
@@ -577,7 +666,7 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
         )}
       </div>
 
-      {/* AI Automated Release Notes & Changelog Generator Modal */}
+      {/* Automated Release Notes & Changelog Generator Modal */}
       <AiChangelogGeneratorModal
         isOpen={isChangelogOpen}
         onClose={() => setIsChangelogOpen(false)}
@@ -585,7 +674,7 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
         campaignTitle={allFeedback[0]?.campaign_title || 'Latest Sprint'}
       />
 
-      {/* Floating Founder AI Co-Pilot Assistant */}
+      {/* Floating Founder Assistant */}
       <FounderAiCopilotDrawer campaignId={selectedCampaignId || undefined} />
     </div>
   );

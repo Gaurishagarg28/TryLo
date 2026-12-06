@@ -14,7 +14,6 @@ import {
   Layers,
   ExternalLink,
   ArrowLeft,
-  Sparkles,
   ArrowRight,
   AlertCircle,
   RefreshCw,
@@ -238,7 +237,7 @@ export const PublicStartupPage: React.FC = () => {
           ) : (
             <Card variant="surface" className="p-8 text-center space-y-4 max-w-lg mx-auto">
               <div className="mx-auto h-12 w-12 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#087C80]">
-                <Sparkles className="h-6 w-6" />
+                <Layers className="h-6 w-6" />
               </div>
               <h3 className="text-base font-bold text-[#102A35]">No Active Public Campaigns</h3>
               <p className="text-xs text-[#52656B]">

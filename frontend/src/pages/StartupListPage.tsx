@@ -11,7 +11,7 @@ import {
   Layers,
   AlertCircle,
   RefreshCw,
-  Sparkles,
+  CheckCircle2,
 } from 'lucide-react';
 import { StartupAvatar } from '../components/ui/StartupAvatar';
 
@@ -21,15 +21,15 @@ export const StartupListPage: React.FC = () => {
   const getStageBadgeColor = (stage: string | null) => {
     switch (stage) {
       case 'Idea':
-        return 'bg-amber-50 text-amber-800 border-amber-200';
+        return 'bg-[#FAF9F5] text-[#52656B] border-[#DCE7E3]';
       case 'Prototype':
-        return 'bg-sky-50 text-sky-800 border-sky-200';
+        return 'bg-[#EBF7F5] text-[#07545A] border-[#DCE7E3]';
       case 'MVP':
         return 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA] font-semibold';
       case 'Early Traction':
         return 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5] font-semibold';
       case 'Growth':
-        return 'bg-indigo-50 text-indigo-800 border-indigo-200 font-semibold';
+        return 'bg-[#087C80] text-white border-[#087C80] font-semibold';
       default:
         return 'bg-[#EFEFE5] text-[#52656B] border-[#DCE7E3]';
     }
@@ -82,19 +82,19 @@ export const StartupListPage: React.FC = () => {
 
         {/* Error State */}
         {isError && (
-          <div className="p-5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start justify-between gap-4">
+          <div className="p-5 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] flex items-start justify-between gap-4">
             <div className="flex items-start space-x-3">
-              <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
+              <AlertCircle className="h-5 w-5 text-[#B91C1C] shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-rose-800">Failed to load startups</h3>
-                <p className="text-xs text-rose-700 mt-0.5">
+                <h3 className="text-sm font-bold text-[#B91C1C]">Failed to load startups</h3>
+                <p className="text-xs text-[#B91C1C] mt-0.5">
                   {error?.message || 'A network error occurred while retrieving your startups.'}
                 </p>
               </div>
             </div>
             <button
               onClick={() => refetch()}
-              className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-rose-200 hover:bg-rose-100/50 text-rose-700 transition-colors"
+              className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#FECACA] hover:bg-[#FEE2E2]/50 text-[#B91C1C] transition-colors"
             >
               <RefreshCw className="h-3 w-3" />
               <span>Retry</span>
@@ -133,7 +133,7 @@ export const StartupListPage: React.FC = () => {
             <div className="flex items-center justify-between text-xs text-[#52656B] px-1">
               <span>Showing {startups.length} {startups.length === 1 ? 'startup' : 'startups'}</span>
               <span className="flex items-center space-x-1 text-[#087C80] font-semibold">
-                <Sparkles className="h-3.5 w-3.5" />
+                <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>Ready for Campaign Creation</span>
               </span>
             </div>

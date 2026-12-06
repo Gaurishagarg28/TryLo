@@ -32,6 +32,7 @@ import {
 import type { CampaignStatus } from '../api/campaigns';
 import { StartupVerificationBadge } from '../components/ui/VerificationBadge';
 import { ShadowTwinGraphPanel } from '../components/campaigns/ShadowTwinGraphPanel';
+import { CampaignDevOpsHub } from '../components/campaigns/CampaignDevOpsHub';
 
 export const CampaignDetailPage: React.FC = () => {
   const { campaignId } = useParams<{ campaignId: string }>();
@@ -150,8 +151,8 @@ export const CampaignDetailPage: React.FC = () => {
     switch (status) {
       case 'draft':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-            <span className="h-2 w-2 rounded-full bg-amber-500"></span>
+          <span className="inline-flex items-center space-x-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]">
+            <span className="h-2 w-2 rounded-full bg-[#9A4200]"></span>
             <span>Draft</span>
           </span>
         );
@@ -191,7 +192,7 @@ export const CampaignDetailPage: React.FC = () => {
   if (isError || !campaign) {
     return (
       <div className="flex-1 py-12 px-4 max-w-xl mx-auto text-center space-y-4 bg-[#F6F5ED]">
-        <div className="mx-auto h-12 w-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
+        <div className="mx-auto h-12 w-12 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-center text-[#B91C1C]">
           <AlertCircle className="h-6 w-6" />
         </div>
         <h2 className="text-xl font-bold text-[#102A35]">Campaign Not Found</h2>
@@ -323,7 +324,7 @@ export const CampaignDetailPage: React.FC = () => {
                   id="view-public-campaign-link"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#E6F7F0] text-[#0E7C57] hover:bg-[#d0f3e3] border border-[#B6EDD5] transition-all"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#E6F7F0] text-[#0E7C57] hover:bg-[#D7EFEB] border border-[#B6EDD5] transition-all"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   <span>Public View</span>
@@ -334,7 +335,7 @@ export const CampaignDetailPage: React.FC = () => {
                   id="close-campaign-trigger"
                   onClick={handleOpenClose}
                   disabled={isClosing}
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-700 hover:bg-rose-50 border border-rose-200 disabled:opacity-50 transition-all cursor-pointer"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#B91C1C] hover:bg-[#FEE2E2] border border-[#FECACA] disabled:opacity-50 transition-all cursor-pointer"
                 >
                   <XCircle className="h-3.5 w-3.5" />
                   <span>{isClosing ? 'Closing...' : 'Close Campaign'}</span>
@@ -347,7 +348,7 @@ export const CampaignDetailPage: React.FC = () => {
                 id="delete-campaign-trigger"
                 onClick={handleOpenDelete}
                 disabled={isDeleting}
-                className="p-2 rounded-full text-[#52656B] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                className="p-2 rounded-full text-[#52656B] hover:text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors cursor-pointer"
                 title="Delete Draft"
               >
                 <Trash2 className="h-4 w-4" />
@@ -358,17 +359,17 @@ export const CampaignDetailPage: React.FC = () => {
 
         {/* Action Error Banner */}
         {actionError && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs sm:text-sm flex items-start justify-between gap-3">
             <div className="flex items-start space-x-2">
-              <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-rose-900">Operation Notice</p>
+                <p className="font-bold text-[#B91C1C]">Operation Notice</p>
                 <p className="mt-0.5">{actionError}</p>
               </div>
             </div>
             <button
               onClick={() => setActionError(null)}
-              className="text-rose-700 hover:text-rose-900 font-bold text-xs"
+              className="text-[#B91C1C] hover:opacity-75 font-bold text-xs"
             >
               Dismiss
             </button>
@@ -440,7 +441,7 @@ export const CampaignDetailPage: React.FC = () => {
                         {task.title}
                       </span>
                       {task.is_required && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
                           Required
                         </span>
                       )}
@@ -645,6 +646,9 @@ export const CampaignDetailPage: React.FC = () => {
           defaultUrl={campaign.product_url}
         />
 
+        {/* GitHub PR Release Gate & 1-Line Embeddable Beta Widget */}
+        <CampaignDevOpsHub campaignId={campaign.id} />
+
         {/* Metadata Footer */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-[#52656B] px-2">
           <span className="flex items-center space-x-1">
@@ -703,7 +707,7 @@ export const CampaignDetailPage: React.FC = () => {
                   onClick={handleExecuteModal}
                   className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-white shadow-xs transition-all cursor-pointer ${
                     modalConfig.isDestructive
-                      ? 'bg-rose-600 hover:bg-rose-700'
+                      ? 'bg-[#B91C1C] hover:opacity-90'
                       : 'bg-[#07545A] hover:bg-[#087C80]'
                   }`}
                 >

@@ -152,7 +152,7 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
           </div>
           <div className="w-full bg-[#EFEFE5] h-2 rounded-full overflow-hidden">
             <div
-              className="bg-gradient-to-r from-[#087C80] to-[#07545A] h-full transition-all duration-300"
+              className="bg-[#087C80] h-full transition-all duration-300"
               style={{ width: `${(step / 3) * 100}%` }}
             />
           </div>
@@ -160,8 +160,8 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
 
         {/* Error alert */}
         {generalError && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start space-x-3 text-rose-800 text-xs sm:text-sm animate-in fade-in">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600" />
+          <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] flex items-start space-x-3 text-[#B91C1C] text-xs sm:text-sm animate-in fade-in">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#B91C1C]" />
             <span>{generalError}</span>
           </div>
         )}
@@ -190,7 +190,7 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
               {/* Startup Name (Required) */}
               <div className="space-y-1.5">
                 <label htmlFor="startupName" className="block text-xs font-semibold text-[#102A35]">
-                  Startup / Product Name <span className="text-rose-500">*</span>
+                  Startup / Product Name <span className="text-[#B91C1C]">*</span>
                 </label>
                 <input
                   id="startupName"
@@ -203,11 +203,11 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
                   placeholder="e.g. NutriBox, Kraftly, Bloomly"
                   maxLength={200}
                   className={`w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border ${
-                    errors.startupName ? 'border-rose-400 focus:border-rose-500' : 'border-[#DCE7E3] focus:border-[#087C80]'
+                    errors.startupName ? 'border-[#B91C1C] focus:border-[#B91C1C]' : 'border-[#DCE7E3] focus:border-[#087C80]'
                   } text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all`}
                 />
                 {errors.startupName ? (
-                  <p className="text-xs text-rose-600 flex items-center space-x-1">
+                  <p className="text-xs text-[#B91C1C] flex items-center space-x-1">
                     <AlertCircle className="h-3.5 w-3.5" />
                     <span>{errors.startupName}</span>
                   </p>
@@ -315,11 +315,11 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
                   placeholder="https://example.com"
                   maxLength={500}
                   className={`w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border ${
-                    errors.websiteUrl ? 'border-rose-400 focus:border-rose-500' : 'border-[#DCE7E3] focus:border-[#087C80]'
+                    errors.websiteUrl ? 'border-[#B91C1C] focus:border-[#B91C1C]' : 'border-[#DCE7E3] focus:border-[#087C80]'
                   } text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all`}
                 />
                 {errors.websiteUrl && (
-                  <p className="text-xs text-rose-600">{errors.websiteUrl}</p>
+                  <p className="text-xs text-[#B91C1C]">{errors.websiteUrl}</p>
                 )}
               </div>
 
@@ -339,11 +339,11 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
                   placeholder="https://linkedin.com/in/yourprofile"
                   maxLength={500}
                   className={`w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border ${
-                    errors.linkedinUrl ? 'border-rose-400 focus:border-rose-500' : 'border-[#DCE7E3] focus:border-[#087C80]'
+                    errors.linkedinUrl ? 'border-[#B91C1C] focus:border-[#B91C1C]' : 'border-[#DCE7E3] focus:border-[#087C80]'
                   } text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all`}
                 />
                 {errors.linkedinUrl && (
-                  <p className="text-xs text-rose-600">{errors.linkedinUrl}</p>
+                  <p className="text-xs text-[#B91C1C]">{errors.linkedinUrl}</p>
                 )}
               </div>
             </div>

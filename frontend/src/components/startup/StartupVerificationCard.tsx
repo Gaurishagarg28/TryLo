@@ -232,7 +232,7 @@ export const StartupVerificationCard: React.FC<StartupVerificationCardProps> = (
                 <a
                   href={verification.document_url}
                   download
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#F6F5ED] hover:bg-stone-200 text-[#102A35] border border-[#DCE7E3] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-colors"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download</span>
@@ -274,7 +274,7 @@ export const StartupVerificationCard: React.FC<StartupVerificationCardProps> = (
                 <a
                   href={verification.document_url}
                   download
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F6F5ED] hover:bg-stone-200 text-[#102A35] border border-[#DCE7E3] transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-colors"
                 >
                   <Download className="h-3 w-3" />
                   <span>Download</span>
@@ -313,7 +313,7 @@ export const StartupVerificationCard: React.FC<StartupVerificationCardProps> = (
           </p>
           <button
             onClick={() => setShowForm(true)}
-            className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#B91C1C] text-white hover:bg-[#991B1B]"
+            className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#B91C1C] text-white hover:bg-[#B91C1C]/90"
           >
             Resubmit Business Proof
           </button>
@@ -338,7 +338,7 @@ export const StartupVerificationCard: React.FC<StartupVerificationCardProps> = (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                Legal Registered Company Name <span className="text-rose-500">*</span>
+                Legal Registered Company Name <span className="text-[#B91C1C]">*</span>
               </label>
               <input
                 type="text"
@@ -352,7 +352,7 @@ export const StartupVerificationCard: React.FC<StartupVerificationCardProps> = (
 
             <div>
               <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                Business Structure / Entity Type <span className="text-rose-500">*</span>
+                Business Structure / Entity Type <span className="text-[#B91C1C]">*</span>
               </label>
               <select
                 value={regType}
@@ -369,7 +369,7 @@ export const StartupVerificationCard: React.FC<StartupVerificationCardProps> = (
 
             <div>
               <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                Government Registration Number (CIN / GSTIN / EIN) <span className="text-rose-500">*</span>
+                Government Registration Number (CIN / GSTIN / EIN) <span className="text-[#B91C1C]">*</span>
               </label>
               <input
                 type="text"
@@ -463,7 +463,7 @@ export const StartupVerificationCard: React.FC<StartupVerificationCardProps> = (
                   href={previewDocUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F6F5ED] hover:bg-stone-200 text-[#102A35] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] transition-colors"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span>Open in Tab</span>
@@ -485,7 +485,7 @@ export const StartupVerificationCard: React.FC<StartupVerificationCardProps> = (
                 </button>
               </div>
             </div>
-            <div className="flex-1 w-full min-h-[500px] rounded-2xl overflow-hidden border border-[#DCE7E3] bg-[#525659]">
+            <div className="flex-1 w-full min-h-[500px] rounded-2xl overflow-hidden border border-[#DCE7E3] bg-[#102A35]">
               <iframe
                 src={previewDocUrl}
                 title="Original Document Preview"

@@ -45,7 +45,7 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
     switch (status) {
       case 'submitted':
         return (
-          <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+          <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]">
             Status: Submitted
           </span>
         );
@@ -58,15 +58,15 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
         );
       case 'needs_retest':
         return (
-          <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200 flex items-center gap-1">
-            <RotateCcw className="h-3 w-3 text-orange-600" />
+          <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A] flex items-center gap-1">
+            <RotateCcw className="h-3 w-3 text-[#9A4200]" />
             <span>Status: Retest Requested</span>
           </span>
         );
       case 'resolved':
         return (
-          <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
-            <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+          <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5] flex items-center gap-1">
+            <CheckCircle2 className="h-3 w-3 text-[#0E7C57]" />
             <span>Status: Resolved</span>
           </span>
         );
@@ -130,7 +130,7 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
               onClick={() => setTypeFilter('bug_report')}
               className={`px-4 py-2 rounded-full font-semibold transition-colors border ${
                 typeFilter === 'bug_report'
-                  ? 'bg-rose-100 text-rose-900 border-rose-300 shadow-xs'
+                  ? 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA] shadow-xs'
                   : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
               }`}
             >
@@ -188,16 +188,16 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
 
         {/* Error State */}
         {isError && (
-          <div className="p-6 rounded-3xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between">
+          <div className="p-6 rounded-3xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <AlertCircle className="h-5 w-5 flex-shrink-0 text-rose-600" />
+              <AlertCircle className="h-5 w-5 flex-shrink-0 text-[#B91C1C]" />
               <span className="text-sm font-medium">
                 {error instanceof Error ? error.message : 'Failed to load feedback history.'}
               </span>
             </div>
             <button
               onClick={() => refetch()}
-              className="text-xs px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-full font-semibold transition-colors"
+              className="text-xs px-4 py-2 bg-[#B91C1C] hover:opacity-90 text-white rounded-full font-semibold transition-colors"
             >
               Retry
             </button>
@@ -238,15 +238,11 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       {/* Type Badge */}
                       <span
-                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1 ${
-                          sub.feedback_type === 'bug_report'
-                            ? 'bg-rose-50 text-rose-800 border-rose-200'
-                            : 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
-                        }`}
+                        className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1 bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]"
                       >
                         {sub.feedback_type === 'bug_report' ? (
                           <>
-                            <Bug className="h-3 w-3 text-rose-600" />
+                            <Bug className="h-3 w-3 text-[#087C80]" />
                             <span>BUG REPORT</span>
                           </>
                         ) : (
@@ -262,12 +258,10 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
                         <span
                           className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
                             sub.severity === 'critical'
-                              ? 'bg-rose-100 text-rose-900 border-rose-300'
-                              : sub.severity === 'high'
-                              ? 'bg-orange-100 text-orange-900 border-orange-300'
-                              : sub.severity === 'medium'
-                              ? 'bg-amber-100 text-amber-900 border-amber-300'
-                              : 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                              ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
+                              : sub.severity === 'high' || sub.severity === 'medium'
+                              ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]'
+                              : 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
                           }`}
                         >
                           {sub.severity} severity
@@ -279,8 +273,8 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
 
                       {/* Video Proof Badge */}
                       {sub.video_url && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200 flex items-center gap-1">
-                          <Video className="h-3 w-3 text-emerald-600" />
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-[#EBF7F5] text-[#07545A] border-[#BCE1DA] flex items-center gap-1">
+                          <Video className="h-3 w-3 text-[#087C80]" />
                           <span>Video Attached</span>
                         </span>
                       )}
@@ -315,26 +309,26 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
 
                 {/* Retest Request Callout if status is needs_retest */}
                 {sub.status === 'needs_retest' && (
-                  <div className="p-4 rounded-2xl bg-orange-50 border border-orange-200 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-orange-900 font-bold">
+                  <div className="p-4 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A] space-y-2">
+                    <div className="flex items-center justify-between text-xs text-[#9A4200] font-bold">
                       <div className="flex items-center space-x-1.5">
-                        <RotateCcw className="h-3.5 w-3.5 text-orange-600" />
+                        <RotateCcw className="h-3.5 w-3.5 text-[#9A4200]" />
                         <span>Retest Requested by Founder</span>
                       </div>
                       <Link
                         to={`/tester/campaigns/${sub.campaign_id}/tasks`}
-                        className="inline-flex items-center space-x-1 text-[11px] font-bold text-orange-900 hover:underline"
+                        className="inline-flex items-center space-x-1 text-[11px] font-bold text-[#9A4200] hover:underline"
                       >
                         <span>Open Testing Tasks</span>
                         <ArrowRight className="h-3 w-3" />
                       </Link>
                     </div>
                     {sub.retest_instructions ? (
-                      <p className="text-xs text-orange-800 leading-relaxed whitespace-pre-wrap">
+                      <p className="text-xs text-[#9A4200] leading-relaxed whitespace-pre-wrap">
                         {sub.retest_instructions}
                       </p>
                     ) : (
-                      <p className="text-xs text-orange-800/80 italic">
+                      <p className="text-xs text-[#9A4200]/80 italic">
                         The founder has requested that you revisit this task or verify a fix. Open your testing workspace to update your findings.
                       </p>
                     )}
@@ -343,12 +337,12 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
 
                 {/* Resolution Message if status is resolved */}
                 {sub.status === 'resolved' && sub.resolution_notes && (
-                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
-                    <div className="flex items-center space-x-1.5 text-xs font-bold text-emerald-900">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                  <div className="p-4 rounded-2xl bg-[#E6F7F0] border border-[#B6EDD5] space-y-1">
+                    <div className="flex items-center space-x-1.5 text-xs font-bold text-[#0E7C57]">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#0E7C57]" />
                       <span>Issue Resolved:</span>
                     </div>
-                    <p className="text-xs text-emerald-800 leading-relaxed whitespace-pre-wrap">
+                    <p className="text-xs text-[#0E7C57] leading-relaxed whitespace-pre-wrap">
                       {sub.resolution_notes}
                     </p>
                   </div>
@@ -381,7 +375,7 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-[#DCE7E3]">
               <div className="flex items-center space-x-2">
                 {selectedSubmission.feedback_type === 'bug_report' ? (
-                  <Bug className="h-5 w-5 text-rose-600" />
+                  <Bug className="h-5 w-5 text-[#087C80]" />
                 ) : (
                   <MessageSquarePlus className="h-5 w-5 text-[#07545A]" />
                 )}
@@ -411,7 +405,15 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
                   </span>
                 )}
                 {selectedSubmission.severity && (
-                  <span className="text-amber-900 font-semibold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300">
+                  <span
+                    className={`font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
+                      selectedSubmission.severity === 'critical'
+                        ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
+                        : selectedSubmission.severity === 'high' || selectedSubmission.severity === 'medium'
+                        ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]'
+                        : 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
+                    }`}
+                  >
                     {selectedSubmission.severity} severity
                   </span>
                 )}
@@ -420,20 +422,20 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
 
               {/* Retest Instructions in modal */}
               {selectedSubmission.status === 'needs_retest' && (
-                <div className="p-4 rounded-2xl bg-orange-50 border border-orange-200 space-y-2">
-                  <div className="flex items-center justify-between text-xs text-orange-900 font-bold">
+                <div className="p-4 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A] space-y-2">
+                  <div className="flex items-center justify-between text-xs text-[#9A4200] font-bold">
                     <div className="flex items-center space-x-1">
-                      <RotateCcw className="h-3.5 w-3.5 text-orange-600" />
+                      <RotateCcw className="h-3.5 w-3.5 text-[#9A4200]" />
                       <span>Retest Instructions:</span>
                     </div>
                     <Link
                       to={`/tester/campaigns/${selectedSubmission.campaign_id}/tasks`}
-                      className="text-[11px] text-orange-900 hover:underline font-bold"
+                      className="text-[11px] text-[#9A4200] hover:underline font-bold"
                     >
                       Open Tasks Workspace
                     </Link>
                   </div>
-                  <p className="text-xs text-orange-800 leading-relaxed whitespace-pre-wrap">
+                  <p className="text-xs text-[#9A4200] leading-relaxed whitespace-pre-wrap">
                     {selectedSubmission.retest_instructions || 'Please revisit the task and test again.'}
                   </p>
                 </div>
@@ -441,11 +443,11 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
 
               {/* Resolution Notes in modal */}
               {selectedSubmission.status === 'resolved' && selectedSubmission.resolution_notes && (
-                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
-                  <span className="font-bold text-emerald-900 text-xs block">
+                <div className="p-4 rounded-2xl bg-[#E6F7F0] border border-[#B6EDD5] space-y-1">
+                  <span className="font-bold text-[#0E7C57] text-xs block">
                     Resolution Message from Founder:
                   </span>
-                  <p className="text-xs text-emerald-800 leading-relaxed whitespace-pre-wrap">
+                  <p className="text-xs text-[#0E7C57] leading-relaxed whitespace-pre-wrap">
                     {selectedSubmission.resolution_notes}
                   </p>
                 </div>
@@ -527,7 +529,7 @@ export const TesterFeedbackHistoryPage: React.FC = () => {
               {selectedSubmission.status === 'needs_retest' ? (
                 <Link
                   to={`/tester/campaigns/${selectedSubmission.campaign_id}/tasks`}
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 text-xs font-semibold rounded-full bg-orange-600 hover:bg-orange-700 text-white transition-colors"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 text-xs font-semibold rounded-full bg-[#9A4200] hover:opacity-90 text-white transition-colors"
                 >
                   <Layers className="h-3.5 w-3.5" />
                   <span>Go to Testing Tasks</span>

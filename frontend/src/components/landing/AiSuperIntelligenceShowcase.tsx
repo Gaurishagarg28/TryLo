@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Sparkles,
+  Layers,
   Code2,
   Sliders,
   Users,
@@ -90,7 +90,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
         >
           <h2 className="text-3xl sm:text-5xl font-black text-[#102A35] tracking-tight leading-tight">
             Stop Chasing Vague Bugs. <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#07545A] via-[#087C80] to-emerald-600">
+            <span className="text-[#087C80]">
               Turn Tester Proof into Code in Seconds.
             </span>
           </h2>
@@ -215,7 +215,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
               <Users className="h-6 w-6" />
             </div>
             <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
-              Synthetic AI Personas
+              Synthetic Tester Personas
             </h3>
             <p className="text-xs text-[#52656B] leading-relaxed">
               Simulate 3 diverse human tester archetypes (Novice, Power User, Accessibility Specialist) in 10 seconds flat.
@@ -265,19 +265,19 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
 
         {/* Interactive Live Demo Preview Box */}
         <div
-          className={`rounded-3xl border border-[#DCE7E3] bg-gradient-to-br from-[#102A35] via-[#0D232C] to-[#07545A] p-6 sm:p-10 text-white shadow-xl space-y-6 transition-all duration-700 delay-150 ease-out ${
+          className={`rounded-3xl border border-[#07545A] bg-[#102A35] p-6 sm:p-10 text-white shadow-xl space-y-6 transition-all duration-700 delay-150 ease-out ${
             hasEnteredView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
           }`}
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
             <div className="flex items-center space-x-3">
               <div className="p-2.5 rounded-xl bg-[#087C80] text-white">
-                <Sparkles className="h-5 w-5 text-[#7DE3DA]" />
+                <Layers className="h-5 w-5 text-[#D7EFEB]" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-white">TryLo Autonomous Intelligence Engine</h3>
-                <p className="text-xs text-[#7DE3DA] inline-flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                <h3 className="text-base font-extrabold text-white">TryLo Automated QA Intelligence Engine</h3>
+                <p className="text-xs text-[#D7EFEB] inline-flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#E6F7F0] animate-pulse" />
                   <span>Live Preview: Automated Artifacts Generated in Real Time</span>
                 </p>
               </div>
@@ -289,7 +289,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
                 type="button"
                 onClick={() => setActiveTab('playwright')}
                 className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
-                  activeTab === 'playwright' ? 'bg-[#087C80] text-white' : 'text-gray-300 hover:text-white'
+                  activeTab === 'playwright' ? 'bg-[#087C80] text-white' : 'text-[#D7EFEB]/80 hover:text-white'
                 }`}
               >
                 Playwright Test
@@ -298,7 +298,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
                 type="button"
                 onClick={() => setActiveTab('patch')}
                 className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
-                  activeTab === 'patch' ? 'bg-[#087C80] text-white' : 'text-gray-300 hover:text-white'
+                  activeTab === 'patch' ? 'bg-[#087C80] text-white' : 'text-[#D7EFEB]/80 hover:text-white'
                 }`}
               >
                 Git Diff Hotfix
@@ -307,7 +307,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
                 type="button"
                 onClick={() => setActiveTab('simulator')}
                 className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
-                  activeTab === 'simulator' ? 'bg-[#087C80] text-white' : 'text-gray-300 hover:text-white'
+                  activeTab === 'simulator' ? 'bg-[#087C80] text-white' : 'text-[#D7EFEB]/80 hover:text-white'
                 }`}
               >
                 ROI Modeling
@@ -316,7 +316,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
                 type="button"
                 onClick={() => setActiveTab('synthetic')}
                 className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
-                  activeTab === 'synthetic' ? 'bg-[#087C80] text-white' : 'text-gray-300 hover:text-white'
+                  activeTab === 'synthetic' ? 'bg-[#087C80] text-white' : 'text-[#D7EFEB]/80 hover:text-white'
                 }`}
               >
                 Synthetic Personas
@@ -327,18 +327,18 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
           {/* Tab 1: Playwright Test */}
           {activeTab === 'playwright' && (
             <div key="playwright" className="space-y-3 animate-panel-swap">
-              <div className="flex items-center justify-between text-xs text-gray-300">
-                <span className="font-mono text-emerald-400">reproduce_checkout_crash.spec.ts</span>
+              <div className="flex items-center justify-between text-xs text-[#D7EFEB]/80">
+                <span className="font-mono text-[#D7EFEB]">reproduce_checkout_crash.spec.ts</span>
                 <button
                   type="button"
                   onClick={() => handleCopy(samplePlaywrightCode)}
                   className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer transition-all"
                 >
-                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? <Check className="h-3.5 w-3.5 text-[#E6F7F0]" /> : <Copy className="h-3.5 w-3.5" />}
                   <span>{copied ? 'Copied' : 'Copy Test'}</span>
                 </button>
               </div>
-              <pre className="text-xs font-mono bg-black/40 p-4 rounded-2xl border border-white/10 text-emerald-300 overflow-x-auto leading-relaxed">
+              <pre className="text-xs font-mono bg-black/40 p-4 rounded-2xl border border-white/10 text-[#D7EFEB] overflow-x-auto leading-relaxed">
                 {samplePlaywrightCode}
               </pre>
             </div>
@@ -347,18 +347,18 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
           {/* Tab 2: Git Diff */}
           {activeTab === 'patch' && (
             <div key="patch" className="space-y-3 animate-panel-swap">
-              <div className="flex items-center justify-between text-xs text-gray-300">
-                <span className="font-mono text-[#7DE3DA]">hotfix_race_condition.patch</span>
+              <div className="flex items-center justify-between text-xs text-[#D7EFEB]/80">
+                <span className="font-mono text-[#D7EFEB]">hotfix_race_condition.patch</span>
                 <button
                   type="button"
                   onClick={() => handleCopy(sampleGitPatch)}
                   className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer transition-all"
                 >
-                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? <Check className="h-3.5 w-3.5 text-[#E6F7F0]" /> : <Copy className="h-3.5 w-3.5" />}
                   <span>{copied ? 'Copied' : 'Copy Patch'}</span>
                 </button>
               </div>
-              <pre className="text-xs font-mono bg-black/40 p-4 rounded-2xl border border-white/10 text-[#7DE3DA] overflow-x-auto leading-relaxed">
+              <pre className="text-xs font-mono bg-black/40 p-4 rounded-2xl border border-white/10 text-[#D7EFEB] overflow-x-auto leading-relaxed">
                 {sampleGitPatch}
               </pre>
             </div>
@@ -368,34 +368,34 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
           {activeTab === 'simulator' && (
             <div key="simulator" className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-panel-swap">
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-1">
-                <span className="text-[10px] font-black uppercase text-[#7DE3DA]">Predicted Readiness</span>
+                <span className="text-[10px] font-black uppercase text-[#D7EFEB]">Predicted Readiness</span>
                 <div className="text-2xl font-black text-white flex items-center space-x-2">
                   <span>92/100</span>
-                  <span className="text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-800">
+                  <span className="text-xs font-bold text-[#0E7C57] bg-[#E6F7F0] px-2 py-0.5 rounded-full border border-[#B6EDD5]">
                     <TrendingUp className="h-3 w-3 inline mr-1" />+44 pts
                   </span>
                 </div>
-                <p className="text-[11px] text-gray-300">Readiness jumps from 48% to 92% after 2 critical fixes.</p>
+                <p className="text-[11px] text-[#D7EFEB]/80">Readiness jumps from 48% to 92% after 2 critical fixes.</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-1">
-                <span className="text-[10px] font-black uppercase text-[#7DE3DA]">Protected MRR</span>
-                <div className="text-2xl font-black text-emerald-400 flex items-center space-x-1">
+                <span className="text-[10px] font-black uppercase text-[#D7EFEB]">Protected MRR</span>
+                <div className="text-2xl font-black text-[#D7EFEB] flex items-center space-x-1">
                   <DollarSign className="h-6 w-6" />
                   <span>$6,400/mo</span>
                 </div>
-                <p className="text-[11px] text-gray-300">Prevents drop-off during primary checkout onboarding.</p>
+                <p className="text-[11px] text-[#D7EFEB]/80">Prevents drop-off during primary checkout onboarding.</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-1">
-                <span className="text-[10px] font-black uppercase text-[#7DE3DA]">Projected Churn</span>
+                <span className="text-[10px] font-black uppercase text-[#D7EFEB]">Projected Churn</span>
                 <div className="text-2xl font-black text-white flex items-center space-x-2">
                   <span>14%</span>
-                  <span className="text-xs font-bold text-[#7DE3DA] bg-[#087C80]/30 px-2 py-0.5 rounded-full border border-[#7DE3DA]/30">
+                  <span className="text-xs font-bold text-[#D7EFEB] bg-[#07545A] px-2 py-0.5 rounded-full border border-[#087C80]">
                     <Zap className="h-3 w-3 inline mr-1" />-50% drop
                   </span>
                 </div>
-                <p className="text-[11px] text-gray-300">Stabilizes user retention across beta cohort.</p>
+                <p className="text-[11px] text-[#D7EFEB]/80">Stabilizes user retention across beta cohort.</p>
               </div>
             </div>
           )}
@@ -406,41 +406,41 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">Jordan (First-Timer)</span>
-                  <span className="text-xs font-black text-[#7DE3DA]">82/100</span>
+                  <span className="text-xs font-black text-[#D7EFEB]">82/100</span>
                 </div>
-                <p className="text-[11px] text-gray-300">"Clear CTA, but onboarding guide dismiss button has double-tap glitch on iPad."</p>
+                <p className="text-[11px] text-[#D7EFEB]/80">"Clear CTA, but onboarding guide dismiss button has double-tap glitch on iPad."</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">Alex (Power User)</span>
-                  <span className="text-xs font-black text-[#7DE3DA]">74/100</span>
+                  <span className="text-xs font-black text-[#D7EFEB]">74/100</span>
                 </div>
-                <p className="text-[11px] text-gray-300">"Rapid double-click on payment fires 2 POST requests. Needs client debounce."</p>
+                <p className="text-[11px] text-[#D7EFEB]/80">"Rapid double-click on payment fires 2 POST requests. Needs client debounce."</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">Morgan (A11y Auditor)</span>
-                  <span className="text-xs font-black text-[#7DE3DA]">80/100</span>
+                  <span className="text-xs font-black text-[#D7EFEB]">80/100</span>
                 </div>
-                <p className="text-[11px] text-gray-300">"Touch targets are solid (&gt;44px). Table columns need horizontal scroll indicator on 375px."</p>
+                <p className="text-[11px] text-[#D7EFEB]/80">"Touch targets are solid (&gt;44px). Table columns need horizontal scroll indicator on 375px."</p>
               </div>
             </div>
           )}
 
           {/* Bottom Call to Action */}
           <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center space-x-2 text-xs text-gray-300">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-              <span>Zero external subscriptions required &bull; Advanced TryLo AI or offline local intelligence</span>
+            <div className="flex items-center space-x-2 text-xs text-[#D7EFEB]/85">
+              <CheckCircle2 className="h-4 w-4 text-[#D7EFEB] shrink-0" />
+              <span>Zero external subscriptions required &bull; Automated TryLo QA engine or offline local verification</span>
             </div>
 
             <Link
               to="/register?role=founder"
-              className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-full text-xs font-bold bg-[#7DE3DA] hover:bg-white text-[#102A35] shadow-lg transition-all cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-full text-xs font-bold bg-[#D7EFEB] hover:bg-white text-[#102A35] shadow-lg transition-all cursor-pointer self-start sm:self-auto"
             >
-              <span>Launch Beta with TryLo AI</span>
+              <span>Launch Beta with TryLo</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

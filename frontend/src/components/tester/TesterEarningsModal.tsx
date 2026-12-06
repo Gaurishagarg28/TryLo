@@ -59,7 +59,7 @@ export const TesterEarningsModal: React.FC<TesterEarningsModalProps> = ({ onClos
         {/* Header */}
         <div className="flex items-start justify-between border-b border-[#DCE7E3] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#E6F4F1] text-[#07545A]">
+            <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#EBF7F5] text-[#07545A]">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>Verified NPCI UPI Rails</span>
             </div>
@@ -86,7 +86,7 @@ export const TesterEarningsModal: React.FC<TesterEarningsModalProps> = ({ onClos
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Balance Card */}
-            <div className="p-5 rounded-2xl bg-[#E6F4F1] border border-[#BCE1D8] space-y-2">
+            <div className="p-5 rounded-2xl bg-[#EBF7F5] border border-[#BCE1DA] space-y-2">
               <span className="text-xs font-bold text-[#07545A] uppercase tracking-wider">
                 Lifetime Disbursed Rewards
               </span>
@@ -163,7 +163,7 @@ export const TesterEarningsModal: React.FC<TesterEarningsModalProps> = ({ onClos
         )}
 
         {upiSuccess && (
-          <div className="p-3 rounded-xl bg-[#E6F4F1] border border-[#BCE1D8] text-[#07545A] text-xs flex items-center space-x-2">
+          <div className="p-3 rounded-xl bg-[#EBF7F5] border border-[#BCE1DA] text-[#07545A] text-xs flex items-center space-x-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{upiSuccess}</span>
           </div>
@@ -203,7 +203,7 @@ export const TesterEarningsModal: React.FC<TesterEarningsModalProps> = ({ onClos
                       <span className="font-bold text-[#102A35]">
                         {p.campaign_title || 'Beta Campaign'}
                       </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F4F1] text-[#07545A] capitalize">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EBF7F5] text-[#07545A] capitalize">
                         {p.milestone_type.replace('_', ' ')}
                       </span>
                     </div>
@@ -217,7 +217,7 @@ export const TesterEarningsModal: React.FC<TesterEarningsModalProps> = ({ onClos
                         title="Copy UTR Number"
                       >
                         {copiedUtr === p.utr_number ? (
-                          <Check className="h-3 w-3 text-green-700" />
+                          <Check className="h-3 w-3 text-[#0E7C57]" />
                         ) : (
                           <Copy className="h-3 w-3" />
                         )}
@@ -229,7 +229,7 @@ export const TesterEarningsModal: React.FC<TesterEarningsModalProps> = ({ onClos
                     <p className="font-extrabold text-[#07545A] text-sm">
                       +₹{p.amount.toLocaleString()}
                     </p>
-                    <span className="inline-flex items-center space-x-1 text-[10px] text-green-700 font-bold">
+                    <span className="inline-flex items-center space-x-1 text-[10px] text-[#0E7C57] font-bold">
                       <CheckCircle2 className="h-3 w-3" />
                       <span>Settled</span>
                     </span>
@@ -244,7 +244,7 @@ export const TesterEarningsModal: React.FC<TesterEarningsModalProps> = ({ onClos
         <div className="pt-2 flex justify-end border-t border-[#DCE7E3]">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EBE9DF] text-[#102A35] transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] transition-colors cursor-pointer"
           >
             Close
           </button>

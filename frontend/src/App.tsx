@@ -36,6 +36,7 @@ const FeedbackSubmissionPage = lazy(() => import('./pages/FeedbackSubmissionPage
 const TesterFeedbackHistoryPage = lazy(() => import('./pages/TesterFeedbackHistoryPage').then((m) => ({ default: m.TesterFeedbackHistoryPage })));
 const FounderFeedbackDashboardPage = lazy(() => import('./pages/FounderFeedbackDashboardPage').then((m) => ({ default: m.FounderFeedbackDashboardPage })));
 const FounderFeedbackDetailPage = lazy(() => import('./pages/FounderFeedbackDetailPage').then((m) => ({ default: m.FounderFeedbackDetailPage })));
+const WidgetSandboxPage = lazy(() => import('./pages/WidgetSandboxPage').then((m) => ({ default: m.WidgetSandboxPage })));
 
 const PageLoadingFallback: React.FC = () => (
   <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh] p-8 space-y-4 animate-in fade-in duration-200">
@@ -70,6 +71,7 @@ export const App: React.FC = () => {
                 <Route path="/startups/:slug" element={<PublicStartupPage />} />
                 <Route path="/campaigns/:startupSlug/:campaignSlug" element={<PublicCampaignPage />} />
                 <Route path="/campaigns/p/:campaignId" element={<PublicCampaignPage />} />
+                <Route path="/demo/widget-sandbox/:campaignId" element={<WidgetSandboxPage />} />
 
                 {/* Onboarding Routes */}
                 <Route

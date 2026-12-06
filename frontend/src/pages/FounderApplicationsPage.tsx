@@ -137,14 +137,14 @@ export const FounderApplicationsPage: React.FC = () => {
 
         {/* Success Notification */}
         {successMessage && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
+          <div className="p-4 rounded-2xl bg-[#E6F7F0] border border-[#B6EDD5] text-[#0E7C57] text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
             <div className="flex items-center space-x-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-[#0E7C57] shrink-0" />
               <span className="font-medium">{successMessage}</span>
             </div>
             <button
               onClick={() => setSuccessMessage(null)}
-              className="text-emerald-700 hover:text-emerald-900 transition-colors p-1"
+              className="text-[#0E7C57] hover:opacity-75 transition-colors p-1"
             >
               <X className="h-4 w-4" />
             </button>
@@ -153,14 +153,14 @@ export const FounderApplicationsPage: React.FC = () => {
 
         {/* Action Error Notification */}
         {actionError && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
+          <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
             <div className="flex items-center space-x-2">
-              <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+              <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0" />
               <span className="font-medium">{actionError}</span>
             </div>
             <button
               onClick={() => setActionError(null)}
-              className="text-rose-700 hover:text-rose-900 transition-colors p-1"
+              className="text-[#B91C1C] hover:opacity-75 transition-colors p-1"
             >
               <X className="h-4 w-4" />
             </button>
@@ -185,7 +185,7 @@ export const FounderApplicationsPage: React.FC = () => {
               onClick={() => setFilter('pending')}
               className={`px-4 py-2 rounded-full text-xs font-semibold transition-all border ${
                 filter === 'pending'
-                  ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs'
+                  ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A] shadow-xs'
                   : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
               }`}
             >
@@ -205,7 +205,7 @@ export const FounderApplicationsPage: React.FC = () => {
               onClick={() => setFilter('rejected')}
               className={`px-4 py-2 rounded-full text-xs font-semibold transition-all border ${
                 filter === 'rejected'
-                  ? 'bg-rose-100 text-rose-900 border-rose-300 shadow-xs'
+                  ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA] shadow-xs'
                   : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
               }`}
             >
@@ -248,8 +248,8 @@ export const FounderApplicationsPage: React.FC = () => {
               onClick={() => setMinAtsScore(90)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 minAtsScore === 90
-                  ? 'bg-emerald-600 text-white shadow-2xs'
-                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                  ? 'bg-[#0E7C57] text-white shadow-2xs'
+                  : 'bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5] hover:bg-[#D7EFEB]'
               }`}
             >
               90+ Elite (Top 5%)
@@ -260,7 +260,7 @@ export const FounderApplicationsPage: React.FC = () => {
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 minAtsScore === 80
                   ? 'bg-[#087C80] text-white shadow-2xs'
-                  : 'bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] hover:bg-[#c9eae4]'
+                  : 'bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] hover:bg-[#EBF7F5]'
               }`}
             >
               80+ Strong QA
@@ -270,8 +270,8 @@ export const FounderApplicationsPage: React.FC = () => {
               onClick={() => setMinAtsScore(70)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 minAtsScore === 70
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100'
+                  ? 'bg-[#07545A] text-white shadow-2xs'
+                  : 'bg-[#EBF7F5] text-[#07545A] border border-[#BCE1DA] hover:bg-[#D7EFEB]'
               }`}
             >
               70+ Qualified
@@ -313,10 +313,10 @@ export const FounderApplicationsPage: React.FC = () => {
 
         {/* Error State */}
         {isError && (
-          <div className="p-8 rounded-3xl bg-rose-50 border border-rose-200 text-center space-y-3">
-            <AlertCircle className="h-8 w-8 text-rose-600 mx-auto" />
+          <div className="p-8 rounded-3xl bg-[#FEE2E2] border border-[#FECACA] text-center space-y-3">
+            <AlertCircle className="h-8 w-8 text-[#B91C1C] mx-auto" />
             <h3 className="text-sm font-bold text-[#102A35]">Failed to load applications</h3>
-            <p className="text-xs text-rose-700 max-w-md mx-auto">
+            <p className="text-xs text-[#B91C1C] max-w-md mx-auto">
               {error?.message || 'An error occurred while loading applications.'}
             </p>
             <button
@@ -387,12 +387,12 @@ export const FounderApplicationsPage: React.FC = () => {
                             <span
                               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border shadow-2xs ${
                                 tester.ats_score >= 90
-                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                  ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
                                   : tester.ats_score >= 80
                                   ? 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
                                   : tester.ats_score >= 70
-                                  ? 'bg-blue-50 text-blue-800 border-blue-200'
-                                  : 'bg-stone-100 text-stone-700 border-stone-300'
+                                  ? 'bg-[#EBF7F5] text-[#07545A] border-[#BCE1DA]'
+                                  : 'bg-[#EFEFE5] text-[#52656B] border-[#DCE7E3]'
                               }`}
                               title="ATS Score automatically evaluated from verified LaTeX resume source"
                             >
@@ -445,10 +445,10 @@ export const FounderApplicationsPage: React.FC = () => {
                       <span
                         className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide border ${
                           isPending
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]'
                             : isAccepted
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-rose-50 text-rose-800 border-rose-200'
+                            ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
+                            : 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
                         }`}
                       >
                         {isPending && <Clock className="h-3.5 w-3.5" />}
@@ -562,7 +562,7 @@ export const FounderApplicationsPage: React.FC = () => {
                         <button
                           onClick={() => handleOpenReject(app)}
                           disabled={rejectMutation.isPending || acceptMutation.isPending}
-                          className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 transition-all cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] transition-all cursor-pointer disabled:opacity-50"
                         >
                           <X className="h-3.5 w-3.5" />
                           <span>Reject</span>
@@ -580,15 +580,15 @@ export const FounderApplicationsPage: React.FC = () => {
                     )}
 
                     {isAccepted && (
-                      <span className="text-xs text-emerald-700 font-semibold inline-flex items-center space-x-1">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      <span className="text-xs text-[#0E7C57] font-semibold inline-flex items-center space-x-1">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#0E7C57]" />
                         <span>Access Granted</span>
                       </span>
                     )}
 
                     {isRejected && (
                       <span className="text-xs text-[#52656B] font-medium inline-flex items-center space-x-1">
-                        <XCircle className="h-3.5 w-3.5 text-rose-600" />
+                        <XCircle className="h-3.5 w-3.5 text-[#B91C1C]" />
                         <span>Not Selected</span>
                       </span>
                     )}
@@ -603,9 +603,9 @@ export const FounderApplicationsPage: React.FC = () => {
         {acceptModalApp && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white border border-[#DCE7E3] rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-4 shadow-2xl animate-in zoom-in-95">
-              <div className="flex items-center space-x-3 text-emerald-700">
-                <div className="h-10 w-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+              <div className="flex items-center space-x-3 text-[#0E7C57]">
+                <div className="h-10 w-10 rounded-2xl bg-[#E6F7F0] border border-[#B6EDD5] flex items-center justify-center">
+                  <CheckCircle2 className="h-5 w-5 text-[#0E7C57]" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-[#102A35]">Accept Beta Tester</h3>
@@ -652,9 +652,9 @@ export const FounderApplicationsPage: React.FC = () => {
         {rejectModalApp && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white border border-[#DCE7E3] rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-4 shadow-2xl animate-in zoom-in-95">
-              <div className="flex items-center space-x-3 text-rose-700">
-                <div className="h-10 w-10 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center">
-                  <XCircle className="h-5 w-5 text-rose-600" />
+              <div className="flex items-center space-x-3 text-[#B91C1C]">
+                <div className="h-10 w-10 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-center">
+                  <XCircle className="h-5 w-5 text-[#B91C1C]" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-[#102A35]">Decline Application</h3>
@@ -694,7 +694,7 @@ export const FounderApplicationsPage: React.FC = () => {
                   type="button"
                   onClick={handleConfirmReject}
                   disabled={rejectMutation.isPending}
-                  className="px-5 py-2 rounded-full text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center space-x-1.5 shadow-xs"
+                  className="px-5 py-2 rounded-full text-xs font-semibold bg-[#B91C1C] hover:opacity-90 text-white transition-colors flex items-center space-x-1.5 shadow-xs"
                 >
                   {rejectMutation.isPending ? (
                     <span>Updating...</span>

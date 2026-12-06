@@ -1,14 +1,13 @@
-"""TryLo AI User Journey Funnel & Drop-Off Reconstruction Service.
+"""TryLo User Journey Funnel & Drop-Off Analysis Service.
 
-Synthesizes tester activity, task completion logs, and bug reports across testing campaigns
-into an interactive multi-stage journey funnel:
+Synthesizes open bug reports and tester activity across testing campaigns
+into a sequential 5-stage journey funnel:
 Discovery -> Auth -> Onboarding -> Core Workflow -> Monetization & Checkout.
-Identifies exactly which stage suffers the highest user drop-off and largest financial leakage.
 """
 
-import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+import uuid
 
 from app.models.feedback import FeedbackSubmission
 
@@ -19,40 +18,35 @@ STAGE_DEFINITIONS = [
         "name": "Discovery & Landing",
         "order": 1,
         "keywords": ["landing", "home", "responsive", "hero", "seo", "link", "banner", "footer", "mobile view"],
-        "base_pass_rate": 96,
-        "recommendation": "Maintain high contrast on primary CTA and verify mobile viewport rendering below 400px width.",
+        "recommendation": "Maintain high contrast on primary CTAs and verify responsive layout below 400px width.",
     },
     {
         "id": "auth",
         "name": "Authentication & Sign-Up",
         "order": 2,
         "keywords": ["login", "signup", "register", "password", "token", "otp", "magic link", "email verification", "cookie", "session"],
-        "base_pass_rate": 91,
-        "recommendation": "Implement transparent silent token refresh to prevent unexpected session terminations during active testing.",
+        "recommendation": "Ensure silent session refresh and clear validation errors on login and sign-up forms.",
     },
     {
         "id": "onboarding",
         "name": "Onboarding & Setup",
         "order": 3,
         "keywords": ["onboarding", "wizard", "setup", "profile", "permission", "welcome", "empty state", "confusing", "guide"],
-        "base_pass_rate": 84,
-        "recommendation": "Add contextual progress indicators and interactive tooltips to reduce time-to-value for first-time users.",
+        "recommendation": "Add step-by-step progress cues and clear sample data so first-time users reach value fast.",
     },
     {
         "id": "core_workflow",
         "name": "Core Feature Workflow",
         "order": 4,
         "keywords": ["feature", "dashboard", "action", "create", "export", "submit", "freeze", "crash", "bug", "hang", "unresponsive", "click"],
-        "base_pass_rate": 78,
-        "recommendation": "Isolate async state setters into bounded error boundaries to prevent main UI thread lockups.",
+        "recommendation": "Guard async submissions against duplicate clicks and isolate view crashes with error boundaries.",
     },
     {
         "id": "checkout",
         "name": "Monetization & Checkout",
         "order": 5,
-        "keywords": ["checkout", "payment", "stripe", "card", "billing", "invoice", "price", "pricing", "plan", "upgrade", "subscription"],
-        "base_pass_rate": 65,
-        "recommendation": "Ensure Stripe elements mount correctly with explicit timeout guards to eliminate checkout modal freezes.",
+        "keywords": ["checkout", "payment", "stripe", "card", "billing", "invoice", "price", "pricing", "plan", "upgrade", "subscription", "promo", "coupon"],
+        "recommendation": "Validate payment confirmation retries, coupon totals, and explicit timeout states at checkout.",
     },
 ]
 
@@ -61,15 +55,17 @@ def reconstruct_user_journey_funnel(
     submissions: List[FeedbackSubmission],
     campaign_title: Optional[str] = None,
     campaign_id: Optional[uuid.UUID] = None,
+    total_testers: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Reconstruct tester drop-off funnel from campaign feedback submissions."""
-    total_submissions = len(submissions)
+    """Reconstruct tester drop-off funnel strictly from campaign feedback & tester counts."""
     camp_name = campaign_title or "All Campaigns"
+    open_submissions = [
+        s for s in submissions if (s.status or "").lower().strip() != "resolved"
+    ]
 
-    # Count defects mapped to each stage
     stage_defects: Dict[str, List[FeedbackSubmission]] = {s["id"]: [] for s in STAGE_DEFINITIONS}
 
-    for sub in submissions:
+    for sub in open_submissions:
         corpus = f"{sub.title or ''} {sub.description or ''} {sub.reproduction_steps or ''}".lower()
         matched = False
         for sdef in STAGE_DEFINITIONS:
@@ -79,16 +75,22 @@ def reconstruct_user_journey_funnel(
                 break
 
         if not matched:
-            # Default unclassified bug to core workflow
             stage_defects["core_workflow"].append(sub)
 
-    # Calculate funnel stages
-    evaluated_testers = max(12, total_submissions * 3) if total_submissions > 0 else 10
+    distinct_submitters = {
+        sub.tester_id for sub in submissions if getattr(sub, "tester_id", None) is not None
+    }
+    evaluated_testers = (
+        int(total_testers)
+        if total_testers is not None and total_testers > 0
+        else len(distinct_submitters)
+    )
     current_retained_testers = evaluated_testers
 
     stages_result: List[Dict[str, Any]] = []
-    critical_drop_stage = "Monetization & Checkout"
+    critical_drop_stage = "None (Balanced Flow)"
     worst_drop = 0
+    worst_defect_count = 0
 
     for sdef in STAGE_DEFINITIONS:
         defects = stage_defects[sdef["id"]]
@@ -96,16 +98,18 @@ def reconstruct_user_journey_funnel(
         critical_count = sum(1 for d in defects if d.severity == "critical")
         high_count = sum(1 for d in defects if d.severity == "high")
 
-        # Dynamic pass rate influenced by defect count & severity
+        # Start every stage at 100% pass rate and penalize strictly for unresolved reports
         penalty = (critical_count * 22) + (high_count * 12) + (defect_count * 4)
-        pass_rate = max(18, min(100, sdef["base_pass_rate"] - penalty))
+        pass_rate = max(18, min(100, 100 - penalty))
         drop_off = 100 - pass_rate
 
-        if drop_off > worst_drop:
+        if drop_off > worst_drop or (
+            drop_off == worst_drop and defect_count > worst_defect_count and drop_off > 0
+        ):
             worst_drop = drop_off
+            worst_defect_count = defect_count
             critical_drop_stage = sdef["name"]
 
-        # Health status
         if pass_rate >= 88 and critical_count == 0:
             status = "healthy"
         elif pass_rate >= 70 and critical_count == 0:
@@ -115,7 +119,6 @@ def reconstruct_user_journey_funnel(
 
         top_defect_headline = None
         if defects:
-            # Highest severity defect headline
             sorted_defects = sorted(
                 defects,
                 key=lambda d: 3 if d.severity == "critical" else (2 if d.severity == "high" else 1),
@@ -136,18 +139,27 @@ def reconstruct_user_journey_funnel(
             "ai_recommendation": sdef["recommendation"],
         })
 
-        # Calculate retained testers for next stage
-        current_retained_testers = max(1, int(round(current_retained_testers * (pass_rate / 100.0))))
+        if current_retained_testers > 0:
+            current_retained_testers = max(
+                0, int(round(current_retained_testers * (pass_rate / 100.0)))
+            )
 
-    # Overall funnel efficiency score (average pass rate weighted towards later stages)
     avg_pass = int(round(sum(s["pass_rate_percentage"] for s in stages_result) / len(stages_result)))
 
-    executive_takeaway = (
-        f"The primary funnel bottleneck is located at '{critical_drop_stage}' with a {worst_drop}% drop-off rate. "
-        f"Resolving critical defects in this stage will yield the largest recovery in customer retention."
-        if worst_drop > 25
-        else "Funnel progression is balanced across all stages with minimal tester friction."
-    )
+    if worst_drop == 0:
+        executive_takeaway = (
+            "All 5 journey stages are clear with zero unresolved blockers across evaluated feedback."
+        )
+    elif worst_drop > 25:
+        executive_takeaway = (
+            f"Primary funnel bottleneck detected at '{critical_drop_stage}' ({worst_drop}% friction from "
+            f"{worst_defect_count} unresolved report(s)). Fix issues in this stage first to lift completion."
+        )
+    else:
+        executive_takeaway = (
+            f"Highest friction currently appears at '{critical_drop_stage}' ({worst_drop}% drop-off across "
+            f"{worst_defect_count} unresolved report(s)); remaining stages stay healthy."
+        )
 
     return {
         "campaign_id": campaign_id,
@@ -159,4 +171,3 @@ def reconstruct_user_journey_funnel(
         "executive_funnel_takeaway": executive_takeaway,
         "reconstructed_at": datetime.now(timezone.utc),
     }
-

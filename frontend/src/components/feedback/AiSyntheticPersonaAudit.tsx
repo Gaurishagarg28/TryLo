@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
   Users,
-  Sparkles,
+  ClipboardCheck,
   Loader2,
   ChevronDown,
   ChevronUp,
   UserCheck,
-  Zap,
+  ShieldCheck,
   Smartphone,
   AlertTriangle,
   Bug,
@@ -37,15 +37,15 @@ export const AiSyntheticPersonaAudit: React.FC<AiSyntheticPersonaAuditProps> = (
       setAuditData(res);
       setIsOpen(true);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to run synthetic audit.';
+      const msg = err instanceof Error ? err.message : 'Failed to run pre-flight audit.';
       setErrorMessage(msg);
     }
   };
 
   const getPersonaIcon = (id: string) => {
-    if (id === 'persona_novice') return <UserCheck className="h-5 w-5 text-blue-600" />;
-    if (id === 'persona_power') return <Zap className="h-5 w-5 text-amber-600" />;
-    return <Smartphone className="h-5 w-5 text-purple-600" />;
+    if (id === 'persona_novice') return <UserCheck className="h-5 w-5 text-[#07545A]" />;
+    if (id === 'persona_power') return <ShieldCheck className="h-5 w-5 text-[#07545A]" />;
+    return <Smartphone className="h-5 w-5 text-[#07545A]" />;
   };
 
   const activePersona: SyntheticPersonaFinding | undefined = auditData?.personas.find(
@@ -63,11 +63,11 @@ export const AiSyntheticPersonaAudit: React.FC<AiSyntheticPersonaAuditProps> = (
           <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-extrabold text-[#102A35]">
-                Synthetic AI Pre-Flight Testing
+                10-Second Pre-Flight Audit
               </h3>
             </div>
             <p className="text-xs text-[#52656B] max-w-2xl leading-relaxed">
-              Simulate 3 diverse human beta personas in 10 seconds before live testers begin testing {campaignTitle ? `"${campaignTitle}"` : 'your campaign'}.
+              Validate onboarding clarity, edge-case handling, and mobile readiness across 3 tester perspectives before live participants start {campaignTitle ? `"${campaignTitle}"` : 'your campaign'}.
             </p>
           </div>
         </div>
@@ -80,21 +80,21 @@ export const AiSyntheticPersonaAudit: React.FC<AiSyntheticPersonaAuditProps> = (
         >
           {isPending ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Simulating 3 Personas...</span>
+              <Loader2 className="h-4 w-4 animate-spin text-white" />
+              <span>Running Pre-Flight Audit...</span>
             </>
           ) : (
             <>
-              <Sparkles className="h-4 w-4 text-[#7DE3DA]" />
-              <span>{auditData ? 'Re-Run Synthetic Audit' : 'Run 10-Second Pre-Flight Audit'}</span>
+              <ClipboardCheck className="h-4 w-4 text-white" />
+              <span>{auditData ? 'Re-Run Pre-Flight Audit' : 'Run 10-Second Pre-Flight Audit'}</span>
             </>
           )}
         </button>
       </div>
 
       {errorMessage && (
-        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center space-x-2">
-          <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+        <div className="p-3.5 rounded-2xl bg-[#FAF9F5] border border-[#B91C1C]/35 text-[#B91C1C] text-xs flex items-center space-x-2">
+          <AlertTriangle className="h-4 w-4 text-[#B91C1C] shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -106,8 +106,8 @@ export const AiSyntheticPersonaAudit: React.FC<AiSyntheticPersonaAuditProps> = (
           <div className="rounded-2xl bg-[#FAF9F5] border border-[#DCE7E3] p-4.5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center space-x-2">
-                <span className="text-xs font-bold text-[#102A35]">Synthetic Executive Verdict</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D7EFEB] text-[#07545A]">
+                <span className="text-xs font-bold text-[#102A35]">Pre-Flight Readiness Verdict</span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
                   {auditData.engine_used}
                 </span>
               </div>
@@ -146,13 +146,13 @@ export const AiSyntheticPersonaAudit: React.FC<AiSyntheticPersonaAuditProps> = (
                       onClick={() => setSelectedPersonaId(persona.persona_id)}
                       className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-[#FAF9F5] border-[#087C80] shadow-sm'
+                          ? 'bg-[#D7EFEB]/40 border-[#087C80] shadow-xs'
                           : 'bg-white border-[#DCE7E3] hover:border-[#BCE1DA]'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center space-x-2">
-                          <div className="p-1.5 rounded-lg bg-white border border-[#DCE7E3] shadow-2xs">
+                          <div className="p-1.5 rounded-lg bg-[#D7EFEB] border border-[#BCE1DA]">
                             {getPersonaIcon(persona.persona_id)}
                           </div>
                           <span className="text-xs font-bold text-[#102A35]">{persona.persona_name}</span>
@@ -174,11 +174,11 @@ export const AiSyntheticPersonaAudit: React.FC<AiSyntheticPersonaAuditProps> = (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#DCE7E3]">
                     <div>
                       <h4 className="text-xs font-extrabold text-[#102A35] flex items-center gap-1.5">
-                        <span>Persona Archetype: {activePersona.persona_name}</span>
+                        <span>Reviewer Perspective: {activePersona.persona_name}</span>
                         <span className="text-[11px] font-normal text-[#52656B]">({activePersona.persona_role})</span>
                       </h4>
                       <p className="text-[11px] text-[#52656B] mt-0.5">
-                        <span className="font-semibold text-[#102A35]">Mindset:</span> {activePersona.mindset}
+                        <span className="font-semibold text-[#102A35]">Focus:</span> {activePersona.mindset}
                       </p>
                     </div>
                     <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#07545A] text-white self-start sm:self-auto">
@@ -189,29 +189,29 @@ export const AiSyntheticPersonaAudit: React.FC<AiSyntheticPersonaAuditProps> = (
                   {/* Observations */}
                   <div className="space-y-1.5">
                     <h5 className="text-[11px] font-extrabold uppercase tracking-wider text-[#52656B]">
-                      Simulated Tester Observations:
+                      Pre-Flight Observations:
                     </h5>
                     <ul className="space-y-1 text-xs text-[#102A35]">
                       {activePersona.key_observations.map((obs, idx) => (
                         <li key={idx} className="flex items-start space-x-2">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#087C80] shrink-0 mt-0.5" />
                           <span>{obs}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  {/* Simulated Bug Report */}
+                  {/* Flagged Risk Report */}
                   {activePersona.simulated_bug_report && (
-                    <div className="p-3.5 rounded-xl bg-white border border-rose-200 space-y-2">
-                      <div className="flex items-center justify-between">
+                    <div className="p-3.5 rounded-xl bg-white border border-[#DCE7E3] space-y-2">
+                      <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center space-x-2">
-                          <Bug className="h-4 w-4 text-rose-600" />
+                          <Bug className="h-4 w-4 text-[#07545A] shrink-0" />
                           <span className="text-xs font-bold text-[#102A35]">
-                            Simulated Flaw: {activePersona.simulated_bug_report.title}
+                            Flagged Risk: {activePersona.simulated_bug_report.title}
                           </span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-rose-100 text-rose-800">
+                        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] shrink-0">
                           {activePersona.simulated_bug_report.severity}
                         </span>
                       </div>
@@ -224,8 +224,8 @@ export const AiSyntheticPersonaAudit: React.FC<AiSyntheticPersonaAuditProps> = (
                           <span className="text-[#102A35]">{activePersona.simulated_bug_report.expected}</span>
                         </div>
                         <div>
-                          <span className="font-bold text-[#52656B] block">Observed:</span>
-                          <span className="text-rose-700 font-medium">{activePersona.simulated_bug_report.actual}</span>
+                          <span className="font-bold text-[#52656B] block">Risk Note:</span>
+                          <span className="text-[#9A4200] font-medium">{activePersona.simulated_bug_report.actual}</span>
                         </div>
                       </div>
                     </div>
@@ -256,4 +256,3 @@ export const AiSyntheticPersonaAudit: React.FC<AiSyntheticPersonaAuditProps> = (
     </div>
   );
 };
-

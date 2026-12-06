@@ -4,6 +4,9 @@ import {
   getCampaignShadowTwin,
   getFeedbackShadowReproduction,
   runFeedbackShadowReproduction,
+  verifyFeedbackFix,
+  type FixVerifyPayload,
+  type FixVerifyResponse,
   type ShadowBugReproductionResponse,
   type ShadowBugReproductionStatusResponse,
   type ShadowTwinCrawlPayload,
@@ -52,6 +55,19 @@ export function useRunShadowRepro(feedbackId: string | undefined) {
         has_reproduction: true,
         reproduction: data,
       });
+    },
+  });
+}
+
+export function useVerifyFeedbackFix(feedbackId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation<FixVerifyResponse, Error, FixVerifyPayload | undefined>({
+    mutationFn: (payload) => verifyFeedbackFix(feedbackId!, payload || {}),
+    onSuccess: (data) => {
+      if (data.status_updated) {
+        queryClient.invalidateQueries({ queryKey: ['founder', 'feedback'] });
+        queryClient.invalidateQueries({ queryKey: ['founder', 'feedback', 'detail', feedbackId] });
+      }
     },
   });
 }

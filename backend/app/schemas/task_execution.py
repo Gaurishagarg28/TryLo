@@ -33,6 +33,8 @@ class TestingTaskDetail(BaseModel):
     proof_url: Optional[str] = None
     completed_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+    is_overdue: bool = False
+    submitted_late: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -52,6 +54,8 @@ class CampaignTasksResponse(BaseModel):
     total_tasks: int
     completed_tasks: int
     in_progress_tasks: int
+    overdue_tasks_count: int = 0
+    is_overdue: bool = False
     tasks: List[TestingTaskDetail]
 
     model_config = ConfigDict(from_attributes=True)
@@ -92,6 +96,7 @@ class TaskProgressResponse(BaseModel):
     completed_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
+    submitted_late: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -110,6 +115,8 @@ class TesterCampaignAssignmentItem(BaseModel):
     total_tasks: int
     completed_tasks: int
     in_progress_tasks: int
+    overdue_tasks_count: int = 0
+    is_overdue: bool = False
     assignment_status: str  # not_started, in_progress, completed
     accepted_at: Optional[datetime] = None
 

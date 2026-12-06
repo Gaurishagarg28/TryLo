@@ -35,43 +35,28 @@ export function getStartupInitials(name: string): string {
 }
 
 /**
- * Harmonious, premium gradient palettes aligned with TryLo's aesthetic.
+ * Harmonious TryLo theme monogram palettes.
  */
 const MONOGRAM_PALETTES = [
   {
-    bg: 'bg-gradient-to-br from-[#07545A] via-[#087C80] to-[#0A8E94]',
-    border: 'border-[#BCE1DA]/80',
-    text: 'text-white',
+    bg: 'bg-[#D7EFEB]',
+    border: 'border-[#BCE1DA]',
+    text: 'text-[#07545A]',
   },
   {
-    bg: 'bg-gradient-to-br from-[#BE185D] via-[#DB2777] to-[#F43F5E]', // Rose/Pink (great for Girlyio / Women Health)
-    border: 'border-rose-200/60',
-    text: 'text-white',
+    bg: 'bg-[#EFEFE5]',
+    border: 'border-[#DCE7E3]',
+    text: 'text-[#102A35]',
   },
   {
-    bg: 'bg-gradient-to-br from-[#4338CA] via-[#6366F1] to-[#818CF8]', // Indigo
-    border: 'border-indigo-200/60',
-    text: 'text-white',
+    bg: 'bg-[#EBF7F5]',
+    border: 'border-[#BCE1DA]',
+    text: 'text-[#087C80]',
   },
   {
-    bg: 'bg-gradient-to-br from-[#C2410C] via-[#EA580C] to-[#FB923C]', // Amber / Sunset
-    border: 'border-orange-200/60',
-    text: 'text-white',
-  },
-  {
-    bg: 'bg-gradient-to-br from-[#047857] via-[#059669] to-[#10B981]', // Emerald
-    border: 'border-emerald-200/60',
-    text: 'text-white',
-  },
-  {
-    bg: 'bg-gradient-to-br from-[#0284C7] via-[#0EA5E9] to-[#38BDF8]', // Sky
-    border: 'border-sky-200/60',
-    text: 'text-white',
-  },
-  {
-    bg: 'bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#A78BFA]', // Purple
-    border: 'border-purple-200/60',
-    text: 'text-white',
+    bg: 'bg-[#07545A]',
+    border: 'border-[#087C80]',
+    text: 'text-[#FFFFFF]',
   },
 ];
 
@@ -146,13 +131,13 @@ export const StartupAvatar: React.FC<StartupAvatarProps> = ({
       <div className="absolute -bottom-2 -left-2 w-6 h-6 rounded-full bg-black/10 pointer-events-none" />
 
       {/* Bold Monogram Letter(s) */}
-      <span className="relative z-10 font-black tracking-wider text-white drop-shadow-xs">
+      <span className={`relative z-10 font-black tracking-wider ${palette.text}`}>
         {initials}
       </span>
 
       {/* Micro category indicator on larger cards */}
       {category && (size === 'lg' || size === 'xl' || size === 'fill') && (
-        <span className="absolute bottom-1 right-1 px-1 py-0.2 rounded text-[7px] font-bold bg-black/25 text-white/95 uppercase tracking-wider backdrop-blur-2xs">
+        <span className="absolute bottom-1 right-1 px-1 py-0.2 rounded text-[7px] font-bold bg-[#102A35]/80 text-white uppercase tracking-wider backdrop-blur-2xs">
           {category.slice(0, 3)}
         </span>
       )}

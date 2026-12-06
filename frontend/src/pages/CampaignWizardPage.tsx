@@ -25,7 +25,7 @@ import {
   HelpCircle,
   ShieldCheck,
   ExternalLink,
-  Sparkles,
+  FileText,
   Loader2,
   X,
 } from 'lucide-react';
@@ -582,9 +582,9 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               }`}
             >
               <div className="flex items-center space-x-2.5">
-                <Sparkles className="h-4 w-4 shrink-0" />
+                <FileText className="h-4 w-4 shrink-0" />
                 <div>
-                  <span className="text-xs font-bold block">AI-Based Campaign Onboarding</span>
+                  <span className="text-xs font-bold block">Guided Campaign Onboarding</span>
                   <span className={`text-[11px] block ${creationMode === 'ai' ? 'text-white/80' : 'text-[#52656B]'}`}>
                     Describe campaign, skills &amp; perks in 1 prompt
                   </span>
@@ -629,11 +629,11 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
 
         {/* Editing Published Warning */}
         {isEditing && initialCampaign?.status === 'published' && (
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-start space-x-3">
-            <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="p-4 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A] text-[#9A4200] text-xs sm:text-sm flex items-start space-x-3">
+            <AlertCircle className="h-5 w-5 text-[#9A4200] shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-amber-900">Live Published Campaign</p>
-              <p className="text-xs text-amber-800 mt-0.5">
+              <p className="font-bold text-[#9A4200]">Live Published Campaign</p>
+              <p className="text-xs text-[#9A4200] mt-0.5">
                 This campaign is currently public. Saving changes will immediately update the live
                 public details. Publication date (
                 <span className="font-mono font-semibold">
@@ -649,43 +649,43 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
 
         {/* Error Banner */}
         {errorMsg && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs sm:text-sm flex items-start justify-between gap-3">
             <div className="flex items-start space-x-2">
-              <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-rose-900">Validation Notice</p>
+                <p className="font-bold text-[#B91C1C]">Validation Notice</p>
                 <p className="mt-0.5">{errorMsg}</p>
               </div>
             </div>
             <button
               onClick={() => setErrorMsg(null)}
-              className="text-rose-700 hover:text-rose-900 font-bold text-xs"
+              className="text-[#B91C1C] hover:opacity-75 font-bold text-xs"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        {/* AI Architect Success Notice */}
+        {/* Architect Success Notice */}
         {aiSuccessMsg && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-start justify-between gap-3 animate-in fade-in duration-300">
+          <div className="p-4 rounded-2xl bg-[#E6F7F0] border border-[#B6EDD5] text-[#0E7C57] text-xs sm:text-sm flex items-start justify-between gap-3 animate-in fade-in duration-300">
             <div className="flex items-start space-x-2.5">
-              <Sparkles className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <FileText className="h-4 w-4 text-[#0E7C57] shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-emerald-950">AI Campaign Draft Generated</p>
-                <p className="text-xs text-emerald-800 mt-0.5">{aiSuccessMsg}</p>
+                <p className="font-bold text-[#0E7C57]">Campaign Draft Generated</p>
+                <p className="text-xs text-[#0E7C57] mt-0.5">{aiSuccessMsg}</p>
               </div>
             </div>
             <button
               onClick={() => setAiSuccessMsg(null)}
-              className="text-emerald-700 hover:text-emerald-900 font-bold text-xs"
+              className="text-[#0E7C57] hover:opacity-75 font-bold text-xs"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        {/* AI Campaign Architect Card */}
+        {/* Campaign Architect Card */}
         <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#DCE7E3] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1 max-w-xl">
             <h3 className="text-base sm:text-lg font-extrabold text-[#102A35]">
@@ -700,8 +700,8 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
             onClick={() => setShowAiArchitectModal(true)}
             className="shrink-0 inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl text-xs font-bold bg-[#07545A] text-white hover:bg-[#087C80] transition-all shadow-xs cursor-pointer"
           >
-            <Sparkles className="h-4 w-4" />
-            <span>Architect with AI</span>
+            <FileText className="h-4 w-4" />
+            <span>Draft Campaign</span>
           </button>
         </div>
 
@@ -759,7 +759,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               {/* Select Startup */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[#102A35] uppercase tracking-wider">
-                  Associated Startup <span className="text-rose-500">*</span>
+                  Associated Startup <span className="text-[#B91C1C]">*</span>
                 </label>
                 {myStartups && myStartups.length > 0 ? (
                   <select
@@ -775,7 +775,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                     ))}
                   </select>
                 ) : (
-                  <p className="text-xs text-rose-600">
+                  <p className="text-xs text-[#B91C1C]">
                     You need to create a startup profile first before launching campaigns.
                   </p>
                 )}
@@ -784,7 +784,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               {/* Campaign Title */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[#102A35] uppercase tracking-wider">
-                  Campaign Title <span className="text-rose-500">*</span>
+                  Campaign Title <span className="text-[#B91C1C]">*</span>
                 </label>
                 <input
                   type="text"
@@ -900,7 +900,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                         </span>
                         <span className="text-xs sm:text-sm font-semibold text-[#102A35]">{task.title}</span>
                         {task.is_required && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
                             Required
                           </span>
                         )}
@@ -916,7 +916,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                         onClick={() => handleToggleTaskRequired(idx)}
                         className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors ${
                           task.is_required
-                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
                             : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
                         }`}
                       >
@@ -925,7 +925,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemoveTask(idx)}
-                        className="p-1 rounded text-[#52656B] hover:text-rose-600 transition-colors"
+                        className="p-1 rounded text-[#52656B] hover:text-[#B91C1C] transition-colors"
                         title="Remove Task"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -998,7 +998,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                             : 'Yes / No'}
                         </span>
                         {q.is_required && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
                             Required
                           </span>
                         )}
@@ -1024,7 +1024,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                         onClick={() => handleToggleQuestionRequired(q.id)}
                         className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors ${
                           q.is_required
-                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
                             : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
                         }`}
                       >
@@ -1033,7 +1033,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemoveScreeningQuestion(q.id)}
-                        className="p-1 rounded text-[#52656B] hover:text-rose-600 transition-colors"
+                        className="p-1 rounded text-[#52656B] hover:text-[#B91C1C] transition-colors"
                         title="Remove Question"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -1286,7 +1286,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemoveCountry(c)}
-                        className="text-[#07545A] hover:text-rose-600 ml-1"
+                        className="text-[#07545A] hover:text-[#B91C1C] ml-1"
                       >
                         &times;
                       </button>
@@ -1398,7 +1398,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               {/* Reward Type Selection */}
               <div className="space-y-2 pt-3 border-t border-[#DCE7E3]">
                 <label className="block text-xs font-semibold text-[#102A35] uppercase tracking-wider">
-                  Testing Reward Model <span className="text-rose-500">*</span>
+                  Testing Reward Model <span className="text-[#B91C1C]">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <button
@@ -1611,7 +1611,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                           {idx + 1}. {t.title}
                         </span>
                         {t.is_required && (
-                          <span className="text-[10px] text-rose-700 font-semibold bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                          <span className="text-[10px] text-[#B91C1C] font-semibold bg-[#FEE2E2] px-2 py-0.5 rounded-full border border-[#FECACA]">
                             Required
                           </span>
                         )}
@@ -1680,14 +1680,14 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                 ) : (
                   <div className="p-4 rounded-2xl bg-[#FEF3C7]/80 border border-[#FDE68A] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
                     <div className="flex items-start space-x-2.5">
-                      <div className="h-8 w-8 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center font-bold shrink-0 mt-0.5">
+                      <div className="h-8 w-8 rounded-xl bg-[#9A4200] text-white flex items-center justify-center font-bold shrink-0 mt-0.5">
                         <AlertCircle className="h-4 w-4" />
                       </div>
                       <div className="space-y-0.5">
-                        <span className="font-bold text-[#92400E]">
+                        <span className="font-bold text-[#9A4200]">
                           Business Verification Proof Recommended
                         </span>
-                        <p className="text-[11px] text-[#92400E]/90">
+                        <p className="text-[11px] text-[#9A4200]/90">
                           To protect testers against shell entities, approved legal documentation (CIN/GSTIN/Incorporation proof) is required before campaigns become publicly visible. You can save your draft at any time.
                         </p>
                       </div>
@@ -1695,7 +1695,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                     {selectedStartup && (
                       <Link
                         to={`/founder/startups/${selectedStartup.id}/edit`}
-                        className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#FDE68A] text-[#92400E] font-semibold text-xs hover:bg-amber-50 transition-colors shadow-2xs"
+                        className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#FDE68A] text-[#9A4200] font-semibold text-xs hover:bg-[#FEF3C7] transition-colors shadow-2xs"
                       >
                         <span>Verify Startup</span>
                         <ExternalLink className="h-3 w-3" />
@@ -1761,28 +1761,28 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
           </div>
         </div>
 
-        {/* AI Campaign Architect Modal */}
+        {/* Campaign Architect Modal */}
         {showAiArchitectModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
             <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-5 shadow-2xl border border-[#DCE7E3] animate-in zoom-in-95 duration-200">
               <div className="flex items-start justify-between pb-3 border-b border-[#DCE7E3]">
                 <div className="space-y-1">
                   <div className="flex items-center space-x-2">
-                    <span className="p-1.5 rounded-xl bg-[#E6F7F0] text-[#087C80]">
-                      <Sparkles className="h-4 w-4" />
+                    <span className="p-1.5 rounded-xl bg-[#EBF7F5] text-[#087C80]">
+                      <FileText className="h-4 w-4" />
                     </span>
                     <h3 className="text-lg font-extrabold text-[#102A35]">
-                      AI Campaign Architect
+                      Campaign Draft Architect
                     </h3>
                   </div>
                   <p className="text-xs text-[#52656B]">
-                    Describe what you are building or paste your URL. TryLo AI will draft all 4 wizard steps.
+                    Describe what you are building or paste your URL. TryLo will draft all 4 wizard steps.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowAiArchitectModal(false)}
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                  className="p-1 rounded-full text-[#7E939B] hover:text-[#102A35] hover:bg-[#EFEFE5]"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1791,7 +1791,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-[#102A35]">
-                    Product Pitch / Testing Focus <span className="text-rose-500">*</span>
+                    Product Pitch / Testing Focus <span className="text-[#B91C1C]">*</span>
                   </label>
                   <textarea
                     rows={3}
@@ -1866,16 +1866,16 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                   type="button"
                   onClick={handleExecuteAiArchitect}
                   disabled={isArchitecting || !aiPrompt.trim()}
-                  className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#07545A] hover:bg-[#064247] text-white shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#07545A] hover:bg-[#087C80] text-white shadow-sm transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {isArchitecting ? (
                     <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-300" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#D7EFEB]" />
                       <span>Architecting Campaign...</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+                      <FileText className="h-3.5 w-3.5 text-[#D7EFEB]" />
                       <span>Draft Full Campaign</span>
                     </>
                   )}

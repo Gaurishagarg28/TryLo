@@ -17,7 +17,7 @@ import {
   Download,
   X,
   FileCode,
-  Sparkles,
+  Activity,
   Upload,
   Copy,
   Check,
@@ -452,11 +452,11 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
         <div className="space-y-5">
           {/* ATS Score & LaTeX Verification Banner */}
           {overview?.resume?.is_latex_verified && overview.resume.ats_score !== undefined && overview.resume.ats_score !== null ? (
-            <div className="p-6 rounded-3xl bg-gradient-to-br from-[#07545A] to-[#102A35] text-white shadow-lg space-y-5">
+            <div className="p-6 rounded-3xl bg-[#07545A] text-white shadow-lg space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#2DD4BF] text-[#07545A]">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#D7EFEB] text-[#07545A]">
                       LaTeX Verified ATS Score
                     </span>
                     <span className="text-xs text-white/70">Automated QA Technical Evaluation</span>
@@ -470,7 +470,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 {/* Big Score Display */}
                 <div className="flex items-center gap-3 bg-white/10 backdrop-blur-xs px-5 py-3 rounded-2xl border border-white/15 self-start sm:self-center">
                   <div className="text-center">
-                    <span className="text-3xl font-black text-[#2DD4BF] tracking-tight">
+                    <span className="text-3xl font-black text-[#D7EFEB] tracking-tight">
                       {overview.resume.ats_score}
                     </span>
                     <span className="text-xs text-white/60 font-semibold">/100</span>
@@ -492,13 +492,13 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-white/80 font-medium">LaTeX Structure</span>
-                    <span className="font-bold text-[#2DD4BF]">
+                    <span className="font-bold text-[#D7EFEB]">
                       {overview.resume.ats_breakdown?.structure ?? 24} / 25
                     </span>
                   </div>
                   <div className="w-full bg-white/10 rounded-full h-1.5">
                     <div
-                      className="bg-[#2DD4BF] h-1.5 rounded-full"
+                      className="bg-[#D7EFEB] h-1.5 rounded-full"
                       style={{ width: `${((overview.resume.ats_breakdown?.structure ?? 24) / 25) * 100}%` }}
                     />
                   </div>
@@ -507,13 +507,13 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-white/80 font-medium">QA Keywords</span>
-                    <span className="font-bold text-[#2DD4BF]">
+                    <span className="font-bold text-[#D7EFEB]">
                       {overview.resume.ats_breakdown?.keywords ?? 32} / 35
                     </span>
                   </div>
                   <div className="w-full bg-white/10 rounded-full h-1.5">
                     <div
-                      className="bg-[#2DD4BF] h-1.5 rounded-full"
+                      className="bg-[#D7EFEB] h-1.5 rounded-full"
                       style={{ width: `${((overview.resume.ats_breakdown?.keywords ?? 32) / 35) * 100}%` }}
                     />
                   </div>
@@ -522,13 +522,13 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-white/80 font-medium">Metrics & Impact</span>
-                    <span className="font-bold text-[#2DD4BF]">
+                    <span className="font-bold text-[#D7EFEB]">
                       {overview.resume.ats_breakdown?.metrics ?? 16} / 20
                     </span>
                   </div>
                   <div className="w-full bg-white/10 rounded-full h-1.5">
                     <div
-                      className="bg-[#2DD4BF] h-1.5 rounded-full"
+                      className="bg-[#D7EFEB] h-1.5 rounded-full"
                       style={{ width: `${((overview.resume.ats_breakdown?.metrics ?? 16) / 20) * 100}%` }}
                     />
                   </div>
@@ -537,13 +537,13 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-white/80 font-medium">Readability</span>
-                    <span className="font-bold text-[#2DD4BF]">
+                    <span className="font-bold text-[#D7EFEB]">
                       {overview.resume.ats_breakdown?.readability ?? 18} / 20
                     </span>
                   </div>
                   <div className="w-full bg-white/10 rounded-full h-1.5">
                     <div
-                      className="bg-[#2DD4BF] h-1.5 rounded-full"
+                      className="bg-[#D7EFEB] h-1.5 rounded-full"
                       style={{ width: `${((overview.resume.ats_breakdown?.readability ?? 18) / 20) * 100}%` }}
                     />
                   </div>
@@ -559,7 +559,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {overview.resume.ats_feedback.map((item, idx) => (
                       <div key={idx} className="flex items-start gap-2 text-xs text-white/90 bg-white/5 p-2 rounded-xl">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#2DD4BF] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#D7EFEB] shrink-0 mt-0.5" />
                         <span>{item}</span>
                       </div>
                     ))}
@@ -573,7 +573,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                   <button
                     type="button"
                     onClick={() => setPreviewLatexCode(overview.resume?.latex_source || null)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#2DD4BF] hover:bg-[#20b8a4] text-[#07545A] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#D7EFEB] hover:bg-[#BCE1DA] text-[#07545A] transition-colors cursor-pointer"
                   >
                     <FileCode className="h-3.5 w-3.5" />
                     <span>View LaTeX Source Code</span>
@@ -611,7 +611,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowResumeModal(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-[#102A35] hover:bg-stone-100 transition-colors cursor-pointer ml-auto"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-[#102A35] hover:bg-[#EFEFE5] transition-colors cursor-pointer ml-auto"
                   >
                     <FileText className="h-3.5 w-3.5 text-[#07545A]" />
                     <span>Update LaTeX Resume</span>
@@ -719,7 +719,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                     rel="noreferrer"
                     className="flex items-center gap-2 text-[#087C80] hover:underline"
                   >
-                    <Award className="h-3.5 w-3.5 text-amber-600" />
+                    <Award className="h-3.5 w-3.5 text-[#087C80]" />
                     <span>Bug Bounty / QA Profile</span>
                   </a>
                 )}
@@ -801,7 +801,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                   {isOwner && (
                     <button
                       onClick={() => handleDeleteCert(cert.id)}
-                      className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors"
+                      className="p-1.5 rounded-lg text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors"
                       title="Delete Certificate"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -888,7 +888,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                         key={star}
                         className={`h-3.5 w-3.5 ${
                           star <= rev.overall_rating
-                            ? 'fill-amber-400 text-amber-500'
+                            ? 'fill-[#087C80] text-[#087C80]'
                             : 'text-[#DCE7E3]'
                         }`}
                       />
@@ -946,12 +946,12 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
             </div>
 
             {/* Strict LaTeX Notice */}
-            <div className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs space-y-1">
+            <div className="p-3.5 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A] text-[#9A4200] text-xs space-y-1">
               <div className="flex items-center gap-2 font-bold">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>Strict ATS Requirement: Only LaTeX Resumes (.tex) Accepted</span>
               </div>
-              <p className="text-[11px] leading-relaxed text-[#78350F]">
+              <p className="text-[11px] leading-relaxed text-[#9A4200]">
                 To ensure objective, standardized evaluation across QA frameworks, automation, and quantifiable metrics, TryLo requires resumes in <strong>LaTeX format</strong>. Documents without <code>\documentclass</code> or <code>\begin{'{document}'}</code> will be rejected with HTTP 422.
               </p>
             </div>
@@ -1004,7 +1004,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                     />
                   </label>
                   {latexSource && (
-                    <div className="mt-2 p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between">
+                    <div className="mt-2 p-2 rounded-xl bg-[#E6F7F0] border border-[#B6EDD5] text-[#0E7C57] text-xs flex items-center justify-between">
                       <span className="font-mono text-[11px]">
                         ✓ Loaded: {fileName || 'resume.tex'} ({latexSource.length} chars)
                       </span>
@@ -1025,7 +1025,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center text-xs">
                     <label className="font-semibold text-[#102A35]">
-                      LaTeX Source Code <span className="text-rose-500">*</span>
+                      LaTeX Source Code <span className="text-[#B91C1C]">*</span>
                     </label>
                     <span className="text-[11px] text-[#52656B] font-mono">
                       {latexSource.length} characters
@@ -1048,7 +1048,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
   \\item Engineered API testing pipelines with Postman and GitHub Actions.
 \\end{itemize}
 \\end{document}`}
-                    className="w-full font-mono text-[11px] p-3.5 rounded-xl border border-[#DCE7E3] bg-[#102A35] text-[#2DD4BF] focus:outline-none focus:ring-1 focus:ring-[#2DD4BF] leading-relaxed"
+                    className="w-full font-mono text-[11px] p-3.5 rounded-xl border border-[#DCE7E3] bg-[#102A35] text-[#D7EFEB] focus:outline-none focus:ring-1 focus:ring-[#D7EFEB] leading-relaxed"
                   />
                   <div className="flex justify-end">
                     <button
@@ -1060,7 +1060,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                       {isAnalyzingAts ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
                       ) : (
-                        <Sparkles className="h-3 w-3 text-[#2DD4BF]" />
+                        <Activity className="h-3 w-3 text-[#D7EFEB]" />
                       )}
                       <span>Run ATS Score Analysis</span>
                     </button>
@@ -1070,8 +1070,8 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
 
               {/* Analysis Error Alert */}
               {atsAnalysisError && (
-                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
-                  <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold block">LaTeX ATS Validation Error:</span>
                     <span>{atsAnalysisError}</span>
@@ -1084,14 +1084,14 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 <div className="p-4 rounded-2xl bg-[#07545A] text-white space-y-3 shadow-md animate-in fade-in">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#2DD4BF]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#D7EFEB]">
                         Live ATS Score Analysis
                       </span>
                       <h5 className="text-sm font-black">
                         ATS Score: {atsPreview.ats_score} / 100
                       </h5>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 border border-white/20 text-[#2DD4BF]">
+                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 border border-white/20 text-[#D7EFEB]">
                       {atsPreview.ats_score >= 90
                         ? 'Elite Candidate (Top 5%)'
                         : atsPreview.ats_score >= 80
@@ -1106,25 +1106,25 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
                     <div className="p-2 rounded-xl bg-white/10">
                       <span className="text-white/70 block text-[10px]">Structure</span>
-                      <span className="font-bold text-[#2DD4BF]">
+                      <span className="font-bold text-[#D7EFEB]">
                         {atsPreview.breakdown.structure} / 25
                       </span>
                     </div>
                     <div className="p-2 rounded-xl bg-white/10">
                       <span className="text-white/70 block text-[10px]">Keywords</span>
-                      <span className="font-bold text-[#2DD4BF]">
+                      <span className="font-bold text-[#D7EFEB]">
                         {atsPreview.breakdown.keywords} / 35
                       </span>
                     </div>
                     <div className="p-2 rounded-xl bg-white/10">
                       <span className="text-white/70 block text-[10px]">Metrics</span>
-                      <span className="font-bold text-[#2DD4BF]">
+                      <span className="font-bold text-[#D7EFEB]">
                         {atsPreview.breakdown.metrics} / 20
                       </span>
                     </div>
                     <div className="p-2 rounded-xl bg-white/10">
                       <span className="text-white/70 block text-[10px]">Readability</span>
-                      <span className="font-bold text-[#2DD4BF]">
+                      <span className="font-bold text-[#D7EFEB]">
                         {atsPreview.breakdown.readability} / 20
                       </span>
                     </div>
@@ -1156,7 +1156,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                       <ul className="text-xs space-y-0.5 text-white/90">
                         {atsPreview.feedback.map((f, i) => (
                           <li key={i} className="flex items-center gap-1.5">
-                            <Check className="h-3 w-3 text-[#2DD4BF]" />
+                            <Check className="h-3 w-3 text-[#D7EFEB]" />
                             <span>{f}</span>
                           </li>
                         ))}
@@ -1283,9 +1283,9 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopyCode(previewLatexCode)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F6F5ED] hover:bg-stone-200 text-[#102A35] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] transition-colors cursor-pointer"
                 >
-                  {copiedCode ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedCode ? <Check className="h-3.5 w-3.5 text-[#0E7C57]" /> : <Copy className="h-3.5 w-3.5" />}
                   <span>{copiedCode ? 'Copied!' : 'Copy Code'}</span>
                 </button>
                 <button
@@ -1310,7 +1310,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 </button>
               </div>
             </div>
-            <div className="flex-1 w-full min-h-[450px] rounded-2xl overflow-hidden border border-[#DCE7E3] bg-[#102A35] p-4 text-[#2DD4BF] font-mono text-xs overflow-y-auto leading-relaxed select-all">
+            <div className="flex-1 w-full min-h-[450px] rounded-2xl overflow-hidden border border-[#DCE7E3] bg-[#102A35] p-4 text-[#D7EFEB] font-mono text-xs overflow-y-auto leading-relaxed select-all">
               <pre className="whitespace-pre-wrap">{previewLatexCode}</pre>
             </div>
           </div>
@@ -1325,7 +1325,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
             <form onSubmit={handleAddCert} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                  Certificate Title <span className="text-rose-500">*</span>
+                  Certificate Title <span className="text-[#B91C1C]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1339,7 +1339,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                  Issuing Organization <span className="text-rose-500">*</span>
+                  Issuing Organization <span className="text-[#B91C1C]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1416,7 +1416,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
             <form onSubmit={handleEndorse} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                  Skill to Endorse <span className="text-rose-500">*</span>
+                  Skill to Endorse <span className="text-[#B91C1C]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1472,7 +1472,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                    Your Name <span className="text-rose-500">*</span>
+                    Your Name <span className="text-[#B91C1C]">*</span>
                   </label>
                   <input
                     type="text"
@@ -1536,7 +1536,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                  Performance Feedback / Testimonial <span className="text-rose-500">*</span>
+                  Performance Feedback / Testimonial <span className="text-[#B91C1C]">*</span>
                 </label>
                 <textarea
                   rows={4}
@@ -1592,7 +1592,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                   href={previewDocUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F6F5ED] hover:bg-stone-200 text-[#102A35] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] transition-colors"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span>Open in Tab</span>
@@ -1614,7 +1614,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 </button>
               </div>
             </div>
-            <div className="flex-1 w-full min-h-[500px] rounded-2xl overflow-hidden border border-[#DCE7E3] bg-[#525659]">
+            <div className="flex-1 w-full min-h-[500px] rounded-2xl overflow-hidden border border-[#DCE7E3] bg-[#102A35]">
               <iframe
                 src={previewDocUrl}
                 title="Original Document Preview"

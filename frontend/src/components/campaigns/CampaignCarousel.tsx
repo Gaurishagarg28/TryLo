@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
-  Sparkles,
+  Layers,
   Calendar,
   Gift,
   Coins,
@@ -88,7 +88,7 @@ export const CampaignCarousel: React.FC = () => {
     return (
       <div className="rounded-2xl border border-[#DCE7E3] bg-white p-8 sm:p-12 text-center space-y-4 shadow-xs">
         <div className="h-12 w-12 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#087C80] mx-auto">
-          <Sparkles className="h-6 w-6" />
+          <Layers className="h-6 w-6" />
         </div>
         <div className="space-y-1.5 max-w-md mx-auto">
           <h4 className="text-base sm:text-lg font-bold text-[#102A35]">

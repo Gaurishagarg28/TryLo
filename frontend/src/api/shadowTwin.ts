@@ -118,6 +118,36 @@ export interface ShadowBugReproductionStatusResponse {
   reproduction: ShadowBugReproductionResponse | null;
 }
 
+export interface FixVerifyAssertion {
+  name: string;
+  status: 'pass' | 'fail' | 'warn' | string;
+  detail: string;
+}
+
+export interface FixVerifyPayload {
+  target_url?: string | null;
+  mark_resolved_on_pass?: boolean;
+}
+
+export interface FixVerifyResponse {
+  feedback_id: string;
+  target_url: string | null;
+  engine_mode: string;
+  verdict: 'verified_fixed' | 'still_failing' | 'inconclusive' | string;
+  verified_fixed: boolean;
+  checks_passed: number;
+  checks_total: number;
+  http_status: number | null;
+  dom_hash: string;
+  duration_ms: number;
+  assertions: FixVerifyAssertion[];
+  console_errors: string[];
+  network_failures: Record<string, unknown>[];
+  summary: string;
+  feedback_status: string;
+  status_updated: boolean;
+}
+
 export async function getCampaignShadowTwin(campaignId: string): Promise<ShadowTwinGraphResponse> {
   return apiClient<ShadowTwinGraphResponse>(`/api/founder/campaigns/${campaignId}/shadow-twin`, {
     method: 'GET',
@@ -152,6 +182,22 @@ export async function runFeedbackShadowReproduction(
     {
       method: 'POST',
       body: JSON.stringify({ target_url: targetUrl || null }),
+    }
+  );
+}
+
+export async function verifyFeedbackFix(
+  feedbackId: string,
+  payload: FixVerifyPayload = {}
+): Promise<FixVerifyResponse> {
+  return apiClient<FixVerifyResponse>(
+    `/api/founder/feedback/${feedbackId}/verify-fix`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        target_url: payload.target_url || null,
+        mark_resolved_on_pass: Boolean(payload.mark_resolved_on_pass),
+      }),
     }
   );
 }

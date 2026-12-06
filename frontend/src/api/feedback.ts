@@ -777,6 +777,15 @@ export interface HighestLeverageFixItem {
 export interface LaunchRoiSimulationRequest {
   campaign_id?: string | null;
   simulated_resolved_ids?: string[];
+  monthly_revenue?: number | null;
+}
+
+export interface SimulatorOpenDefectItem {
+  id: string;
+  title: string;
+  severity: string;
+  status: string;
+  tester_name: string;
 }
 
 export interface LaunchRoiSimulationResponse {
@@ -794,6 +803,7 @@ export interface LaunchRoiSimulationResponse {
   churn_reduction_pct: number;
   verdict: string;
   highest_leverage_next_fix?: HighestLeverageFixItem | null;
+  open_defects?: SimulatorOpenDefectItem[];
   strategic_advice: string;
 }
 

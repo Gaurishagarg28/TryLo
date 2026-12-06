@@ -4,7 +4,7 @@ import {
   Search,
   SlidersHorizontal,
   X,
-  Sparkles,
+  Compass,
   Calendar,
   Coins,
   Gift,
@@ -295,7 +295,7 @@ export const TesterDiscoverPage: React.FC = () => {
                 type="button"
                 onClick={handleResetFilters}
                 id="tester-clear-filters-btn"
-                className="inline-flex items-center space-x-1 px-3 py-2 rounded-full text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition-colors cursor-pointer"
+                className="inline-flex items-center space-x-1 px-3 py-2 rounded-full text-xs font-semibold text-[#52656B] bg-[#EFEFE5] border border-[#DCE7E3] hover:text-[#102A35] hover:bg-[#DCE7E3] transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset All Filters</span>
@@ -317,7 +317,7 @@ export const TesterDiscoverPage: React.FC = () => {
             {debouncedSearch && (
               <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#EFEFE5] border border-[#DCE7E3] text-[#102A35]">
                 <span>Query: "{debouncedSearch}"</span>
-                <button onClick={() => setSearchInput('')} className="hover:text-rose-600">
+                <button onClick={() => setSearchInput('')} className="hover:text-[#07545A]">
                   <X className="h-3 w-3" />
                 </button>
               </span>
@@ -325,7 +325,7 @@ export const TesterDiscoverPage: React.FC = () => {
             {selectedCategory !== 'All Categories' && (
               <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#EFEFE5] border border-[#DCE7E3] text-[#102A35]">
                 <span>Category: {selectedCategory}</span>
-                <button onClick={() => handleCategoryChange('All Categories')} className="hover:text-rose-600">
+                <button onClick={() => handleCategoryChange('All Categories')} className="hover:text-[#07545A]">
                   <X className="h-3 w-3" />
                 </button>
               </span>
@@ -333,7 +333,7 @@ export const TesterDiscoverPage: React.FC = () => {
             {selectedReward && (
               <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#EFEFE5] border border-[#DCE7E3] text-[#102A35] capitalize">
                 <span>Reward: {selectedReward}</span>
-                <button onClick={() => handleRewardChange('')} className="hover:text-rose-600">
+                <button onClick={() => handleRewardChange('')} className="hover:text-[#07545A]">
                   <X className="h-3 w-3" />
                 </button>
               </span>
@@ -341,7 +341,7 @@ export const TesterDiscoverPage: React.FC = () => {
             {selectedExperience !== 'All Levels' && (
               <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#EFEFE5] border border-[#DCE7E3] text-[#102A35]">
                 <span>Level: {selectedExperience}</span>
-                <button onClick={() => handleExperienceChange('All Levels')} className="hover:text-rose-600">
+                <button onClick={() => handleExperienceChange('All Levels')} className="hover:text-[#07545A]">
                   <X className="h-3 w-3" />
                 </button>
               </span>
@@ -349,7 +349,7 @@ export const TesterDiscoverPage: React.FC = () => {
             {selectedDevice !== 'All Devices' && (
               <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#EFEFE5] border border-[#DCE7E3] text-[#102A35]">
                 <span>Device: {selectedDevice}</span>
-                <button onClick={() => handleDeviceChange('All Devices')} className="hover:text-rose-600">
+                <button onClick={() => handleDeviceChange('All Devices')} className="hover:text-[#07545A]">
                   <X className="h-3 w-3" />
                 </button>
               </span>
@@ -388,12 +388,12 @@ export const TesterDiscoverPage: React.FC = () => {
             </div>
           ) : isError ? (
             /* Error State */
-            <div className="rounded-3xl bg-rose-50 border border-rose-200 p-8 text-center space-y-4 max-w-lg mx-auto">
-              <div className="h-12 w-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+            <div className="rounded-3xl bg-[#FEE2E2] border border-[#FECACA] p-8 text-center space-y-4 max-w-lg mx-auto">
+              <div className="h-12 w-12 rounded-2xl bg-white border border-[#FECACA] text-[#B91C1C] flex items-center justify-center mx-auto">
                 <AlertCircle className="h-6 w-6" />
               </div>
               <h3 className="text-lg font-bold text-[#102A35]">Failed to Load Opportunities</h3>
-              <p className="text-xs sm:text-sm text-rose-800">
+              <p className="text-xs sm:text-sm text-[#B91C1C]">
                 {error?.message || 'A network error occurred while querying published campaigns.'}
               </p>
               <button
@@ -409,7 +409,7 @@ export const TesterDiscoverPage: React.FC = () => {
             /* Empty States */
             <div className="rounded-3xl bg-white border border-dashed border-[#DCE7E3] p-10 sm:p-14 text-center space-y-4 max-w-xl mx-auto shadow-xs">
               <div className="h-16 w-16 rounded-3xl bg-[#D7EFEB] border border-[#BCE1DA] text-[#07545A] flex items-center justify-center mx-auto">
-                <Sparkles className="h-8 w-8 text-[#07545A]" />
+                <Compass className="h-8 w-8 text-[#07545A]" />
               </div>
 
               <div className="space-y-1.5">
@@ -539,7 +539,7 @@ const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, isApplied }) => {
       to={detailUrl}
       className={`group flex flex-col rounded-3xl bg-white border p-6 space-y-4 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${
         isApplied
-          ? 'border-emerald-300'
+          ? 'border-[#B6EDD5]'
           : 'border-[#DCE7E3] hover:border-[#087C80]/50'
       }`}
     >
@@ -575,8 +575,8 @@ const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, isApplied }) => {
         {/* Badges Container */}
         <div className="flex items-center space-x-1.5 shrink-0">
           {isApplied && (
-            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]">
+              <CheckCircle2 className="h-3 w-3 text-[#0E7C57]" />
               <span>Applied</span>
             </span>
           )}
@@ -589,8 +589,8 @@ const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, isApplied }) => {
             </span>
           )}
           {campaign.reward_type === 'perk' && (
-            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-              <Gift className="h-3 w-3 text-amber-600" />
+            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EBF7F5] text-[#07545A] border border-[#BCE1DA]">
+              <Gift className="h-3 w-3 text-[#087C80]" />
               <span>Perks</span>
             </span>
           )}
@@ -662,7 +662,7 @@ const CampaignCard: React.FC<CampaignCardProps> = ({ campaign, isApplied }) => {
         <span
           className={`inline-flex items-center space-x-1 text-xs font-semibold group-hover:translate-x-0.5 transition-all ${
             isApplied
-              ? 'text-emerald-700'
+              ? 'text-[#0E7C57]'
               : 'text-[#07545A] group-hover:text-[#087C80]'
           }`}
         >

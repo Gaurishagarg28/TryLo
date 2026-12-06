@@ -13,7 +13,6 @@ import {
   Smartphone,
   Monitor,
   AlertTriangle,
-  Sparkles,
 } from 'lucide-react';
 import { useCampaignAnalytics } from '../../context/useCampaigns';
 import { downloadCampaignAuditCsv } from '../../api/campaigns';
@@ -133,15 +132,15 @@ export const CampaignAnalyticsModal: React.FC<CampaignAnalyticsModalProps> = ({
           )}
 
           {isError && (
-            <div className="p-6 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 space-y-3">
+            <div className="p-6 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] space-y-3">
               <div className="flex items-center gap-2 font-bold text-sm">
-                <AlertTriangle className="w-5 h-5 text-rose-600" />
+                <AlertTriangle className="w-5 h-5 text-[#B91C1C]" />
                 <span>Unable to load campaign intelligence</span>
               </div>
-              <p className="text-xs text-rose-700">{error?.message || 'Failed to fetch analytics.'}</p>
+              <p className="text-xs text-[#B91C1C]">{error?.message || 'Failed to fetch analytics.'}</p>
               <button
                 onClick={() => refetch()}
-                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-rose-800 border border-rose-300 hover:bg-rose-100 transition"
+                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-[#B91C1C] border border-[#FECACA] hover:bg-[#FEE2E2] transition"
               >
                 Retry
               </button>
@@ -242,10 +241,10 @@ export const CampaignAnalyticsModal: React.FC<CampaignAnalyticsModalProps> = ({
 
                   <div className="p-3.5 rounded-xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-1">
                     <div className="text-xs text-[#52656B] font-semibold">3. In Progress</div>
-                    <div className="text-lg font-extrabold text-[#D97706]">{analytics.funnel.testers_in_progress}</div>
+                    <div className="text-lg font-extrabold text-[#9A4200]">{analytics.funnel.testers_in_progress}</div>
                     <div className="w-full bg-[#DCE7E3] h-1.5 rounded-full overflow-hidden">
                       <div
-                        className="bg-[#D97706] h-full"
+                        className="bg-[#9A4200] h-full"
                         style={{
                           width: `${Math.min(
                             100,
@@ -287,10 +286,10 @@ export const CampaignAnalyticsModal: React.FC<CampaignAnalyticsModalProps> = ({
                   <div className="py-2">
                     <DonutChart
                       data={[
-                        { label: 'Critical', value: analytics.severity.critical, color: '#DC2626' },
-                        { label: 'High', value: analytics.severity.high, color: '#D97706' },
-                        { label: 'Medium', value: analytics.severity.medium, color: '#0284C7' },
-                        { label: 'Low', value: analytics.severity.low, color: '#0D9488' },
+                        { label: 'Critical', value: analytics.severity.critical, color: '#B91C1C' },
+                        { label: 'High', value: analytics.severity.high, color: '#9A4200' },
+                        { label: 'Medium', value: analytics.severity.medium, color: '#087C80' },
+                        { label: 'Low', value: analytics.severity.low, color: '#0E7C57' },
                       ]}
                       centerLabel="Bugs"
                       centerValue={String(analytics.severity.total_bugs)}
@@ -302,28 +301,28 @@ export const CampaignAnalyticsModal: React.FC<CampaignAnalyticsModalProps> = ({
                   {/* Segmented Color Bar */}
                   <div className="w-full h-2.5 rounded-full bg-[#DCE7E3] overflow-hidden flex">
                     <div
-                      className="bg-rose-600 h-full transition-all"
+                      className="bg-[#B91C1C] h-full transition-all"
                       style={{
                         width: `${(analytics.severity.critical / (analytics.severity.total_bugs || 1)) * 100}%`,
                       }}
                       title={`Critical: ${analytics.severity.critical}`}
                     />
                     <div
-                      className="bg-amber-500 h-full transition-all"
+                      className="bg-[#9A4200] h-full transition-all"
                       style={{
                         width: `${(analytics.severity.high / (analytics.severity.total_bugs || 1)) * 100}%`,
                       }}
                       title={`High: ${analytics.severity.high}`}
                     />
                     <div
-                      className="bg-sky-500 h-full transition-all"
+                      className="bg-[#087C80] h-full transition-all"
                       style={{
                         width: `${(analytics.severity.medium / (analytics.severity.total_bugs || 1)) * 100}%`,
                       }}
                       title={`Medium: ${analytics.severity.medium}`}
                     />
                     <div
-                      className="bg-teal-500 h-full transition-all"
+                      className="bg-[#0E7C57] h-full transition-all"
                       style={{
                         width: `${(analytics.severity.low / (analytics.severity.total_bugs || 1)) * 100}%`,
                       }}
@@ -333,21 +332,21 @@ export const CampaignAnalyticsModal: React.FC<CampaignAnalyticsModalProps> = ({
 
                   {/* Severity Labels */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
-                    <div className="p-2 rounded-xl bg-rose-50 border border-rose-200">
-                      <div className="font-bold text-rose-700">Critical</div>
-                      <div className="text-lg font-black text-rose-800">{analytics.severity.critical}</div>
+                    <div className="p-2 rounded-xl bg-[#FEE2E2] border border-[#FECACA]">
+                      <div className="font-bold text-[#B91C1C]">Critical</div>
+                      <div className="text-lg font-black text-[#B91C1C]">{analytics.severity.critical}</div>
                     </div>
-                    <div className="p-2 rounded-xl bg-amber-50 border border-amber-200">
-                      <div className="font-bold text-amber-700">High</div>
-                      <div className="text-lg font-black text-amber-800">{analytics.severity.high}</div>
+                    <div className="p-2 rounded-xl bg-[#FEF3C7] border border-[#FDE68A]">
+                      <div className="font-bold text-[#9A4200]">High</div>
+                      <div className="text-lg font-black text-[#9A4200]">{analytics.severity.high}</div>
                     </div>
-                    <div className="p-2 rounded-xl bg-sky-50 border border-sky-200">
-                      <div className="font-bold text-sky-700">Medium</div>
-                      <div className="text-lg font-black text-sky-800">{analytics.severity.medium}</div>
+                    <div className="p-2 rounded-xl bg-[#D7EFEB] border border-[#BCE1DA]">
+                      <div className="font-bold text-[#07545A]">Medium</div>
+                      <div className="text-lg font-black text-[#07545A]">{analytics.severity.medium}</div>
                     </div>
-                    <div className="p-2 rounded-xl bg-teal-50 border border-teal-200">
-                      <div className="font-bold text-teal-700">Low</div>
-                      <div className="text-lg font-black text-teal-800">{analytics.severity.low}</div>
+                    <div className="p-2 rounded-xl bg-[#E6F7F0] border border-[#B6EDD5]">
+                      <div className="font-bold text-[#0E7C57]">Low</div>
+                      <div className="text-lg font-black text-[#0E7C57]">{analytics.severity.low}</div>
                     </div>
                   </div>
                 </div>
@@ -438,7 +437,7 @@ export const CampaignAnalyticsModal: React.FC<CampaignAnalyticsModalProps> = ({
                             <div className="font-bold text-[#102A35] flex items-center gap-2">
                               <span>{t.title}</span>
                               {t.is_required && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
                                   Required
                                 </span>
                               )}
@@ -472,7 +471,7 @@ export const CampaignAnalyticsModal: React.FC<CampaignAnalyticsModalProps> = ({
         {/* Modal Footer */}
         <div className="px-6 py-4 border-t border-[#DCE7E3] bg-[#F6F5ED]/40 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 text-xs text-[#52656B]">
           <div className="flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#087C80]" />
+            <ShieldCheck className="w-4 h-4 text-[#087C80]" />
             <span>TryLo High-Assurance QA Telemetry Engine</span>
           </div>
 

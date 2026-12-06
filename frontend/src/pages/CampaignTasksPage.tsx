@@ -12,6 +12,7 @@ import {
   ChevronUp,
   X,
   Loader2,
+  Lightbulb,
 } from 'lucide-react';
 import { useCampaignTasks, useUpdateTaskProgress } from '../context/useTasks';
 import { useCampaignAccess } from '../context/useApplications';
@@ -30,16 +31,18 @@ export const CampaignTasksPage: React.FC = () => {
     isError: isAccessError,
     error: accessError,
     refetch: fetchAccess,
-  } = useCampaignAccess(isAccessModalOpen ? campaignId : undefined);
+  } = useCampaignAccess(campaignId, isAccessModalOpen);
 
   // Note expansion per task
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
   const [editingNotes, setEditingNotes] = useState<Record<string, string>>({});
-  const [filterStatus, setFilterStatus] = useState<'all' | 'not_started' | 'in_progress' | 'completed'>('all');
+  const [filterStatus, setFilterStatus] = useState<'all' | 'not_started' | 'in_progress' | 'completed' | 'overdue'>('all');
 
   const handleOpenAccess = () => {
     setIsAccessModalOpen(true);
-    fetchAccess();
+    if (isAccessError) {
+      fetchAccess();
+    }
   };
 
   const handleStatusChange = async (taskId: string, newStatus: TaskProgressStatus) => {
@@ -77,6 +80,7 @@ export const CampaignTasksPage: React.FC = () => {
   const tasks = data?.tasks || [];
   const filteredTasks = tasks.filter((t) => {
     if (filterStatus === 'all') return true;
+    if (filterStatus === 'overdue') return Boolean(t.is_overdue);
     return t.status === filterStatus;
   });
 
@@ -135,10 +139,19 @@ export const CampaignTasksPage: React.FC = () => {
               {/* Bug Report Button */}
               <Link
                 to={`/tester/campaigns/${campaignId}/feedback/new?type=bug_report`}
-                className="inline-flex items-center space-x-1.5 px-4 py-2 text-xs font-semibold rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 shadow-xs transition-all"
+                className="inline-flex items-center space-x-1.5 px-4 py-2 text-xs font-semibold rounded-full bg-[#EBF7F5] hover:bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] shadow-xs transition-all"
               >
-                <Bug className="h-3.5 w-3.5 text-rose-600" />
+                <Bug className="h-3.5 w-3.5 text-[#087C80]" />
                 <span>Report Bug</span>
+              </Link>
+
+              {/* Suggest Improvement Button */}
+              <Link
+                to={`/tester?tab=suggestions&campaignId=${campaignId}`}
+                className="inline-flex items-center space-x-1.5 px-4 py-2 text-xs font-semibold rounded-full bg-white hover:bg-[#EFEFE5] text-[#07545A] border border-[#DCE7E3] shadow-xs transition-all"
+              >
+                <Lightbulb className="h-3.5 w-3.5 text-[#087C80]" />
+                <span>Suggest to Founder</span>
               </Link>
 
               {/* General Feedback Button */}
@@ -163,16 +176,16 @@ export const CampaignTasksPage: React.FC = () => {
 
         {/* Error State */}
         {isError && (
-          <div className="p-6 rounded-3xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between">
+          <div className="p-6 rounded-3xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <AlertCircle className="h-5 w-5 flex-shrink-0 text-rose-600" />
+              <AlertCircle className="h-5 w-5 flex-shrink-0 text-[#B91C1C]" />
               <span className="text-sm font-medium">
                 {error instanceof Error ? error.message : 'Failed to load campaign tasks.'}
               </span>
             </div>
             <button
               onClick={() => refetch()}
-              className="text-xs px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-full font-semibold transition-colors"
+              className="text-xs px-4 py-2 bg-[#B91C1C] hover:opacity-90 text-white rounded-full font-semibold transition-colors"
             >
               Retry
             </button>
@@ -182,6 +195,37 @@ export const CampaignTasksPage: React.FC = () => {
         {/* Main Content */}
         {!isLoading && !isError && data && (
           <>
+            {/* Soft Overdue Deadline Notice */}
+            {data.is_overdue && (
+              <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 text-[#B91C1C] flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h2 className="text-sm font-bold text-[#B91C1C]">
+                      Testing Deadline Passed{' '}
+                      {data.testing_end_date
+                        ? `(${new Date(data.testing_end_date).toLocaleDateString()})`
+                        : ''}
+                    </h2>
+                    <p className="text-xs text-[#52656B] mt-0.5">
+                      {data.overdue_tasks_count ?? tasks.filter((t) => t.is_overdue).length} remaining{' '}
+                      {(data.overdue_tasks_count ?? tasks.filter((t) => t.is_overdue).length) === 1
+                        ? 'task is'
+                        : 'tasks are'}{' '}
+                      marked overdue. You can still complete tasks and submit feedback late.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFilterStatus('overdue')}
+                  className="self-start sm:self-center text-xs font-semibold px-4 py-2 rounded-full bg-white text-[#B91C1C] border border-[#FECACA] hover:bg-[#FEE2E2] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Show Overdue ({data.overdue_tasks_count ?? tasks.filter((t) => t.is_overdue).length})
+                </button>
+              </div>
+            )}
+
             {/* Progress Summary Card */}
             <div className="bg-white border border-[#DCE7E3] rounded-3xl p-6 sm:p-7 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -204,7 +248,7 @@ export const CampaignTasksPage: React.FC = () => {
                 <div
                   className={`h-full transition-all duration-300 rounded-full ${
                     progressPercent === 100
-                      ? 'bg-emerald-600'
+                      ? 'bg-[#0E7C57]'
                       : progressPercent > 0
                       ? 'bg-[#087C80]'
                       : 'bg-[#DCE7E3]'
@@ -217,11 +261,11 @@ export const CampaignTasksPage: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between text-xs pt-2 border-t border-[#DCE7E3] text-[#52656B] gap-2">
                 <div className="flex items-center space-x-3">
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                    <span className="h-2 w-2 rounded-full bg-[#0E7C57]" />
                     <span>{data.completed_tasks} Completed</span>
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    <span className="h-2 w-2 rounded-full bg-[#9A4200]" />
                     <span>{data.in_progress_tasks} In Progress</span>
                   </span>
                   <span className="flex items-center gap-1.5">
@@ -254,7 +298,7 @@ export const CampaignTasksPage: React.FC = () => {
                 onClick={() => setFilterStatus('in_progress')}
                 className={`px-4 py-2 rounded-full font-semibold transition-colors border ${
                   filterStatus === 'in_progress'
-                    ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs'
+                    ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A] shadow-xs'
                     : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
                 }`}
               >
@@ -264,7 +308,7 @@ export const CampaignTasksPage: React.FC = () => {
                 onClick={() => setFilterStatus('completed')}
                 className={`px-4 py-2 rounded-full font-semibold transition-colors border ${
                   filterStatus === 'completed'
-                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300 shadow-xs'
+                    ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5] shadow-xs'
                     : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
                 }`}
               >
@@ -279,6 +323,16 @@ export const CampaignTasksPage: React.FC = () => {
                 }`}
               >
                 Not Started ({tasks.filter((t) => t.status === 'not_started').length})
+              </button>
+              <button
+                onClick={() => setFilterStatus('overdue')}
+                className={`px-4 py-2 rounded-full font-semibold transition-colors border ${
+                  filterStatus === 'overdue'
+                    ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA] shadow-xs'
+                    : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
+                }`}
+              >
+                Overdue ({tasks.filter((t) => t.is_overdue).length})
               </button>
             </div>
 
@@ -301,22 +355,35 @@ export const CampaignTasksPage: React.FC = () => {
                       key={task.id}
                       className={`bg-white border rounded-3xl p-6 sm:p-7 transition-all shadow-xs ${
                         task.status === 'completed'
-                          ? 'border-emerald-200'
+                          ? 'border-[#B6EDD5]'
+                          : task.is_overdue
+                          ? 'border-[#FECACA]'
                           : task.status === 'in_progress'
-                          ? 'border-amber-200'
+                          ? 'border-[#FDE68A]'
                           : 'border-[#DCE7E3] hover:border-[#087C80]/50'
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                         {/* Left: Task Content */}
                         <div className="space-y-2 flex-1">
-                          <div className="flex items-center space-x-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3]">
                               Step {task.order}
                             </span>
                             {task.is_required && (
                               <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
                                 Required
+                              </span>
+                            )}
+                            {task.is_overdue && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
+                                <AlertCircle className="h-3 w-3" />
+                                <span>Overdue</span>
+                              </span>
+                            )}
+                            {task.submitted_late && (
+                              <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A]">
+                                Completed Late
                               </span>
                             )}
                             {task.estimated_duration && (
@@ -378,7 +445,7 @@ export const CampaignTasksPage: React.FC = () => {
                               disabled={updateProgressMutation.isPending}
                               className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
                                 task.status === 'in_progress'
-                                  ? 'bg-amber-100 text-amber-900 shadow-xs'
+                                  ? 'bg-[#FEF3C7] text-[#9A4200] shadow-xs'
                                   : 'text-[#52656B] hover:text-[#102A35]'
                               }`}
                               title="Mark In Progress"
@@ -390,7 +457,7 @@ export const CampaignTasksPage: React.FC = () => {
                               disabled={updateProgressMutation.isPending}
                               className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
                                 task.status === 'completed'
-                                  ? 'bg-emerald-100 text-emerald-900 shadow-xs'
+                                  ? 'bg-[#E6F7F0] text-[#0E7C57] shadow-xs'
                                   : 'text-[#52656B] hover:text-[#102A35]'
                               }`}
                               title="Mark Completed"
@@ -401,8 +468,8 @@ export const CampaignTasksPage: React.FC = () => {
 
                           {/* Completed Timestamp */}
                           {task.completed_at && (
-                            <span className="text-[10px] text-emerald-700 font-medium flex items-center gap-1">
-                              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                            <span className="text-[10px] text-[#0E7C57] font-medium flex items-center gap-1">
+                              <CheckCircle2 className="h-3 w-3 text-[#0E7C57]" />
                               Completed {new Date(task.completed_at).toLocaleDateString()}
                             </span>
                           )}
@@ -466,8 +533,8 @@ export const CampaignTasksPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-white border border-[#DCE7E3] rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-[#DCE7E3]">
-              <div className="flex items-center space-x-2 text-emerald-800">
-                <Key className="h-5 w-5 text-emerald-600" />
+              <div className="flex items-center space-x-2 text-[#07545A]">
+                <Key className="h-5 w-5 text-[#087C80]" />
                 <h3 className="text-lg font-bold text-[#102A35]">Confidential Product Access</h3>
               </div>
               <button
@@ -486,10 +553,19 @@ export const CampaignTasksPage: React.FC = () => {
             )}
 
             {isAccessError && (
-              <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-2xl">
-                {accessError instanceof Error
-                  ? accessError.message
-                  : 'Unable to retrieve access instructions.'}
+              <div className="p-3.5 bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs rounded-2xl flex items-center justify-between gap-3">
+                <span>
+                  {accessError instanceof Error
+                    ? accessError.message
+                    : 'Unable to retrieve access instructions.'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => fetchAccess()}
+                  className="px-3 py-1 rounded-full bg-white border border-[#FECACA] text-[#B91C1C] font-semibold hover:bg-[#FEE2E2] transition-colors shrink-0 cursor-pointer"
+                >
+                  Retry
+                </button>
               </div>
             )}
 

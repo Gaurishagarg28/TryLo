@@ -26,7 +26,7 @@ import {
   AlertCircle,
   Loader2,
   ArrowLeft,
-  Sparkles,
+  UserCheck,
   Check,
   RefreshCw,
 } from 'lucide-react';
@@ -253,7 +253,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
         )}
 
         {errorMessage && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center space-x-2 text-rose-700 text-xs animate-in fade-in">
+          <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] flex items-center space-x-2 text-[#B91C1C] text-xs animate-in fade-in">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -353,7 +353,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
             <div className="bg-white border border-[#DCE7E3] rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
               <div className="flex items-center justify-between pb-4 border-b border-[#DCE7E3]">
                 <div className="flex items-center space-x-2.5 text-[#087C80]">
-                  <Sparkles className="h-5 w-5" />
+                  <UserCheck className="h-5 w-5" />
                   <h2 className="text-base font-bold text-[#102A35]">Tester Overview</h2>
                   <TesterTierBadge
                     tier={tp?.verification_tier || 1}
@@ -474,7 +474,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[#102A35]">
-                  Startup / Product Name <span className="text-rose-500">*</span>
+                  Startup / Product Name <span className="text-[#B91C1C]">*</span>
                 </label>
                 <input
                   type="text"
@@ -483,7 +483,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
                   maxLength={200}
                   className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
                 />
-                {errors.startupName && <p className="text-xs text-rose-600">{errors.startupName}</p>}
+                {errors.startupName && <p className="text-xs text-[#B91C1C]">{errors.startupName}</p>}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -555,7 +555,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
                     maxLength={500}
                     className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
                   />
-                  {errors.websiteUrl && <p className="text-xs text-rose-600">{errors.websiteUrl}</p>}
+                  {errors.websiteUrl && <p className="text-xs text-[#B91C1C]">{errors.websiteUrl}</p>}
                 </div>
 
                 <div className="space-y-1.5">
@@ -567,7 +567,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
                     maxLength={500}
                     className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
                   />
-                  {errors.linkedinUrl && <p className="text-xs text-rose-600">{errors.linkedinUrl}</p>}
+                  {errors.linkedinUrl && <p className="text-xs text-[#B91C1C]">{errors.linkedinUrl}</p>}
                 </div>
               </div>
 
@@ -627,7 +627,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
               {/* Bio */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[#102A35]">
-                  Short Bio <span className="text-rose-500">*</span>
+                  Short Bio <span className="text-[#B91C1C]">*</span>
                 </label>
                 <textarea
                   rows={4}
@@ -636,7 +636,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
                   maxLength={2000}
                   className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
                 />
-                {errors.bio && <p className="text-xs text-rose-600">{errors.bio}</p>}
+                {errors.bio && <p className="text-xs text-[#B91C1C]">{errors.bio}</p>}
               </div>
 
               {/* Experience Level */}
@@ -663,7 +663,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
               {/* Skills */}
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-[#102A35]">
-                  Testing Skills <span className="text-rose-500">*</span>
+                  Testing Skills <span className="text-[#B91C1C]">*</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {SUGGESTED_SKILLS.map((skill) => {
@@ -685,13 +685,13 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
                     );
                   })}
                 </div>
-                {errors.skills && <p className="text-xs text-rose-600">{errors.skills}</p>}
+                {errors.skills && <p className="text-xs text-[#B91C1C]">{errors.skills}</p>}
               </div>
 
               {/* Interests */}
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-[#102A35]">
-                  Product Categories <span className="text-rose-500">*</span>
+                  Product Categories <span className="text-[#B91C1C]">*</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {SUGGESTED_INTERESTS.map((interest) => {
@@ -713,7 +713,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
                     );
                   })}
                 </div>
-                {errors.interests && <p className="text-xs text-rose-600">{errors.interests}</p>}
+                {errors.interests && <p className="text-xs text-[#B91C1C]">{errors.interests}</p>}
               </div>
 
               {/* Devices */}
@@ -777,7 +777,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
                   maxLength={500}
                   className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
                 />
-                {errors.linkedinUrl && <p className="text-xs text-rose-600">{errors.linkedinUrl}</p>}
+                {errors.linkedinUrl && <p className="text-xs text-[#B91C1C]">{errors.linkedinUrl}</p>}
               </div>
             </div>
 
@@ -822,7 +822,7 @@ export const ProfileManagementPage: React.FC = () => {
     return (
       <div className="flex-1 flex items-center justify-center min-h-[50vh] p-8 text-center bg-[#F6F5ED]">
         <div className="max-w-md w-full bg-white border border-[#DCE7E3] rounded-3xl p-8 space-y-4 shadow-sm">
-          <AlertCircle className="h-10 w-10 text-amber-500 mx-auto" />
+          <AlertCircle className="h-10 w-10 text-[#B91C1C] mx-auto" />
           <h2 className="text-lg font-bold text-[#102A35]">Error Loading Profile</h2>
           <p className="text-xs text-[#52656B]">
             {error instanceof Error ? error.message : 'Unable to connect to profile service.'}

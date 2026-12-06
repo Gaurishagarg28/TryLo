@@ -6,7 +6,6 @@ import { INDIAN_STATES_AND_UTS } from '../api/startups';
 import {
   Building2,
   ArrowLeft,
-  Sparkles,
   AlertCircle,
   CheckCircle2,
   Globe,
@@ -140,8 +139,8 @@ export const StartupCreatePage: React.FC = () => {
 
         {/* Alert Banners */}
         {validationError && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-800 flex items-start space-x-3">
-            <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+          <div className="p-4 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-xs sm:text-sm text-[#B91C1C] flex items-start space-x-3">
+            <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0 mt-0.5" />
             <span>{validationError}</span>
           </div>
         )}
@@ -159,7 +158,7 @@ export const StartupCreatePage: React.FC = () => {
             {/* Startup Name */}
             <div className="space-y-1.5">
               <label htmlFor="startup-name" className="block text-xs font-semibold text-[#102A35]">
-                Startup Name <span className="text-rose-500">*</span>
+                Startup Name <span className="text-[#B91C1C]">*</span>
               </label>
               <div className="relative">
                 <Building2 className="absolute left-3.5 top-3 h-4 w-4 text-[#087C80]" />
@@ -421,7 +420,7 @@ export const StartupCreatePage: React.FC = () => {
                 <span>Saving Startup...</span>
               ) : (
                 <>
-                  <Sparkles className="h-4 w-4" />
+                  <CheckCircle2 className="h-4 w-4" />
                   <span>Create Startup</span>
                 </>
               )}

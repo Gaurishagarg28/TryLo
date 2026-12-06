@@ -349,10 +349,10 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
   };
 
   return (
-    <div className="rounded-2xl border border-[#DCE7E3] bg-[#FAFAFA] p-4 sm:p-5 space-y-4 shadow-2xs">
+    <div className="rounded-2xl border border-[#DCE7E3] bg-[#FAF9F5] p-4 sm:p-5 space-y-4 shadow-2xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#DCE7E3]">
         <div className="flex items-center space-x-2.5">
-          <div className="h-8 w-8 rounded-xl bg-[#E6F4F1] border border-[#BCE1D8] flex items-center justify-center text-[#07545A]">
+          <div className="h-8 w-8 rounded-xl bg-[#EBF7F5] border border-[#BCE1DA] flex items-center justify-center text-[#07545A]">
             <Film className="h-4 w-4" />
           </div>
           <div>
@@ -372,7 +372,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
             onClick={() => setIncludeMic(!includeMic)}
             className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
               includeMic
-                ? 'bg-[#E6F4F1] text-[#07545A] border-[#BCE1D8]'
+                ? 'bg-[#EBF7F5] text-[#07545A] border-[#BCE1DA]'
                 : 'bg-white text-[#52656B] border-[#DCE7E3]'
             }`}
           >
@@ -383,7 +383,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
       </div>
 
       {errorMessage && (
-        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center space-x-2">
+        <div className="p-3 rounded-xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-center space-x-2">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
@@ -392,7 +392,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
       {/* STATE 1: IDLE */}
       {recordingState === 'idle' && !previewUrl && (
         <div className="text-center py-6 px-4 bg-white rounded-xl border border-dashed border-[#DCE7E3] space-y-3">
-          <div className="mx-auto h-12 w-12 rounded-full bg-[#E6F4F1] flex items-center justify-center text-[#07545A]">
+          <div className="mx-auto h-12 w-12 rounded-full bg-[#EBF7F5] flex items-center justify-center text-[#07545A]">
             <Video className="h-6 w-6" />
           </div>
           <div className="space-y-0.5">
@@ -420,9 +420,9 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
             <div className="flex items-center space-x-2.5">
               <span className="relative flex h-3 w-3">
                 {recordingState === 'recording' && (
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#B91C1C] opacity-75" />
                 )}
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-600" />
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-[#B91C1C]" />
               </span>
               <div>
                 <span className="text-xs font-bold text-[#102A35]">
@@ -441,24 +441,24 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
           </div>
 
           {/* LIVE TELEMETRY HUD BAR */}
-          <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-100 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <div className="p-3.5 rounded-xl bg-[#102A35] border border-[#07545A] text-white space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#07545A] pb-2.5">
               <div className="flex items-center space-x-2">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold">
+                <span className="h-2 w-2 rounded-full bg-[#D7EFEB] animate-pulse" />
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[#D7EFEB]/80 font-bold">
                   Live Telemetry HUD
                 </span>
               </div>
-              <div className="flex items-center space-x-2 text-[11px] font-mono text-slate-300">
-                <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
+              <div className="flex items-center space-x-2 text-[11px] font-mono text-[#D7EFEB]">
+                <span className="px-2 py-0.5 rounded bg-[#07545A] border border-[#087C80]">
                   {typeof window !== 'undefined' ? `${window.innerWidth}×${window.innerHeight}` : '1920×1080'}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 flex items-center space-x-1">
-                  <Activity className="h-3 w-3 text-cyan-400" />
+                <span className="px-2 py-0.5 rounded bg-[#07545A] border border-[#087C80] flex items-center space-x-1">
+                  <Activity className="h-3 w-3 text-[#D7EFEB]" />
                   <span>{clickCount} clicks</span>
                 </span>
-                <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 flex items-center space-x-1">
-                  <Flag className="h-3 w-3 text-amber-400" />
+                <span className="px-2 py-0.5 rounded bg-[#07545A] border border-[#087C80] flex items-center space-x-1">
+                  <Flag className="h-3 w-3 text-[#FEF3C7]" />
                   <span>{liveBookmarks.length} flagged</span>
                 </span>
               </div>
@@ -467,23 +467,23 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
             {/* Mic Audio Meter & Waveform Bar */}
             {includeMic && (
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#D7EFEB]/80">
                   <div className="flex items-center space-x-1.5">
-                    <Volume2 className="h-3.5 w-3.5 text-emerald-400" />
+                    <Volume2 className="h-3.5 w-3.5 text-[#D7EFEB]" />
                     <span>Microphone Stream Volume</span>
                   </div>
                   <span>{audioLevel}% dB</span>
                 </div>
-                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden p-0.5 border border-slate-700 flex items-center">
+                <div className="w-full bg-[#07545A] h-2 rounded-full overflow-hidden p-0.5 border border-[#087C80] flex items-center">
                   <div
                     className={`h-full rounded-full transition-all duration-100 ${
                       audioLevel > 70
-                        ? 'bg-rose-500'
+                        ? 'bg-[#B91C1C]'
                         : audioLevel > 35
-                        ? 'bg-amber-400'
+                        ? 'bg-[#9A4200]'
                         : audioLevel > 5
-                        ? 'bg-emerald-400'
-                        : 'bg-slate-600'
+                        ? 'bg-[#0E7C57]'
+                        : 'bg-[#087C80]/50'
                     }`}
                     style={{ width: `${Math.max(4, audioLevel)}%` }}
                   />
@@ -497,19 +497,19 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
                 <button
                   type="button"
                   onClick={() => handleFlagLiveBookmark('repro_step')}
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors shadow-xs cursor-pointer"
+                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#9A4200] transition-colors shadow-xs cursor-pointer"
                 >
                   <Flag className="h-3.5 w-3.5" />
                   <span>Flag Bug at {formatTime(elapsedSeconds)}</span>
                 </button>
                 {lastFlaggedMsg && (
-                  <span className="text-[11px] font-mono text-emerald-400 animate-fade-in flex items-center space-x-1">
+                  <span className="text-[11px] font-mono text-[#E6F7F0] animate-fade-in flex items-center space-x-1">
                     <CheckCircle2 className="h-3.5 w-3.5 inline" />
                     <span>{lastFlaggedMsg}</span>
                   </span>
                 )}
               </div>
-              <span className="text-[10px] text-slate-400 italic">
+              <span className="text-[10px] text-[#D7EFEB]/75 italic">
                 Clicks on your screen are automatically captured with timestamps
               </span>
             </div>
@@ -523,7 +523,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
                 onClick={pauseRecording}
                 className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-[#DCE7E3] text-[#102A35] hover:bg-[#F6F5ED] transition-colors cursor-pointer"
               >
-                <Pause className="h-3.5 w-3.5 text-amber-600" />
+                <Pause className="h-3.5 w-3.5 text-[#9A4200]" />
                 <span>Pause Recording</span>
               </button>
             ) : (
@@ -532,7 +532,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
                 onClick={resumeRecording}
                 className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-[#DCE7E3] text-[#102A35] hover:bg-[#F6F5ED] transition-colors cursor-pointer"
               >
-                <Play className="h-3.5 w-3.5 text-teal-700" />
+                <Play className="h-3.5 w-3.5 text-[#07545A]" />
                 <span>Resume Recording</span>
               </button>
             )}
@@ -540,7 +540,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
             <button
               type="button"
               onClick={stopRecording}
-              className="inline-flex items-center space-x-1.5 px-5 py-2 rounded-full text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-5 py-2 rounded-full text-xs font-bold bg-[#B91C1C] hover:bg-[#B91C1C]/90 text-white shadow-xs transition-colors cursor-pointer"
             >
               <Square className="h-3.5 w-3.5 fill-current" />
               <span>Finish &amp; Review Proof</span>
@@ -609,13 +609,13 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
                 placeholder="e.g. [0:14] Button freezes tab after clicking checkout"
                 value={newNoteText}
                 onChange={(e) => setNewNoteText(e.target.value)}
-                className="flex-1 w-full px-3 py-1.5 bg-[#FAFAFA] border border-[#DCE7E3] rounded-lg text-xs text-[#102A35] focus:outline-none focus:ring-1 focus:ring-[#087C80]"
+                className="flex-1 w-full px-3 py-1.5 bg-[#FAF9F5] border border-[#DCE7E3] rounded-lg text-xs text-[#102A35] focus:outline-none focus:ring-1 focus:ring-[#087C80]"
               />
 
               <select
                 value={newNoteTag}
                 onChange={(e) => setNewNoteTag(e.target.value)}
-                className="px-2.5 py-1.5 bg-[#FAFAFA] border border-[#DCE7E3] rounded-lg text-xs text-[#102A35]"
+                className="px-2.5 py-1.5 bg-[#FAF9F5] border border-[#DCE7E3] rounded-lg text-xs text-[#102A35]"
               >
                 <option value="repro_step">Repro Step</option>
                 <option value="ui_glitch">UI Glitch</option>
@@ -643,7 +643,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
                     className="p-2 rounded-lg bg-[#F6F5ED] border border-[#DCE7E3] flex items-center justify-between text-xs"
                   >
                     <div className="flex items-center space-x-2">
-                      <span className="font-mono font-bold text-[#07545A] bg-[#E6F4F1] px-1.5 py-0.5 rounded border border-[#BCE1D8]">
+                      <span className="font-mono font-bold text-[#07545A] bg-[#EBF7F5] px-1.5 py-0.5 rounded border border-[#BCE1DA]">
                         {note.timestamp_display}
                       </span>
                       <span className="text-[#102A35]">{note.note}</span>
@@ -652,7 +652,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
                     <button
                       type="button"
                       onClick={() => removeTimestampNote(note.id!)}
-                      className="p-1 text-[#52656B] hover:text-rose-600 transition-colors"
+                      className="p-1 text-[#52656B] hover:text-[#B91C1C] transition-colors"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>

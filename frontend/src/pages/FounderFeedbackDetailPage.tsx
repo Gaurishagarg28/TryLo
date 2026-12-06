@@ -17,7 +17,7 @@ import {
   Star,
   ThumbsUp,
   Award,
-  Sparkles,
+  ClipboardCheck,
   ExternalLink,
   Copy,
   Check,
@@ -271,8 +271,8 @@ export const FounderFeedbackDetailPage: React.FC = () => {
     switch (status) {
       case 'submitted':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-            <span className="h-2 w-2 rounded-full bg-amber-500"></span>
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3]">
+            <span className="h-2 w-2 rounded-full bg-[#087C80]"></span>
             <span>Submitted</span>
           </span>
         );
@@ -285,15 +285,15 @@ export const FounderFeedbackDetailPage: React.FC = () => {
         );
       case 'needs_retest':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200">
-            <RotateCcw className="h-3 w-3 text-orange-600" />
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#9A4200] border border-[#DCE7E3]">
+            <RotateCcw className="h-3 w-3 text-[#9A4200]" />
             <span>Needs Retest</span>
           </span>
         );
       case 'resolved':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#EBF7F5] text-[#07545A] border border-[#BCE1DA]">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[#0E7C57]" />
             <span>Resolved</span>
           </span>
         );
@@ -322,7 +322,7 @@ export const FounderFeedbackDetailPage: React.FC = () => {
     return (
       <div className="min-h-[calc(100vh-140px)] bg-[#F6F5ED] py-12 px-4 flex items-center justify-center">
         <div className="max-w-md w-full bg-white border border-[#DCE7E3] rounded-3xl p-8 text-center space-y-4 shadow-sm">
-          <div className="mx-auto h-12 w-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-center text-[#B91C1C]">
             <AlertCircle className="h-6 w-6" />
           </div>
           <h2 className="text-xl font-bold text-[#102A35]">Feedback Not Found</h2>
@@ -425,16 +425,16 @@ export const FounderFeedbackDetailPage: React.FC = () => {
                   id="request-retest-btn"
                   onClick={handleOpenRetestModal}
                   disabled={statusMutation.isPending}
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-orange-50 text-orange-800 border border-orange-200 transition-all disabled:opacity-50"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A] transition-all disabled:opacity-50"
                 >
-                  <RotateCcw className="h-3.5 w-3.5 text-orange-600" />
+                  <RotateCcw className="h-3.5 w-3.5 text-[#9A4200]" />
                   <span>Request Retest</span>
                 </button>
                 <button
                   id="resolve-issue-btn"
                   onClick={handleOpenResolveModal}
                   disabled={statusMutation.isPending}
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-all shadow-xs disabled:opacity-50"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#0E7C57] hover:bg-[#07545A] text-white transition-all shadow-xs disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>Mark Resolved</span>
@@ -448,16 +448,16 @@ export const FounderFeedbackDetailPage: React.FC = () => {
                   id="request-retest-btn"
                   onClick={handleOpenRetestModal}
                   disabled={statusMutation.isPending}
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-orange-50 text-orange-800 border border-orange-200 transition-all disabled:opacity-50"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-[#FEF3C7] text-[#9A4200] border border-[#FDE68A] transition-all disabled:opacity-50"
                 >
-                  <RotateCcw className="h-3.5 w-3.5 text-orange-600" />
+                  <RotateCcw className="h-3.5 w-3.5 text-[#9A4200]" />
                   <span>Request Retest</span>
                 </button>
                 <button
                   id="resolve-issue-btn"
                   onClick={handleOpenResolveModal}
                   disabled={statusMutation.isPending}
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-all shadow-xs disabled:opacity-50"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#0E7C57] hover:bg-[#07545A] text-white transition-all shadow-xs disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>Mark Resolved</span>
@@ -479,7 +479,7 @@ export const FounderFeedbackDetailPage: React.FC = () => {
                   id="resolve-issue-btn"
                   onClick={handleOpenResolveModal}
                   disabled={statusMutation.isPending}
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-all shadow-xs disabled:opacity-50"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#0E7C57] hover:bg-[#07545A] text-white transition-all shadow-xs disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>Mark Resolved</span>
@@ -508,7 +508,7 @@ export const FounderFeedbackDetailPage: React.FC = () => {
                 onClick={handleSyncGitHub}
                 disabled={isExportingTicket}
                 title="Create pre-filled GitHub Issue in new tab"
-                className="inline-flex items-center space-x-1 px-3 py-2 rounded-full text-xs font-bold bg-[#24292F] hover:bg-[#1B1F23] text-white transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                className="inline-flex items-center space-x-1 px-3 py-2 rounded-full text-xs font-bold bg-[#102A35] hover:bg-[#07545A] text-white transition-colors cursor-pointer shadow-xs disabled:opacity-50"
               >
                 <span>Sync to GitHub</span>
                 <ExternalLink className="h-3 w-3" />
@@ -519,11 +519,11 @@ export const FounderFeedbackDetailPage: React.FC = () => {
                 onClick={handleCopyLinear}
                 disabled={isExportingTicket}
                 title="Copy Linear formatted issue template"
-                className="inline-flex items-center space-x-1 px-3 py-2 rounded-full text-xs font-bold bg-[#5E6AD2] hover:bg-[#4E5AC0] text-white transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                className="inline-flex items-center space-x-1 px-3 py-2 rounded-full text-xs font-bold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors cursor-pointer shadow-xs disabled:opacity-50"
               >
                 {copiedLinear ? (
                   <>
-                    <Check className="h-3 w-3 text-emerald-300" />
+                    <Check className="h-3 w-3 text-[#D7EFEB]" />
                     <span>Copied!</span>
                   </>
                 ) : (
@@ -539,14 +539,14 @@ export const FounderFeedbackDetailPage: React.FC = () => {
 
         {/* Notifications */}
         {actionSuccess && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
+          <div className="p-4 rounded-2xl bg-[#EBF7F5] border border-[#BCE1DA] text-[#07545A] text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
             <div className="flex items-center space-x-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-[#07545A] shrink-0" />
               <span className="font-medium">{actionSuccess}</span>
             </div>
             <button
               onClick={() => setActionSuccess(null)}
-              className="text-emerald-700 hover:text-emerald-900 p-1"
+              className="text-[#07545A] hover:opacity-75 p-1"
             >
               <X className="h-4 w-4" />
             </button>
@@ -554,14 +554,14 @@ export const FounderFeedbackDetailPage: React.FC = () => {
         )}
 
         {actionError && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
+          <div className="p-4 rounded-2xl bg-white border border-[#DCE7E3] text-[#102A35] text-xs sm:text-sm flex items-center justify-between gap-3 animate-in fade-in">
             <div className="flex items-center space-x-2">
-              <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
-              <span className="font-medium">{actionError}</span>
+              <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0" />
+              <span className="font-medium text-[#B91C1C]">{actionError}</span>
             </div>
             <button
               onClick={() => setActionError(null)}
-              className="text-rose-700 hover:text-rose-900 p-1"
+              className="text-[#52656B] hover:text-[#102A35] p-1"
             >
               <X className="h-4 w-4" />
             </button>
@@ -570,12 +570,12 @@ export const FounderFeedbackDetailPage: React.FC = () => {
 
         {/* Retest Instructions Callout (if present) */}
         {feedback.retest_instructions && (
-          <div className="rounded-3xl bg-orange-50 border border-orange-200 p-6 space-y-2">
-            <div className="flex items-center space-x-2 text-orange-900 font-bold text-xs uppercase tracking-wider">
-              <RotateCcw className="h-4 w-4 text-orange-600" />
+          <div className="rounded-3xl bg-[#FAF9F5] border border-[#DCE7E3] p-6 space-y-2">
+            <div className="flex items-center space-x-2 text-[#9A4200] font-bold text-xs uppercase tracking-wider">
+              <RotateCcw className="h-4 w-4 text-[#9A4200]" />
               <span>Active Retest Request Instructions</span>
             </div>
-            <p className="text-xs text-orange-800 leading-relaxed whitespace-pre-wrap">
+            <p className="text-xs text-[#102A35] leading-relaxed whitespace-pre-wrap">
               {feedback.retest_instructions}
             </p>
           </div>
@@ -583,12 +583,12 @@ export const FounderFeedbackDetailPage: React.FC = () => {
 
         {/* Resolution Notes Callout (if present) */}
         {feedback.resolution_notes && (
-          <div className="rounded-3xl bg-emerald-50 border border-emerald-200 p-6 space-y-2">
-            <div className="flex items-center space-x-2 text-emerald-900 font-bold text-xs uppercase tracking-wider">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <div className="rounded-3xl bg-[#EBF7F5] border border-[#BCE1DA] p-6 space-y-2">
+            <div className="flex items-center space-x-2 text-[#07545A] font-bold text-xs uppercase tracking-wider">
+              <CheckCircle2 className="h-4 w-4 text-[#07545A]" />
               <span>Issue Resolution Message</span>
             </div>
-            <p className="text-xs text-emerald-800 leading-relaxed whitespace-pre-wrap">
+            <p className="text-xs text-[#102A35] leading-relaxed whitespace-pre-wrap">
               {feedback.resolution_notes}
             </p>
           </div>
@@ -599,15 +599,11 @@ export const FounderFeedbackDetailPage: React.FC = () => {
           {/* Meta badges */}
           <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[#DCE7E3] text-xs">
             <span
-              className={`font-bold px-3 py-1 rounded-full border flex items-center gap-1.5 ${
-                feedback.feedback_type === 'bug_report'
-                  ? 'bg-rose-50 text-rose-800 border-rose-200'
-                  : 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
-              }`}
+              className="font-bold px-3 py-1 rounded-full border flex items-center gap-1.5 bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]"
             >
               {feedback.feedback_type === 'bug_report' ? (
                 <>
-                  <Bug className="h-3.5 w-3.5 text-rose-600" />
+                  <Bug className="h-3.5 w-3.5 text-[#087C80]" />
                   <span>Bug Report</span>
                 </>
               ) : (
@@ -619,18 +615,17 @@ export const FounderFeedbackDetailPage: React.FC = () => {
             </span>
 
             {feedback.severity && (
-              <span
-                className={`font-semibold uppercase px-3 py-1 rounded-full border ${
-                  feedback.severity === 'critical'
-                    ? 'bg-rose-100 text-rose-900 border-rose-300'
-                    : feedback.severity === 'high'
-                    ? 'bg-orange-100 text-orange-900 border-orange-300'
-                    : feedback.severity === 'medium'
-                    ? 'bg-amber-100 text-amber-900 border-amber-300'
-                    : 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                }`}
-              >
-                {feedback.severity} severity
+              <span className="inline-flex items-center gap-1.5 font-semibold uppercase px-3 py-1 rounded-full bg-white text-[#102A35] border border-[#DCE7E3]">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    feedback.severity === 'critical'
+                      ? 'bg-[#B91C1C]'
+                      : feedback.severity === 'high'
+                      ? 'bg-[#9A4200]'
+                      : 'bg-[#087C80]'
+                  }`}
+                />
+                <span>{feedback.severity} severity</span>
               </span>
             )}
 
@@ -718,13 +713,13 @@ export const FounderFeedbackDetailPage: React.FC = () => {
           />
         )}
 
-        {/* AI Automated Bug Triaging & Root Cause Intelligence Card */}
+        {/* Automated Bug Triaging & Root Cause Intelligence Card */}
         <AiTriageCard feedback={feedback} />
 
-        {/* AI Tester Proof Attestation & Anti-Fraud Sentinel */}
+        {/* Tester Proof Attestation & Verification Card */}
         <AiProofSentinelCard feedbackId={feedback.id} />
 
-        {/* Shadow-Twin Autonomous Sandbox Bug Reproducer */}
+        {/* Shadow-Twin Sandbox Bug Reproducer */}
         <ShadowReproCard feedbackId={feedback.id} />
 
 
@@ -734,15 +729,15 @@ export const FounderFeedbackDetailPage: React.FC = () => {
             <div
               className={`p-3.5 rounded-2xl text-xs flex items-center justify-between gap-2 ${
                 credibilityMsg.type === 'success'
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                  : 'bg-rose-50 text-rose-800 border border-rose-200'
+                  ? 'bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]'
+                  : 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]'
               }`}
             >
               <div className="flex items-center gap-2">
                 {credibilityMsg.type === 'success' ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-[#0E7C57] shrink-0" />
                 ) : (
-                  <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                  <AlertCircle className="h-4 w-4 text-[#B91C1C] shrink-0" />
                 )}
                 <span>{credibilityMsg.text}</span>
               </div>
@@ -870,7 +865,7 @@ export const FounderFeedbackDetailPage: React.FC = () => {
               />
               <div className="flex items-center justify-between text-[11px] text-[#52656B]">
                 <span>{noteBody.length} / 5000 characters</span>
-                {noteError && <span className="text-rose-600 font-medium">{noteError}</span>}
+                {noteError && <span className="text-[#B91C1C] font-medium">{noteError}</span>}
               </div>
             </div>
 
@@ -934,9 +929,9 @@ export const FounderFeedbackDetailPage: React.FC = () => {
         {modalType === 'retest' && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white border border-[#DCE7E3] rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-4 shadow-2xl animate-in zoom-in-95">
-              <div className="flex items-center space-x-3 text-orange-800">
-                <div className="h-10 w-10 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center">
-                  <RotateCcw className="h-5 w-5 text-orange-600" />
+              <div className="flex items-center space-x-3 text-[#9A4200]">
+                <div className="h-10 w-10 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A] flex items-center justify-center">
+                  <RotateCcw className="h-5 w-5 text-[#9A4200]" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-[#102A35]">Request Retesting</h3>
@@ -967,10 +962,10 @@ export const FounderFeedbackDetailPage: React.FC = () => {
                       }
                     }}
                     disabled={isGeneratingRetest}
-                    className="inline-flex items-center space-x-1 text-[11px] font-bold text-[#07545A] hover:text-[#087C80] transition-colors cursor-pointer bg-[#E6F4F1] px-2.5 py-1 rounded-lg border border-[#BCE1D8]"
+                    className="inline-flex items-center space-x-1 text-[11px] font-bold text-[#07545A] hover:text-[#087C80] transition-colors cursor-pointer bg-[#EBF7F5] px-2.5 py-1 rounded-lg border border-[#BCE1DA]"
                   >
-                    <Sparkles className="h-3 w-3 text-[#168B98]" />
-                    <span>{isGeneratingRetest ? 'Synthesizing...' : 'Generate AI Retest Protocol'}</span>
+                    <ClipboardCheck className="h-3 w-3 text-[#087C80]" />
+                    <span>{isGeneratingRetest ? 'Generating...' : 'Generate Retest Protocol'}</span>
                   </button>
                 </div>
                 <textarea
@@ -1001,7 +996,7 @@ export const FounderFeedbackDetailPage: React.FC = () => {
                   id="confirm-retest-action-btn"
                   onClick={handleConfirmModalAction}
                   disabled={statusMutation.isPending}
-                  className="px-5 py-2 rounded-full text-xs font-semibold bg-orange-600 hover:bg-orange-700 text-white transition-colors flex items-center space-x-1.5 shadow-xs"
+                  className="px-5 py-2 rounded-full text-xs font-semibold bg-[#9A4200] hover:opacity-90 text-white transition-colors flex items-center space-x-1.5 shadow-xs"
                 >
                   {statusMutation.isPending ? <span>Updating...</span> : <span>Confirm &amp; Request Retest</span>}
                 </button>
@@ -1014,9 +1009,9 @@ export const FounderFeedbackDetailPage: React.FC = () => {
         {modalType === 'resolve' && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white border border-[#DCE7E3] rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-4 shadow-2xl animate-in zoom-in-95">
-              <div className="flex items-center space-x-3 text-emerald-800">
-                <div className="h-10 w-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+              <div className="flex items-center space-x-3 text-[#0E7C57]">
+                <div className="h-10 w-10 rounded-2xl bg-[#E6F7F0] border border-[#B6EDD5] flex items-center justify-center">
+                  <CheckCircle2 className="h-5 w-5 text-[#0E7C57]" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-[#102A35]">Mark Issue as Resolved</h3>
@@ -1059,7 +1054,7 @@ export const FounderFeedbackDetailPage: React.FC = () => {
                   id="confirm-resolve-action-btn"
                   onClick={handleConfirmModalAction}
                   disabled={statusMutation.isPending}
-                  className="px-5 py-2 rounded-full text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors flex items-center space-x-1.5 shadow-xs"
+                  className="px-5 py-2 rounded-full text-xs font-semibold bg-[#0E7C57] hover:bg-[#07545A] text-white transition-colors flex items-center space-x-1.5 shadow-xs"
                 >
                   {statusMutation.isPending ? <span>Resolving...</span> : <span>Confirm Resolution</span>}
                 </button>
@@ -1171,7 +1166,7 @@ export const FounderFeedbackDetailPage: React.FC = () => {
               <form onSubmit={handleEndorseTester} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#102A35] block">
-                    Skill to Endorse <span className="text-rose-500">*</span>
+                    Skill to Endorse <span className="text-[#B91C1C]">*</span>
                   </label>
                   <select
                     value={endorseSkill}
@@ -1228,7 +1223,7 @@ export const FounderFeedbackDetailPage: React.FC = () => {
             <div className="bg-white border border-[#DCE7E3] rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between pb-2 border-b border-[#DCE7E3]">
                 <div className="flex items-center space-x-2 text-[#087C80]">
-                  <Star className="h-5 w-5 fill-[#FFC928] text-[#FFC928]" />
+                  <Star className="h-5 w-5 fill-[#087C80] text-[#087C80]" />
                   <h3 className="text-base font-bold text-[#102A35]">Official Employer Review</h3>
                 </div>
                 <button
@@ -1259,7 +1254,7 @@ export const FounderFeedbackDetailPage: React.FC = () => {
                         <Star
                           className={`h-6 w-6 ${
                             star <= revOverall
-                              ? 'fill-[#FFC928] text-[#FFC928]'
+                              ? 'fill-[#087C80] text-[#087C80]'
                               : 'text-[#DCE7E3] fill-[#EFEFE5]'
                           }`}
                         />

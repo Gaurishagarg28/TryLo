@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import {
-  Sparkles,
+  Activity,
   RefreshCw,
   AlertOctagon,
   CheckCircle2,
@@ -17,7 +17,6 @@ import {
   ChevronUp,
   Wrench,
   FileText,
-  Activity,
   ShieldAlert,
   TrendingDown,
   DollarSign,
@@ -58,28 +57,22 @@ export const AiExecutiveSummaryCard: React.FC<AiExecutiveSummaryCardProps> = ({
     const v = verdict.toLowerCase();
     if (v.includes('blocking') || v.includes('do not ship')) {
       return {
-        bg: 'bg-rose-50',
-        text: 'text-rose-700',
-        border: 'border-rose-200',
-        badge: 'bg-rose-600 text-white',
-        icon: <AlertOctagon className="h-5 w-5 text-rose-600 shrink-0" />,
+        dot: 'bg-[#B91C1C]',
+        badgeText: 'text-[#B91C1C]',
+        icon: <AlertOctagon className="h-5 w-5 text-[#07545A] shrink-0" />,
       };
     }
     if (v.includes('caution')) {
       return {
-        bg: 'bg-amber-50',
-        text: 'text-amber-800',
-        border: 'border-amber-200',
-        badge: 'bg-amber-600 text-white',
-        icon: <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0" />,
+        dot: 'bg-[#9A4200]',
+        badgeText: 'text-[#9A4200]',
+        icon: <AlertTriangle className="h-5 w-5 text-[#07545A] shrink-0" />,
       };
     }
     return {
-      bg: 'bg-emerald-50',
-      text: 'text-emerald-800',
-      border: 'border-emerald-200',
-      badge: 'bg-emerald-600 text-white',
-      icon: <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />,
+      dot: 'bg-[#0E7C57]',
+      badgeText: 'text-[#0E7C57]',
+      icon: <CheckCircle2 className="h-5 w-5 text-[#07545A] shrink-0" />,
     };
   };
 
@@ -99,20 +92,20 @@ export const AiExecutiveSummaryCard: React.FC<AiExecutiveSummaryCardProps> = ({
 
   if (isError) {
     return (
-      <div className="rounded-3xl bg-rose-50 border border-rose-200 p-6 space-y-3">
-        <div className="flex items-center space-x-2 text-rose-800 font-bold text-sm">
-          <AlertTriangle className="h-4 w-4 text-rose-600" />
-          <span>Failed to synthesize feedback insights</span>
+      <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 space-y-3">
+        <div className="flex items-center space-x-2 text-[#102A35] font-bold text-sm">
+          <AlertTriangle className="h-4 w-4 text-[#B91C1C]" />
+          <span>Failed to load executive summary</span>
         </div>
-        <p className="text-xs text-rose-700">
+        <p className="text-xs text-[#52656B]">
           {error?.message || 'Could not load executive synthesis.'}
         </p>
         <button
           type="button"
           onClick={() => runBatchSynthesis(campaignId)}
-          className="px-4 py-1.5 rounded-full text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors"
+          className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#07545A] text-white hover:bg-[#087C80] transition-colors cursor-pointer"
         >
-          Retry Synthesis
+          Retry
         </button>
       </div>
     );
@@ -129,12 +122,12 @@ export const AiExecutiveSummaryCard: React.FC<AiExecutiveSummaryCardProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#DCE7E3]">
         <div className="flex items-start space-x-3.5">
           <div className="p-3 rounded-2xl bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] shrink-0 mt-0.5">
-            <Sparkles className="h-6 w-6 text-[#07545A]" />
+            <FileText className="h-6 w-6 text-[#07545A]" />
           </div>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base sm:text-lg font-extrabold text-[#102A35]">
-                AI Holistic Executive Synthesis
+                Executive Release Synthesis
               </h2>
               {campaignTitle && (
                 <span className="text-xs font-medium text-[#52656B]">
@@ -165,169 +158,225 @@ export const AiExecutiveSummaryCard: React.FC<AiExecutiveSummaryCardProps> = ({
         </button>
       </div>
 
-      {/* Outdated Intelligence Snapshot Notice */}
+      {/* Outdated Snapshot Notice */}
       {campaignSynthesis?.is_outdated && (
-        <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-3.5 rounded-2xl bg-[#FAF9F5] border border-[#DCE7E3] text-[#102A35] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+            <AlertTriangle className="h-4 w-4 text-[#07545A] shrink-0" />
             <span>
-              <strong>Intelligence Snapshot Outdated:</strong> New tester feedback has been submitted since snapshot v{campaignSynthesis.version}.
+              <strong>Snapshot Outdated:</strong> New tester feedback was submitted since v{campaignSynthesis.version}.
             </span>
           </div>
           <button
             type="button"
             onClick={() => campaignId && resynthesizeCampaign(campaignId)}
             disabled={isResynthesizing}
-            className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition-colors shrink-0 shadow-xs cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors shrink-0 shadow-xs cursor-pointer disabled:opacity-50"
           >
-            {isResynthesizing ? 'Resynthesizing...' : 'Resynthesize Campaign'}
+            {isResynthesizing ? 'Updating...' : 'Update Snapshot'}
           </button>
         </div>
       )}
 
-      {/* Release Readiness & Overview Cards */}
-      <div className={`p-4 sm:p-5 rounded-2xl border ${verdictStyle.border} ${verdictStyle.bg} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+      {/* Release Readiness & Overview Bar */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#DCE7E3] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
-          {verdictStyle.icon}
+          <div className="p-2.5 rounded-xl bg-[#D7EFEB] border border-[#BCE1DA]">
+            {verdictStyle.icon}
+          </div>
           <div>
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-bold text-[#52656B] uppercase tracking-wider">
-                Release Readiness Verdict
+                Release Readiness
               </span>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${verdictStyle.badge}`}>
-                {synthesis.release_readiness_verdict}
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white border border-[#DCE7E3] ${verdictStyle.badgeText}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${verdictStyle.dot}`} />
+                <span>{synthesis.release_readiness_verdict}</span>
               </span>
             </div>
             <p className="text-xs sm:text-sm font-extrabold text-[#102A35] pt-0.5">
-              Health Readiness Score: <span className={verdictStyle.text}>{synthesis.release_readiness_score} / 100</span>
+              Readiness Score: <span className="text-[#07545A]">{synthesis.release_readiness_score} / 100</span>
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[#52656B]">
-          <span className="px-3 py-1 rounded-full bg-white border border-[#DCE7E3] font-semibold">
-            <strong>{synthesis.total_reports_analyzed}</strong> Total Reports
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#52656B]">
+          <span className="px-3 py-1 rounded-full bg-white border border-[#DCE7E3] font-semibold text-[#102A35]">
+            <strong>{synthesis.total_reports_analyzed}</strong> Reports
           </span>
-          <span className="px-3 py-1 rounded-full bg-white border border-[#DCE7E3] font-semibold text-rose-600">
-            <strong>{synthesis.critical_bugs_count}</strong> Critical
+          <span className="px-3 py-1 rounded-full bg-white border border-[#DCE7E3] font-semibold text-[#102A35]">
+            <strong className="text-[#B91C1C]">{synthesis.critical_bugs_count}</strong> Critical
           </span>
-          <span className="px-3 py-1 rounded-full bg-white border border-[#DCE7E3] font-semibold text-orange-600">
-            <strong>{synthesis.high_bugs_count}</strong> High
+          <span className="px-3 py-1 rounded-full bg-white border border-[#DCE7E3] font-semibold text-[#102A35]">
+            <strong className="text-[#9A4200]">{synthesis.high_bugs_count}</strong> High
           </span>
         </div>
       </div>
 
       {/* THE SINGLE MOST CRITICAL ISSUE HERO CARD */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-[#FAF9F5] border-2 border-rose-200/90 space-y-4 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-rose-100">
-          <div className="flex items-center space-x-2">
-            <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white flex items-center gap-1.5 shadow-xs">
-              <ShieldAlert className="h-3.5 w-3.5" />
-              <span>THE #1 CRITICAL ISSUE TO SOLVE FIRST</span>
+      <div className="rounded-2xl bg-[#FAF9F5] border border-[#DCE7E3] overflow-hidden">
+        {/* Card Header Strip */}
+        <div className="px-5 py-3.5 bg-white border-b border-[#DCE7E3] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#07545A] text-white">
+              <ShieldAlert className="h-3 w-3 text-[#D7EFEB] shrink-0" />
+              <span>Priority #1 &middot; Primary Blocker</span>
             </span>
-            <span className="text-xs font-bold text-rose-800">
-              Correlated across {blocker.affected_reports_count} of {synthesis.total_reports_analyzed} submissions
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3]">
+              {blocker.affected_reports_count} of {synthesis.total_reports_analyzed} submissions
             </span>
           </div>
 
-          <span className="text-[11px] text-[#52656B]">
-            Primary Bottleneck &bull; Highest Customer Drop-off Risk
+          <span className="text-[11px] font-medium text-[#52656B]">
+            Highest Drop-Off Risk
           </span>
         </div>
 
-        {/* Headline & Business Impact */}
-        <div className="space-y-1.5">
-          <h3 className="text-base sm:text-lg font-black text-[#102A35] tracking-tight">
-            {blocker.headline}
-          </h3>
-          <p className="text-xs sm:text-sm text-[#102A35] leading-relaxed">
-            <strong>Business Impact:</strong> {blocker.business_impact}
-          </p>
+        {/* Card Body */}
+        <div className="p-5 sm:p-6 space-y-5">
+          {/* Headline & Business Impact */}
+          <div className="space-y-2">
+            <h3 className="text-base sm:text-lg font-extrabold text-[#102A35] tracking-tight leading-snug">
+              {blocker.headline}
+            </h3>
+            <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
+              <span className="font-bold text-[#102A35]">Business Impact:</span>{' '}
+              {blocker.business_impact}
+            </p>
+          </div>
 
-          {/* Predictive Risk & Financial Modeling */}
+          {/* Structured Exposure Metrics */}
           {(blocker.revenue_at_risk_monthly || blocker.churn_risk_percentage) && (
-            <div className="flex flex-wrap items-center gap-2 pt-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {blocker.revenue_at_risk_monthly && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-100/90 text-amber-900 border border-amber-300 shadow-2xs">
-                  <DollarSign className="h-3.5 w-3.5 text-amber-700" />
-                  <span>Est. {blocker.revenue_at_risk_monthly} Revenue at Risk</span>
-                </span>
+                <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-white border border-[#DCE7E3]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2 rounded-lg bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
+                      <DollarSign className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#52656B] block">
+                        Revenue Exposure (Modeled)
+                      </span>
+                      <span className="text-sm font-extrabold text-[#102A35]">
+                        {blocker.revenue_at_risk_monthly}
+                      </span>
+                    </div>
+                  </div>
+                </div>
               )}
+
               {blocker.churn_risk_percentage && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-900 border border-rose-300 shadow-2xs">
-                  <TrendingDown className="h-3.5 w-3.5 text-rose-700" />
-                  <span>{blocker.churn_risk_percentage}% Projected Churn</span>
-                </span>
+                <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-white border border-[#DCE7E3]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2 rounded-lg bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
+                      <TrendingDown className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#52656B] block">
+                        Projected Churn Risk
+                      </span>
+                      <span className="text-sm font-extrabold text-[#102A35]">
+                        {blocker.churn_risk_percentage}%
+                      </span>
+                    </div>
+                  </div>
+                </div>
               )}
-              <span className="text-[11px] text-[#52656B] font-medium">
-                Correlated from conversion drop-off &amp; feedback frequency
+            </div>
+          )}
+
+          {/* Root Cause & Recommended Fix Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-4 rounded-xl bg-white border border-[#DCE7E3] space-y-1.5">
+              <span className="text-[10px] font-extrabold text-[#52656B] uppercase tracking-wider block">
+                Underlying Failure Mode
               </span>
+              <p className="text-xs text-[#102A35] font-medium leading-relaxed">
+                {blocker.underlying_nexus}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#EBF7F5] border border-[#BCE1DA] space-y-1.5">
+              <span className="text-[10px] font-extrabold text-[#07545A] uppercase tracking-wider flex items-center gap-1.5">
+                <Wrench className="h-3 w-3 text-[#07545A]" />
+                <span>Recommended Hotfix</span>
+              </span>
+              <p className="text-xs text-[#102A35] font-medium leading-relaxed">
+                {blocker.recommended_hotfix}
+              </p>
+            </div>
+          </div>
+
+          {/* Ready-to-Apply Git Diff Patch */}
+          {blocker.git_diff_patch && (
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#F6F5ED] border border-[#DCE7E3]">
+                <button
+                  type="button"
+                  onClick={() => setShowDiffPatch(!showDiffPatch)}
+                  className="inline-flex items-center space-x-2 text-xs font-bold text-[#07545A] hover:text-[#087C80] transition-colors cursor-pointer"
+                >
+                  <Code2 className="h-4 w-4 shrink-0" />
+                  <span>
+                    {showDiffPatch ? 'Hide Suggested Code Patch' : 'View Suggested Code Patch'}
+                  </span>
+                  {showDiffPatch ? (
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopy(blocker.git_diff_patch || '', 'patch')}
+                  className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-white hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-colors cursor-pointer shadow-2xs"
+                >
+                  {copiedType === 'patch' ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[#0E7C57]" />
+                      <span className="text-[#0E7C57]">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-[#52656B]" />
+                      <span>Copy Diff</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {showDiffPatch && (
+                <pre className="p-4 rounded-xl bg-[#102A35] font-mono text-[11px] overflow-x-auto leading-relaxed border border-[#07545A] select-all shadow-inner space-y-0.5">
+                  {blocker.git_diff_patch.split('\n').map((line, idx) => {
+                    const isAdded = line.startsWith('+') && !line.startsWith('+++');
+                    const isRemoved = line.startsWith('-') && !line.startsWith('---');
+                    const isHeader =
+                      line.startsWith('@@') || line.startsWith('---') || line.startsWith('+++');
+
+                    return (
+                      <div
+                        key={idx}
+                        className={
+                          isAdded
+                            ? 'text-[#E6F7F0] bg-[#0E7C57]/30 -mx-4 px-4'
+                            : isRemoved
+                            ? 'text-[#FEE2E2] bg-[#B91C1C]/30 -mx-4 px-4'
+                            : isHeader
+                            ? 'text-[#D7EFEB] font-semibold'
+                            : 'text-[#DCE7E3]'
+                        }
+                      >
+                        {line || ' '}
+                      </div>
+                    );
+                  })}
+                </pre>
+              )}
             </div>
           )}
         </div>
-
-        {/* Root Cause & Hotfix Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          <div className="p-3.5 rounded-2xl bg-white border border-[#DCE7E3] space-y-1">
-            <span className="text-[10px] font-bold text-[#52656B] uppercase tracking-wider block">
-              Architectural Nexus (Underlying Failure Mode)
-            </span>
-            <p className="text-xs text-[#102A35] font-medium leading-relaxed">
-              {blocker.underlying_nexus}
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
-            <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block flex items-center gap-1">
-              <Wrench className="h-3 w-3 text-emerald-600" />
-              <span>Recommended Engineering Hotfix</span>
-            </span>
-            <p className="text-xs text-emerald-900 font-medium leading-relaxed">
-              {blocker.recommended_hotfix}
-            </p>
-          </div>
-        </div>
-
-        {/* Ready-to-Apply Git Diff Patch */}
-        {blocker.git_diff_patch && (
-          <div className="pt-3 border-t border-rose-100/80 space-y-2">
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => setShowDiffPatch(!showDiffPatch)}
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#07545A] hover:text-[#087C80] transition-colors cursor-pointer"
-              >
-                <Code2 className="h-3.5 w-3.5" />
-                <span>{showDiffPatch ? 'Hide Ready-to-Apply Git Patch' : 'View Ready-to-Apply Git Diff Patch'}</span>
-                {showDiffPatch ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleCopy(blocker.git_diff_patch || '', 'patch')}
-                className="inline-flex items-center space-x-1 px-3 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-50 text-[#102A35] border border-[#DCE7E3] transition-colors cursor-pointer shadow-2xs"
-              >
-                {copiedType === 'patch' ? (
-                  <>
-                    <Check className="h-3 w-3 text-emerald-600" />
-                    <span className="text-emerald-700">Copied Patch!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3 w-3 text-[#52656B]" />
-                    <span>Copy Git Diff</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {showDiffPatch && (
-              <pre className="p-4 rounded-2xl bg-[#0F172A] text-[#38BDF8] font-mono text-xs overflow-x-auto leading-relaxed border border-slate-700 select-all shadow-inner">
-                <code>{blocker.git_diff_patch}</code>
-              </pre>
-            )}
-          </div>
-        )}
       </div>
 
       {/* TOP 3 PRIORITIZED ACTIONS */}
@@ -344,7 +393,7 @@ export const AiExecutiveSummaryCard: React.FC<AiExecutiveSummaryCardProps> = ({
           {synthesis.top_prioritized_actions.map((act) => (
             <div
               key={act.priority}
-              className="p-4 rounded-2xl bg-[#FAFAFA] border border-[#DCE7E3] space-y-2 flex flex-col justify-between"
+              className="p-4 rounded-2xl bg-[#FDFCFA] border border-[#DCE7E3] space-y-2 flex flex-col justify-between"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
@@ -391,7 +440,7 @@ export const AiExecutiveSummaryCard: React.FC<AiExecutiveSummaryCardProps> = ({
           >
             {copiedType === 'brief' ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <Check className="h-3.5 w-3.5 text-[#0E7C57]" />
                 <span>Executive Report Copied!</span>
               </>
             ) : (
@@ -410,7 +459,7 @@ export const AiExecutiveSummaryCard: React.FC<AiExecutiveSummaryCardProps> = ({
           >
             {copiedType === 'pr' ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-300" />
+                <Check className="h-3.5 w-3.5 text-[#D7EFEB]" />
                 <span>Unified PR Brief Copied!</span>
               </>
             ) : (

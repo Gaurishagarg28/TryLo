@@ -129,7 +129,7 @@ export const IndiaStartupMap: React.FC = () => {
             ========================================================================= */}
         <div className="lg:col-span-7 relative flex flex-col items-center">
           {/* Ambient Aqua Backlight behind Map */}
-          <div className="absolute inset-0 bg-gradient-to-br from-[#D7EFEB]/50 via-[#A5E1D8]/20 to-transparent rounded-3xl blur-2xl -z-10" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#D7EFEB]/50 via-[#BCE1DA]/30 to-transparent rounded-3xl blur-2xl -z-10" />
 
           {/* Floating State Preview Card: Only pops up when a particular state is clicked */}
           {selectedState && (
@@ -265,12 +265,12 @@ export const IndiaStartupMap: React.FC = () => {
                   const isHovered = hoveredState?.name === state.name;
                   const count = stateCounts[state.name] || 0;
 
-                  let fill = '#EAF3F1';
-                  if (count > 0) fill = '#BEE4DE';
-                  if (isHovered) fill = '#14B8A6';
-                  if (isSelected) fill = '#087C80';
+                  let fill = '#EBF7F5';
+                  if (count > 0) fill = '#D7EFEB';
+                  if (isHovered) fill = '#087C80';
+                  if (isSelected) fill = '#07545A';
 
-                  let stroke = '#9FCAC2';
+                  let stroke = '#BCE1DA';
                   if (isHovered) stroke = '#07545A';
                   if (isSelected) stroke = '#102A35';
 
@@ -348,7 +348,7 @@ export const IndiaStartupMap: React.FC = () => {
                         cy={cy}
                         r={haloRadius}
                         fill="none"
-                        stroke={count > 0 ? '#0D9488' : '#087C80'}
+                        stroke={count > 0 ? '#07545A' : '#087C80'}
                         strokeWidth={isCompactState ? 1 : 1.5}
                         opacity={isSelected ? 0.85 : 0.55}
                         className="transition-all duration-200"
@@ -358,7 +358,7 @@ export const IndiaStartupMap: React.FC = () => {
                       cx={cx}
                       cy={cy}
                       r={dotRadius}
-                      fill={isSelected ? '#102A35' : count > 0 ? '#087C80' : '#4B6B75'}
+                      fill={isSelected ? '#102A35' : count > 0 ? '#087C80' : '#52656B'}
                       stroke="#FFFFFF"
                       strokeWidth={isCompactState ? 1 : 1.5}
                       className="transition-all duration-200"

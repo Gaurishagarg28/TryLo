@@ -9,7 +9,6 @@ import {
   UserCheck,
   CheckCircle2,
   Award,
-  Sparkles,
   ArrowRight,
   Compass,
   Laptop,
@@ -407,7 +406,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({
                   <h4 className="font-bold text-sm text-[#102A35]">{currentStep.mockup.header}</h4>
                   <p className="text-[11px] text-[#52656B]">{currentStep.mockup.sub}</p>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F7F0] text-[#0E7C57] border border-[#0E7C57]/20 shrink-0">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5] shrink-0">
                   {currentStep.mockup.badgeText}
                 </span>
               </div>
@@ -418,7 +417,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({
                     key={idx}
                     className={`p-2.5 rounded-xl border text-xs flex items-center justify-between ${
                       item.isHighlight
-                        ? 'bg-[#EBF7F5] border-[#087C80]/30 font-semibold text-[#07545A]'
+                        ? 'bg-[#EBF7F5] border-[#BCE1DA] font-semibold text-[#07545A]'
                         : 'bg-[#F6F5ED] border-[#DCE7E3] text-[#102A35]'
                     }`}
                   >
@@ -430,7 +429,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({
 
               {currentStep.mockup.footerNotice && (
                 <div className="mt-4 pt-3 border-t border-[#DCE7E3] flex items-center gap-1.5 text-[11px] text-[#52656B]">
-                  <Sparkles className="w-3.5 h-3.5 text-[#087C80]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#087C80]" />
                   <span>{currentStep.mockup.footerNotice}</span>
                 </div>
               )}

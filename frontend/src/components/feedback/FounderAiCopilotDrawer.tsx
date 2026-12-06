@@ -7,7 +7,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Sparkles,
+  MessageSquareText,
   X,
   Send,
   Loader2,
@@ -51,9 +51,9 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
     {
       id: 'welcome',
       sender: 'ai',
-      text: `Hello Founder! I am your TryLo AI Co-Pilot. I continuously synthesize every bug report, usability review, and video recording across ${
+      text: `Hello Founder! Welcome to your Feedback Assistant. I continuously review every bug report, usability note, and video recording across ${
         campaignTitle ? `"${campaignTitle}"` : 'your campaigns'
-      }. Ask me anything about tester friction, root causes, or release readiness.`,
+      }. Ask anything about tester friction, root causes, or release readiness.`,
     },
   ]);
 
@@ -118,29 +118,26 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
 
   return (
     <>
-      {/* Floating Co-Pilot Trigger Button */}
+      {/* Floating Assistant Trigger Button */}
       <div className="fixed bottom-6 right-6 z-40">
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="group relative inline-flex items-center space-x-2.5 px-5 py-3 rounded-full font-bold text-xs bg-[#07545A] hover:bg-[#087C80] text-white shadow-xl hover:shadow-2xl transition-all cursor-pointer border border-[#168B98]"
+          className="group relative inline-flex items-center space-x-2.5 px-5 py-3 rounded-full font-bold text-xs bg-[#07545A] hover:bg-[#087C80] text-white shadow-xl hover:shadow-2xl transition-all cursor-pointer border border-[#087C80]"
         >
           <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D7EFEB] opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D7EFEB]"></span>
           </span>
-          <Sparkles className="h-4 w-4 text-[#7DE3DA] group-hover:rotate-12 transition-transform" />
-          <span className="tracking-wide">Ask TryLo AI</span>
-          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-[#102A35] text-[#7DE3DA] border border-[#168B98]">
-            Co-Pilot
-          </span>
+          <MessageSquareText className="h-4 w-4 text-[#D7EFEB]" />
+          <span className="tracking-wide">Ask Feedback Assistant</span>
         </button>
       </div>
 
       {/* Drawer Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 transition-opacity"
+          className="fixed inset-0 bg-[#102A35]/40 backdrop-blur-xs z-50 transition-opacity"
           onClick={() => setIsOpen(false)}
         />
       )}
@@ -152,17 +149,17 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
         }`}
       >
         {/* Drawer Header */}
-        <div className="px-6 py-4.5 border-b border-[#DCE7E3] bg-[#FAF9F5] flex items-center justify-between">
+        <div className="px-6 py-4.5 border-b border-[#DCE7E3] bg-[#FDFCFA] flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="p-2.5 rounded-xl bg-[#07545A] text-white shadow-xs">
-              <Sparkles className="h-5 w-5 text-[#7DE3DA]" />
+              <MessageSquareText className="h-5 w-5 text-[#D7EFEB]" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h3 className="text-sm font-extrabold text-[#102A35]">TryLo AI Co-Pilot</h3>
+                <h3 className="text-sm font-extrabold text-[#102A35]">Feedback Assistant</h3>
               </div>
               <p className="text-[11px] text-[#52656B]">
-                {campaignTitle ? `Scoped to "${campaignTitle}"` : 'Synthesizing all active campaign data'}
+                {campaignTitle ? `Scoped to "${campaignTitle}"` : 'Reviewing all active campaign data'}
               </p>
             </div>
           </div>
@@ -172,14 +169,14 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
               type="button"
               onClick={handleClearHistory}
               title="Reset Conversation"
-              className="p-2 rounded-xl text-[#52656B] hover:text-[#102A35] hover:bg-slate-100 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-[#52656B] hover:text-[#102A35] hover:bg-[#EFEFE5] transition-colors cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="p-2 rounded-xl text-[#52656B] hover:text-[#102A35] hover:bg-slate-100 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-[#52656B] hover:text-[#102A35] hover:bg-[#EFEFE5] transition-colors cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -187,7 +184,7 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
         </div>
 
         {/* Message Thread */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5 bg-[#FCFBFA]">
+        <div className="flex-1 overflow-y-auto p-6 space-y-5 bg-[#F6F5ED]">
           {messages.map((msg) => (
             <div
               key={msg.id}
@@ -199,11 +196,11 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
                 </div>
               ) : (
                 <div className="max-w-[95%] space-y-3">
-                  {/* AI Response Bubble */}
+                  {/* Response Bubble */}
                   <div className="rounded-2xl rounded-tl-xs bg-white border border-[#DCE7E3] p-4 text-xs text-[#102A35] leading-relaxed shadow-xs space-y-3">
                     <div className="flex items-center space-x-1.5 text-[10px] font-bold uppercase tracking-wider text-[#07545A]">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>TryLo AI Intelligence</span>
+                      <MessageSquareText className="h-3.5 w-3.5" />
+                      <span>TryLo Summary</span>
                     </div>
 
                     <div className="font-sans text-xs text-[#102A35]">
@@ -212,14 +209,14 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
 
                     {/* Key Takeaways */}
                     {msg.responsePayload && msg.responsePayload.key_takeaways.length > 0 && (
-                      <div className="p-3 rounded-xl bg-[#FAF9F5] border border-[#EBEBEB] space-y-1.5 mt-2">
+                      <div className="p-3 rounded-xl bg-[#FDFCFA] border border-[#DCE7E3] space-y-1.5 mt-2">
                         <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#102A35] block">
                           Executive Takeaways
                         </span>
-                        <ul className="space-y-1 text-[11px] text-[#334155]">
+                        <ul className="space-y-1 text-[11px] text-[#52656B]">
                           {msg.responsePayload.key_takeaways.map((takeaway, idx) => (
                             <li key={idx} className="flex items-start space-x-1.5">
-                              <span className="text-emerald-600 font-bold">•</span>
+                              <span className="text-[#087C80] font-bold">•</span>
                               <span>{takeaway}</span>
                             </li>
                           ))}
@@ -229,7 +226,7 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
 
                     {/* Referenced Submissions */}
                     {msg.responsePayload && msg.responsePayload.referenced_feedbacks.length > 0 && (
-                      <div className="pt-2 border-t border-[#F0F0F0] space-y-1.5">
+                      <div className="pt-2 border-t border-[#DCE7E3] space-y-1.5">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[#52656B] block">
                           Referenced Tester Evidence ({msg.responsePayload.referenced_feedbacks.length})
                         </span>
@@ -242,7 +239,7 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
                                 setIsOpen(false);
                                 navigate(`/founder/feedback/${ref.id}`);
                               }}
-                              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#102A35] border border-[#E5E7EB] transition-colors cursor-pointer"
+                              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#EFEFE5] hover:bg-[#DCE7E3] text-[#102A35] border border-[#DCE7E3] transition-colors cursor-pointer"
                             >
                               <span className="max-w-[130px] truncate">{ref.title}</span>
                               <ExternalLink className="h-2.5 w-2.5 text-[#52656B]" />
@@ -266,7 +263,7 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
                             key={idx}
                             type="button"
                             onClick={() => handleSend(followup)}
-                            className="text-left px-3 py-1.5 rounded-xl text-xs text-[#07545A] font-semibold bg-[#E8F6F4] hover:bg-[#D7EFEB] border border-[#C5ECE4] transition-colors cursor-pointer flex items-center justify-between group"
+                            className="text-left px-3 py-1.5 rounded-xl text-xs text-[#07545A] font-semibold bg-[#EBF7F5] hover:bg-[#D7EFEB] border border-[#BCE1DA] transition-colors cursor-pointer flex items-center justify-between group"
                           >
                             <span>{followup}</span>
                             <ArrowRight className="h-3 w-3 text-[#07545A] opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
@@ -302,7 +299,7 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => handleSend(prompt)}
-                  className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white hover:bg-slate-100 text-[#102A35] border border-[#DCE7E3] transition-colors cursor-pointer shadow-2xs"
+                  className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-colors cursor-pointer shadow-2xs"
                 >
                   {prompt}
                 </button>
@@ -326,7 +323,7 @@ export const FounderAiCopilotDrawer: React.FC<FounderAiCopilotDrawerProps> = ({
               onChange={(e) => setInputQuery(e.target.value)}
               placeholder="Ask anything about tester feedback, blockers, or release..."
               disabled={isPending}
-              className="flex-1 px-4 py-2.5 text-xs rounded-full border border-[#DCE7E3] focus:outline-hidden focus:ring-2 focus:ring-[#07545A] bg-[#FAFAFA]"
+              className="flex-1 px-4 py-2.5 text-xs rounded-full border border-[#DCE7E3] focus:outline-hidden focus:ring-2 focus:ring-[#07545A] bg-[#FDFCFA]"
             />
             <button
               type="submit"

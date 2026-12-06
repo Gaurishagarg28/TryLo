@@ -2,6 +2,7 @@
 
 import logging
 import uuid
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
@@ -9,12 +10,18 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_current_user, require_role
 from app.db.session import get_db
 from app.models.campaign import Campaign
-from app.models.feedback import FeedbackSubmission
+from app.models.feedback import (
+    FEEDBACK_STATUS_RESOLVED,
+    FeedbackStatusHistory,
+    FeedbackSubmission,
+)
 from app.models.shadow_twin import ShadowBugReproduction, ShadowTwinGraph
 from app.models.startup import Startup
 from app.models.task_progress import CampaignTaskProgress
 from app.models.user import User
 from app.schemas.shadow_twin import (
+    FixVerifyRequest,
+    FixVerifyResponse,
     ShadowBugReproductionResponse,
     ShadowBugReproductionStatusResponse,
     ShadowReproduceRequest,
@@ -22,6 +29,7 @@ from app.schemas.shadow_twin import (
     ShadowTwinGraphResponse,
 )
 from app.services.shadow_twin_engine import (
+    execute_fix_verification,
     execute_shadow_bug_reproduction,
     generate_shadow_twin_graph,
     validate_crawl_target_url,
@@ -306,3 +314,76 @@ def run_feedback_shadow_reproduction(
         repro.confidence_score,
     )
     return repro
+
+
+@router.post(
+    "/api/founder/feedback/{feedback_id}/verify-fix",
+    response_model=FixVerifyResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_role(["founder"]))],
+    summary="Verify whether a bug fix passes automated staging or sandbox checks",
+)
+def verify_feedback_fix(
+    feedback_id: uuid.UUID,
+    payload: FixVerifyRequest = FixVerifyRequest(),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> FixVerifyResponse:
+    submission = _get_owned_feedback_for_shadow(feedback_id, current_user.id, db)
+    campaign = submission.campaign
+
+    if payload.target_url:
+        try:
+            validate_crawl_target_url(payload.target_url)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(exc),
+            )
+
+    graph = db.scalar(
+        select(ShadowTwinGraph).where(ShadowTwinGraph.campaign_id == campaign.id)
+    )
+    graph_nodes = graph.nodes if graph else []
+
+    safe_campaign_url = payload.target_url
+    if not safe_campaign_url and campaign.product_url:
+        try:
+            safe_campaign_url = validate_crawl_target_url(campaign.product_url)
+        except ValueError:
+            safe_campaign_url = None
+
+    verify_data = execute_fix_verification(
+        feedback=submission,
+        campaign=campaign,
+        graph_nodes=graph_nodes,
+        target_url_override=safe_campaign_url,
+    )
+
+    status_updated = False
+    if (
+        payload.mark_resolved_on_pass
+        and verify_data["verified_fixed"]
+        and submission.status != FEEDBACK_STATUS_RESOLVED
+    ):
+        old_status = submission.status
+        submission.status = FEEDBACK_STATUS_RESOLVED
+        submission.updated_at = datetime.now(timezone.utc)
+        db.add(
+            FeedbackStatusHistory(
+                feedback_id=submission.id,
+                actor_id=current_user.id,
+                previous_status=old_status,
+                new_status=FEEDBACK_STATUS_RESOLVED,
+                reason=f"Automated Fix-Verify passed ({verify_data['engine_mode']}).",
+            )
+        )
+        db.commit()
+        db.refresh(submission)
+        status_updated = True
+
+    return FixVerifyResponse(
+        **verify_data,
+        feedback_status=submission.status,
+        status_updated=status_updated,
+    )
