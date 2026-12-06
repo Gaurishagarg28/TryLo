@@ -59,38 +59,34 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
     }
   };
 
-  const getNodeColors = (node: ShadowGraphNode) => {
+  const getNodeStyle = (node: ShadowGraphNode) => {
     if (node.source === 'unexplored') {
       return {
-        fill: '#FFF1F2',
-        stroke: '#E11D48',
-        badgeBg: 'bg-rose-100 text-rose-800 border-rose-300',
-        label: 'Blind Spot (0%)',
+        fill: '#FAF9F5',
+        stroke: '#9F1239',
+        label: 'Blind Spot (0% Reached)',
         dashed: true,
       };
     }
     if (node.bug_count > 0 || node.friction_score >= 60) {
       return {
-        fill: '#FEF3C7',
-        stroke: '#D97706',
-        badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
-        label: 'Divergence / Bug',
+        fill: '#FFFFFF',
+        stroke: '#B45309',
+        label: 'Divergence / Defect',
         dashed: false,
       };
     }
     if (node.source === 'both') {
       return {
-        fill: '#E6F7F0',
-        stroke: '#0E7C57',
-        badgeBg: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        fill: '#FFFFFF',
+        stroke: '#07545A',
         label: 'AI + Human Verified',
         dashed: false,
       };
     }
     return {
-      fill: '#E0F2FE',
-      stroke: '#0284C7',
-      badgeBg: 'bg-sky-100 text-sky-900 border-sky-300',
+      fill: '#FFFFFF',
+      stroke: '#64748B',
       label: 'AI Swarm Explored',
       dashed: false,
     };
@@ -105,22 +101,16 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
     >
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#DCE7E3]">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#07545A] text-white">
-              <Network className="h-3 w-3 text-emerald-300" />
-              <span>Shadow-Twin Engine</span>
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]">
-              DOM SimHash + Hybrid Swarm
-            </span>
+        <div className="space-y-1">
+          <div className="flex items-center space-x-2 text-[#07545A]">
+            <Network className="h-4 w-4" />
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#102A35]">
+              Shadow-Twin Behavioral App Graph
+            </h2>
           </div>
-          <h2 className="text-lg sm:text-xl font-extrabold text-[#102A35]">
-            Live Product Behavioral State Graph
-          </h2>
           <p className="text-xs text-[#52656B] max-w-2xl">
-            Fuses autonomous AI Chaos Swarm exploration (via structural DOM SimHash deduplication) with real
-            human tester journeys to reveal unexplored blind spots and AI-vs-human divergence.
+            Maps autonomous swarm exploration (structural DOM SimHash) and human tester journeys onto one state graph
+            to expose blind spots and human-vs-AI divergence.
           </p>
         </div>
 
@@ -149,12 +139,12 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
           >
             {crawlMutation.isPending ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-300" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 <span>Swarm Crawling...</span>
               </>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 text-emerald-300" />
+                <Play className="h-3.5 w-3.5" />
                 <span>Launch Swarm</span>
               </>
             )}
@@ -163,7 +153,7 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
       </div>
 
       {crawlError && (
-        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center space-x-2">
+        <div className="p-3.5 rounded-2xl bg-[#F6F5ED] border border-rose-300 text-rose-800 text-xs flex items-center space-x-2">
           <ShieldAlert className="h-4 w-4 text-rose-600 shrink-0" />
           <span>{crawlError}</span>
         </div>
@@ -176,14 +166,14 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
       )}
 
       {isError && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+        <div className="p-4 rounded-2xl bg-[#F6F5ED] border border-rose-300 text-xs text-rose-800">
           {error?.message || 'Unable to load Shadow-Twin graph.'}
         </div>
       )}
 
       {graph && metrics && (
         <>
-          {/* Coverage & Divergence KPI Strip */}
+          {/* Uniform Minimal KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3.5 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-0.5">
               <span className="text-[11px] font-semibold text-[#52656B] flex items-center gap-1">
@@ -196,31 +186,31 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#E6F7F0]/70 border border-[#B6EDD5] space-y-0.5">
-              <span className="text-[11px] font-semibold text-[#0E7C57] flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+            <div className="p-3.5 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-0.5">
+              <span className="text-[11px] font-semibold text-[#52656B] flex items-center gap-1">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#07545A]" />
                 <span>Hybrid Coverage</span>
               </span>
-              <p className="text-xl font-extrabold text-[#0E7C57]">{metrics.overall_coverage_pct}%</p>
-              <p className="text-[10px] text-[#0E7C57]/80">{metrics.overlap_count} AI+Human overlap nodes</p>
+              <p className="text-xl font-extrabold text-[#102A35]">{metrics.overall_coverage_pct}%</p>
+              <p className="text-[10px] text-[#52656B]">{metrics.overlap_count} AI+Human overlap nodes</p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200 space-y-0.5">
-              <span className="text-[11px] font-semibold text-rose-700 flex items-center gap-1">
-                <EyeOff className="h-3.5 w-3.5" />
+            <div className="p-3.5 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-0.5">
+              <span className="text-[11px] font-semibold text-[#52656B] flex items-center gap-1">
+                <EyeOff className="h-3.5 w-3.5 text-[#52656B]" />
                 <span>Blind Spots</span>
               </span>
-              <p className="text-xl font-extrabold text-rose-700">{metrics.unexplored_blind_spots}</p>
-              <p className="text-[10px] text-rose-600">0% AI or human reach</p>
+              <p className="text-xl font-extrabold text-[#102A35]">{metrics.unexplored_blind_spots}</p>
+              <p className="text-[10px] text-[#52656B]">0% AI or human reach</p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-0.5">
-              <span className="text-[11px] font-semibold text-amber-900 flex items-center gap-1">
-                <Activity className="h-3.5 w-3.5 text-amber-600" />
+            <div className="p-3.5 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-0.5">
+              <span className="text-[11px] font-semibold text-[#52656B] flex items-center gap-1">
+                <Activity className="h-3.5 w-3.5 text-[#087C80]" />
                 <span>Divergence Index</span>
               </span>
-              <p className="text-xl font-extrabold text-amber-900">{metrics.human_ai_divergence_score}/100</p>
-              <p className="text-[10px] text-amber-800">
+              <p className="text-xl font-extrabold text-[#102A35]">{metrics.human_ai_divergence_score}/100</p>
+              <p className="text-[10px] text-[#52656B]">
                 {metrics.divergence_alerts.length} human-vs-AI alert(s)
               </p>
             </div>
@@ -231,20 +221,11 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
             {/* SVG Behavioral Graph Canvas */}
             <div className="lg:col-span-2 rounded-2xl bg-[#FAF9F5] border border-[#DCE7E3] p-3 space-y-2.5 overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-[11px] text-[#52656B]">
-                <span className="font-bold text-[#102A35]">Click any UI state node to inspect DOM SimHash &amp; telemetry</span>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#0E7C57]" /> AI+Human
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#0284C7]" /> AI Swarm
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" /> Friction/Bug
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#E11D48]" /> Blind Spot
-                  </span>
+                <span className="font-semibold text-[#102A35]">Select a state node to inspect DOM SimHash &amp; telemetry</span>
+                <div className="flex flex-wrap items-center gap-3 text-[10px]">
+                  <span>Solid Teal: AI+Human</span>
+                  <span>Amber Border: Defect</span>
+                  <span>Dashed: Blind Spot</span>
                 </div>
               </div>
 
@@ -278,8 +259,8 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
                         <path
                           d={pathD}
                           fill="none"
-                          stroke={isUnexplored ? '#FDA4AF' : edge.error_count > 0 ? '#F59E0B' : '#94A3B8'}
-                          strokeWidth={edge.error_count > 0 ? 2.5 : 1.75}
+                          stroke={isUnexplored ? '#CBD5E1' : edge.error_count > 0 ? '#B45309' : '#94A3B8'}
+                          strokeWidth={edge.error_count > 0 ? 2 : 1.5}
                           strokeDasharray={isUnexplored ? '5,5' : undefined}
                           markerEnd="url(#shadow-arrow)"
                         />
@@ -297,7 +278,7 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
 
                   {/* Nodes */}
                   {nodes.map((node) => {
-                    const style = getNodeColors(node);
+                    const style = getNodeStyle(node);
                     const isSelected = activeNode?.id === node.id;
                     return (
                       <g
@@ -315,7 +296,7 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
                             rx={16}
                             fill="none"
                             stroke="#07545A"
-                            strokeWidth={2.5}
+                            strokeWidth={2}
                             strokeDasharray="4,3"
                           />
                         )}
@@ -327,7 +308,7 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
                           rx={13}
                           fill={style.fill}
                           stroke={style.stroke}
-                          strokeWidth={isSelected ? 2.5 : 1.75}
+                          strokeWidth={isSelected ? 2.25 : 1.5}
                           strokeDasharray={style.dashed ? '5,4' : undefined}
                         />
                         <text
@@ -368,15 +349,11 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
               {activeNode ? (
                 <>
                   <div className="space-y-1 border-b border-[#DCE7E3] pb-3">
-                    <span
-                      className={`inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                        getNodeColors(activeNode).badgeBg
-                      }`}
-                    >
-                      {getNodeColors(activeNode).label}
+                    <span className="text-[11px] font-semibold text-[#07545A] block">
+                      {getNodeStyle(activeNode).label}
                     </span>
-                    <h3 className="text-sm font-extrabold text-[#102A35] pt-1">{activeNode.label}</h3>
-                    <p className="text-xs font-mono text-[#087C80]">{activeNode.route}</p>
+                    <h3 className="text-sm font-extrabold text-[#102A35]">{activeNode.label}</h3>
+                    <p className="text-xs font-mono text-[#52656B]">{activeNode.route}</p>
                   </div>
 
                   <div className="space-y-2 text-xs">
@@ -395,21 +372,21 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-[#52656B] flex items-center gap-1">
-                        <Bot className="h-3.5 w-3.5 text-[#0284C7]" /> AI Visits
+                        <Bot className="h-3.5 w-3.5 text-[#087C80]" /> AI Visits
                       </span>
                       <span className="font-bold text-[#102A35]">{activeNode.ai_visits}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-[#52656B] flex items-center gap-1">
-                        <Users className="h-3.5 w-3.5 text-[#0E7C57]" /> Human Visits
+                        <Users className="h-3.5 w-3.5 text-[#07545A]" /> Human Visits
                       </span>
                       <span className="font-bold text-[#102A35]">{activeNode.human_visits}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-[#52656B] flex items-center gap-1">
-                        <Bug className="h-3.5 w-3.5 text-rose-600" /> Bugs Mapped
+                        <Bug className="h-3.5 w-3.5 text-[#52656B]" /> Bugs Mapped
                       </span>
-                      <span className="font-bold text-rose-700">{activeNode.bug_count}</span>
+                      <span className="font-bold text-[#102A35]">{activeNode.bug_count}</span>
                     </div>
 
                     {/* Friction Bar */}
@@ -420,13 +397,7 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
                       </div>
                       <div className="w-full h-2 rounded-full bg-white border border-[#DCE7E3] overflow-hidden">
                         <div
-                          className={`h-full transition-all ${
-                            activeNode.friction_score >= 65
-                              ? 'bg-rose-500'
-                              : activeNode.friction_score >= 35
-                              ? 'bg-amber-500'
-                              : 'bg-emerald-500'
-                          }`}
+                          className="h-full bg-[#07545A] transition-all"
                           style={{ width: `${Math.min(100, activeNode.friction_score)}%` }}
                         />
                       </div>
@@ -434,11 +405,11 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
                   </div>
 
                   {activeNode.console_errors && activeNode.console_errors.length > 0 && (
-                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-rose-800 block">
-                        Errors / Mapped Defects
+                    <div className="p-3 rounded-xl bg-white border border-[#DCE7E3] space-y-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#52656B] block">
+                        Mapped Defects / Errors
                       </span>
-                      <ul className="space-y-1 text-[11px] text-rose-700 font-mono">
+                      <ul className="space-y-1 text-[11px] text-[#102A35] font-mono">
                         {activeNode.console_errors.map((errStr, i) => (
                           <li key={i} className="truncate" title={errStr}>
                             • {errStr}
@@ -456,9 +427,9 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
 
           {/* Human-vs-AI Divergence Alerts */}
           {metrics.divergence_alerts.length > 0 && (
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
-              <div className="flex items-center space-x-2 text-xs font-extrabold text-amber-900 uppercase tracking-wider">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <div className="p-4 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-2">
+              <div className="flex items-center space-x-2 text-xs font-bold text-[#102A35] uppercase tracking-wider">
+                <AlertTriangle className="h-4 w-4 text-[#07545A]" />
                 <span>Human-vs-AI Coverage Divergence Alerts ({metrics.divergence_alerts.length})</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -467,12 +438,12 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
                     key={i}
                     type="button"
                     onClick={() => setSelectedNodeId(al.node_id)}
-                    className="p-3 rounded-xl bg-white border border-amber-200 text-left text-xs hover:border-amber-400 transition-colors cursor-pointer"
+                    className="p-3 rounded-xl bg-white border border-[#DCE7E3] text-left text-xs hover:border-[#087C80] transition-colors cursor-pointer"
                   >
                     <span className="font-bold text-[#102A35] block">
                       {al.label} ({al.route})
                     </span>
-                    <span className="text-[11px] text-amber-900">{al.message}</span>
+                    <span className="text-[11px] text-[#52656B]">{al.message}</span>
                   </button>
                 ))}
               </div>
@@ -493,15 +464,15 @@ export const ShadowTwinGraphPanel: React.FC<ShadowTwinGraphPanelProps> = ({
               </button>
 
               {showSwarmLogs && (
-                <div className="mt-3 rounded-2xl bg-[#102A35] text-teal-50 p-4 text-[11px] font-mono space-y-1.5 max-h-56 overflow-y-auto">
+                <div className="mt-3 rounded-2xl bg-[#102A35] text-slate-100 p-4 text-[11px] font-mono space-y-1.5 max-h-56 overflow-y-auto">
                   {graph.swarm_logs.map((entry) => (
                     <div key={entry.step} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="text-emerald-300 font-bold">[{entry.agent_name}]</span>
-                      <span className="text-teal-200">#{entry.step}</span>
-                      <span className="px-1.5 py-0.2 rounded bg-white/10 text-white">{entry.status}</span>
-                      <span className="text-slate-300">{entry.dom_hash.slice(0, 12)}</span>
-                      <span className="text-amber-200">{entry.duration_ms}ms</span>
-                      <span className="text-white/90">— {entry.finding}</span>
+                      <span className="text-teal-300 font-bold">[{entry.agent_name}]</span>
+                      <span className="text-slate-400">#{entry.step}</span>
+                      <span className="text-white">{entry.status}</span>
+                      <span className="text-slate-400">{entry.dom_hash.slice(0, 12)}</span>
+                      <span className="text-slate-300">{entry.duration_ms}ms</span>
+                      <span className="text-slate-100">— {entry.finding}</span>
                     </div>
                   ))}
                 </div>

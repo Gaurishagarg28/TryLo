@@ -34,7 +34,7 @@ const PROMPT_TEMPLATES = [
   {
     label: 'SaaS + Pro Perk',
     prompt:
-      'Launch a usability beta for our B2B SaaS workflow dashboard. Required skills: UI/UX Feedback, QA Testing, React. Perks: Free 1-year Pro subscription license + Early Adopter badge. Target 25 intermediate testers on Web Browser for 2 weeks.',
+      'Launch a usability beta for our B2B SaaS workflow dashboard. Required skills: UI/UX Feedback, QA Testing, React. Perks: Free 1-year Pro subscription license + Early Adopter badge. Target 25 intermediate testers on Web Browser and Mac for 2 weeks.',
   },
   {
     label: 'Fintech + Cash Bounty',
@@ -131,7 +131,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
         published: true,
         auto_publish_notice: null,
       });
-      setPublishNotice('Campaign is now live and open for beta tester discovery!');
+      setPublishNotice('Campaign is now live and open for beta tester discovery.');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to publish campaign.';
       setErrorMsg(msg);
@@ -152,34 +152,22 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
 
     return (
       <div className="space-y-6 animate-in fade-in duration-300" id="ai-onboarding-success-view">
-        {/* Celebration Banner */}
-        <div className="rounded-3xl bg-gradient-to-br from-[#07545A] via-[#0F353E] to-[#102A35] text-white p-6 sm:p-8 shadow-md space-y-4">
+        {/* Clean Confirmation Header */}
+        <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Campaign Created in Your Account</span>
-                </span>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${
-                    camp.status === 'published'
-                      ? 'bg-emerald-500 text-white'
-                      : 'bg-amber-400/20 text-amber-200 border border-amber-300/30'
-                  }`}
-                >
-                  {camp.status}
-                </span>
-                <span className="text-[11px] text-teal-200">{result.engine_used}</span>
+            <div className="space-y-1">
+              <div className="flex items-center space-x-2 text-xs font-semibold text-[#07545A]">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Campaign Created in Your Account ({camp.status})</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">{camp.title}</h2>
-              <p className="text-xs sm:text-sm text-teal-100">{camp.summary}</p>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#102A35] tracking-tight">{camp.title}</h2>
+              <p className="text-xs sm:text-sm text-[#52656B]">{camp.summary}</p>
             </div>
 
             <button
               type="button"
               onClick={handleReset}
-              className="shrink-0 inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors cursor-pointer"
+              className="shrink-0 inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-colors cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Onboard Another</span>
@@ -187,32 +175,31 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
           </div>
 
           {result.startup_created && (
-            <div className="p-3 rounded-2xl bg-white/10 border border-white/15 text-xs text-teal-50 flex items-center space-x-2">
-              <Building2 className="h-4 w-4 text-emerald-300 shrink-0" />
+            <div className="p-3 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] text-xs text-[#102A35] flex items-center space-x-2">
+              <Building2 className="h-4 w-4 text-[#07545A] shrink-0" />
               <span>
-                We also set up your startup workspace <strong className="text-white">{result.startup_name}</strong>{' '}
-                automatically so your campaign is ready right away.
+                Created startup workspace <strong>{result.startup_name}</strong> automatically for this campaign.
               </span>
             </div>
           )}
 
           {result.auto_publish_notice && (
-            <div className="p-3 rounded-2xl bg-amber-500/20 border border-amber-300/40 text-xs text-amber-100 flex items-start space-x-2">
-              <AlertCircle className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
+            <div className="p-3 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] text-xs text-[#102A35] flex items-start space-x-2">
+              <AlertCircle className="h-4 w-4 text-[#07545A] shrink-0 mt-0.5" />
               <span>{result.auto_publish_notice}</span>
             </div>
           )}
 
           {publishNotice && (
-            <div className="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-300/40 text-xs text-emerald-100 flex items-center space-x-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
+            <div className="p-3 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] text-xs text-[#07545A] font-medium flex items-center space-x-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{publishNotice}</span>
             </div>
           )}
         </div>
 
         {errorMsg && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center space-x-2">
+          <div className="p-4 rounded-2xl bg-[#F6F5ED] border border-rose-300 text-rose-800 text-xs flex items-center space-x-2">
             <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -222,32 +209,28 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
         <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 sm:p-7 space-y-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#DCE7E3]">
             <div>
-              <h3 className="text-base font-bold text-[#102A35]">What TryLo AI Configured For You</h3>
+              <h3 className="text-base font-bold text-[#102A35]">Campaign Configuration Summary</h3>
               <p className="text-xs text-[#52656B]">
                 Saved under <span className="font-semibold text-[#102A35]">{result.startup_name}</span> &bull; slug:{' '}
                 <span className="font-mono">{camp.slug}</span>
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="text-xs font-semibold text-[#102A35] flex items-center space-x-1.5">
               {camp.reward_type === 'monetary' && (
-                <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]">
-                  <Coins className="h-3.5 w-3.5" />
+                <>
+                  <Coins className="h-3.5 w-3.5 text-[#07545A]" />
                   <span>
                     {camp.reward_currency || 'USD'} {camp.reward_amount} / tester
                   </span>
-                </span>
+                </>
               )}
               {camp.reward_type === 'perk' && (
-                <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
-                  <Gift className="h-3.5 w-3.5" />
+                <>
+                  <Gift className="h-3.5 w-3.5 text-[#07545A]" />
                   <span>Perk: {camp.reward_description}</span>
-                </span>
+                </>
               )}
-              {camp.reward_type === 'unpaid' && (
-                <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#EFEFE5] text-[#52656B] border border-[#DCE7E3]">
-                  <span>Early-Access Volunteer Beta</span>
-                </span>
-              )}
+              {camp.reward_type === 'unpaid' && <span>Early-Access Volunteer Beta</span>}
             </div>
           </div>
 
@@ -277,7 +260,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                 {skills.map((s) => (
                   <span
                     key={s}
-                    className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]"
+                    className="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3]"
                   >
                     {s}
                   </span>
@@ -294,12 +277,12 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                 {devices.map((d) => (
                   <span
                     key={d}
-                    className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3]"
+                    className="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3]"
                   >
                     {d}
                   </span>
                 ))}
-                <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white text-[#102A35] border border-[#DCE7E3]">
+                <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#102A35] border border-[#DCE7E3]">
                   Max {camp.max_testers || 25} testers &bull; {camp.target_audience?.experience_level || 'Intermediate'}
                 </span>
               </div>
@@ -324,7 +307,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                     {t.description && <p className="text-xs text-[#52656B]">{t.description}</p>}
                   </div>
                   {t.is_required && (
-                    <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                    <span className="shrink-0 text-[10px] font-semibold text-[#52656B]">
                       Required
                     </span>
                   )}
@@ -334,11 +317,11 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
           </div>
 
           {/* Private Access Notice */}
-          <div className="p-3.5 rounded-2xl bg-[#E6F7F0] border border-[#B6EDD5] text-xs text-[#0E7C57] flex items-start space-x-2">
-            <Lock className="h-4 w-4 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] text-xs text-[#52656B] flex items-start space-x-2">
+            <Lock className="h-4 w-4 text-[#07545A] shrink-0 mt-0.5" />
             <span>
-              <strong>Protected Access Instructions generated:</strong> Only testers you accept will see your sandbox
-              access details. You can customize them anytime before or after publishing.
+              <strong className="text-[#102A35]">Protected Access Instructions generated:</strong> Only accepted testers
+              can view sandbox credentials. You can edit them anytime.
             </span>
           </div>
 
@@ -371,7 +354,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                   id="ai-onboard-publish-now-btn"
                   onClick={handlePublishCreatedDraft}
                   disabled={publishMutation.isPending}
-                  className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#0E7C57] hover:bg-[#07545A] text-white shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {publishMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -387,7 +370,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                   to={`/campaigns/p/${camp.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#E6F7F0] hover:bg-[#d0f3e3] text-[#0E7C57] border border-[#B6EDD5] transition-colors"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-colors"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   <span>View Public Page</span>
@@ -403,35 +386,34 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
 
   return (
     <form onSubmit={handleCreateWithAi} className="space-y-6 animate-in fade-in duration-300">
-      {/* Hero Banner */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#07545A] via-[#0F353E] to-[#102A35] text-white p-6 sm:p-7 shadow-md space-y-2">
+      {/* Clean Header Card */}
+      <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 sm:p-7 shadow-xs space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
-            <Sparkles className="h-3 w-3" />
-            <span>AI-Based Campaign Onboarding</span>
-          </span>
+          <div className="flex items-center space-x-2 text-[#07545A]">
+            <Sparkles className="h-4 w-4" />
+            <span className="text-xs font-bold uppercase tracking-wider">AI-Based Campaign Onboarding</span>
+          </div>
           {onSwitchToManual && (
             <button
               type="button"
               onClick={onSwitchToManual}
-              className="text-xs font-semibold text-teal-200 hover:text-white underline cursor-pointer"
+              className="text-xs font-semibold text-[#07545A] hover:text-[#087C80] underline cursor-pointer"
             >
               Switch to Manual 5-Step Wizard
             </button>
           )}
         </div>
-        <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[#102A35] tracking-tight">
           Describe your campaign in plain English — AI builds &amp; saves it to your account.
         </h2>
-        <p className="text-xs sm:text-sm text-teal-100 max-w-2xl">
+        <p className="text-xs sm:text-sm text-[#52656B] max-w-2xl">
           Mention what your product does, the tester skills you need, perks or bounties, and target devices. TryLo AI
-          automatically configures tasks, screening questions, audience targeting, and saves the campaign directly into
-          your founder workspace.
+          configures tasks, screening questions, and audience targeting directly in your workspace.
         </p>
       </div>
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-[#F6F5ED] border border-rose-300 text-rose-800 text-xs sm:text-sm flex items-start justify-between gap-3">
           <div className="flex items-start space-x-2">
             <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
@@ -521,7 +503,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                 key={s.label}
                 type="button"
                 onClick={() => handleAppendSnippet(s.text)}
-                className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F6F5ED] hover:bg-[#D7EFEB] text-[#07545A] border border-[#DCE7E3] transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-colors cursor-pointer"
               >
                 {s.label}
               </button>
@@ -532,7 +514,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
         {/* Starter Templates */}
         <div className="space-y-2 pt-2 border-t border-[#DCE7E3]">
           <span className="text-[11px] font-bold text-[#52656B] uppercase tracking-wider block">
-            Or try a 1-click prompt example:
+            Or try a prompt example:
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {PROMPT_TEMPLATES.map((tpl) => (
@@ -540,7 +522,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                 key={tpl.label}
                 type="button"
                 onClick={() => setPrompt(tpl.prompt)}
-                className="p-3 rounded-2xl bg-[#F6F5ED] hover:bg-[#D7EFEB]/60 border border-[#DCE7E3] text-left transition-colors cursor-pointer space-y-1"
+                className="p-3 rounded-2xl bg-[#F6F5ED] hover:bg-[#EFEFE5] border border-[#DCE7E3] text-left transition-colors cursor-pointer space-y-1"
               >
                 <span className="text-xs font-bold text-[#07545A] flex items-center space-x-1.5">
                   <Wand2 className="h-3 w-3" />
@@ -580,7 +562,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                 onClick={() => setAutoPublish(false)}
                 className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                   !autoPublish
-                    ? 'bg-[#D7EFEB] text-[#07545A] border-[#087C80]'
+                    ? 'bg-[#07545A] text-white border-[#07545A]'
                     : 'bg-[#F6F5ED] text-[#52656B] border-[#DCE7E3]'
                 }`}
               >
@@ -591,7 +573,7 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
                 onClick={() => setAutoPublish(true)}
                 className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                   autoPublish
-                    ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#0E7C57]'
+                    ? 'bg-[#07545A] text-white border-[#07545A]'
                     : 'bg-[#F6F5ED] text-[#52656B] border-[#DCE7E3]'
                 }`}
               >
@@ -614,12 +596,12 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
           >
             {aiOnboardMutation.isPending ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin text-teal-200" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 <span>Creating Campaign in Your Account...</span>
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4 text-emerald-300" />
+                <Sparkles className="h-4 w-4" />
                 <span>{autoPublish ? 'Create & Publish Campaign' : 'Create Campaign with AI'}</span>
               </>
             )}

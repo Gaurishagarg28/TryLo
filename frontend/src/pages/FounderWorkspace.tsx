@@ -238,7 +238,7 @@ export const FounderWorkspace: React.FC = () => {
                   to="/founder/campaigns/ai-onboard"
                   className="inline-flex items-center space-x-1.5 px-4.5 py-2.5 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white transition-all shadow-xs"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+                  <Sparkles className="h-3.5 w-3.5" />
                   <span>AI Campaign Onboarding</span>
                 </Link>
                 <Link
@@ -330,9 +330,6 @@ export const FounderWorkspace: React.FC = () => {
                     <h2 className="text-base sm:text-lg font-bold text-[#102A35]">
                       Founder QA Intelligence Overview
                     </h2>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#07545A] text-white">
-                      V2 Suite
-                    </span>
                   </div>
                   <p className="text-xs text-[#52656B]">
                     Macro analytics across all your registered startups and beta campaigns.
@@ -420,9 +417,6 @@ export const FounderWorkspace: React.FC = () => {
                     <h2 className="text-base sm:text-lg font-bold text-[#102A35]">
                       Escrow Vault &amp; UPI Payout Ledger
                     </h2>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#087C80] text-white">
-                      Fintech V2
-                    </span>
                   </div>
                   <p className="text-xs text-[#52656B]">
                     Live trust escrow accounting and simulated NPCI instant UPI disbursements.
@@ -579,16 +573,16 @@ export const FounderWorkspace: React.FC = () => {
             <Link
               to="/founder/campaigns/ai-onboard"
               id="founder-workspace-ai-onboard-btn"
-              className="p-4.5 rounded-2xl bg-gradient-to-br from-[#07545A] to-[#0F353E] text-white hover:shadow-md transition-all space-y-1.5 block group shadow-xs"
+              className="p-4.5 rounded-2xl bg-[#F6F5ED] hover:bg-white border border-[#DCE7E3] hover:border-[#087C80]/50 transition-all space-y-1.5 block group shadow-2xs"
             >
-              <div className="flex items-center justify-between text-xs font-semibold">
+              <div className="flex items-center justify-between text-[#07545A] text-xs font-semibold">
                 <div className="flex items-center space-x-2">
-                  <Sparkles className="h-4 w-4 text-emerald-300" />
+                  <Sparkles className="h-4 w-4" />
                   <span>AI Campaign Onboarding</span>
                 </div>
-                <ArrowRight className="h-3 w-3 text-teal-200 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
               </div>
-              <p className="text-[11px] text-teal-100">
+              <p className="text-[11px] text-[#52656B]">
                 Describe your campaign, skills &amp; perks in 1 prompt — AI creates it in your account.
               </p>
             </Link>

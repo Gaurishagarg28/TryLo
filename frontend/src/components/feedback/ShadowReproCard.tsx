@@ -30,23 +30,14 @@ export const ShadowReproCard: React.FC<ShadowReproCardProps> = ({ feedbackId }) 
     }
   };
 
-  const getEscrowLabel = (rec: string) => {
+  const getEscrowText = (rec: string) => {
     if (rec === 'unlock_payout') {
-      return {
-        text: 'Escrow Verified: Bug deterministically reproduced — safe to release bounty',
-        classes: 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]',
-      };
+      return 'Escrow Verified: Bug deterministically reproduced — safe to release bounty.';
     }
     if (rec === 'needs_human_review') {
-      return {
-        text: 'Inconclusive Replay: Founder review recommended before escrow release',
-        classes: 'bg-amber-50 text-amber-900 border-amber-200',
-      };
+      return 'Inconclusive Replay: Founder review recommended before escrow release.';
     }
-    return {
-      text: 'Hold Escrow: Reproduction steps insufficient or unverified in sandbox',
-      classes: 'bg-rose-50 text-rose-800 border-rose-200',
-    };
+    return 'Hold Escrow: Reproduction steps insufficient or unverified in sandbox.';
   };
 
   return (
@@ -57,27 +48,16 @@ export const ShadowReproCard: React.FC<ShadowReproCardProps> = ({ feedbackId }) 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#DCE7E3]">
         <div className="space-y-1">
           <div className="flex items-center space-x-2">
-            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#07545A] text-white">
-              <Network className="h-3 w-3 text-emerald-300" />
-              <span>Shadow-Twin Sandbox Reproducer</span>
-            </span>
+            <Network className="h-4 w-4 text-[#07545A]" />
+            <h3 className="text-base font-extrabold text-[#102A35]">
+              Shadow-Twin Sandbox Reproducer
+            </h3>
             {repro && (
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${
-                  repro.repro_status === 'reproduced'
-                    ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
-                    : repro.repro_status === 'inconclusive'
-                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}
-              >
-                {repro.repro_status.replace('_', ' ')} &bull; {repro.confidence_score}% Confidence
+              <span className="text-xs font-semibold text-[#07545A]">
+                ({repro.repro_status.replace('_', ' ').toUpperCase()} &bull; {repro.confidence_score}%)
               </span>
             )}
           </div>
-          <h3 className="text-base font-extrabold text-[#102A35]">
-            Deterministic Bug Replay &amp; Escrow Verification
-          </h3>
           <p className="text-xs text-[#52656B]">
             Replays the tester’s reproduction steps against the Shadow-Twin UI state graph and target endpoint.
           </p>
@@ -92,12 +72,12 @@ export const ShadowReproCard: React.FC<ShadowReproCardProps> = ({ feedbackId }) 
         >
           {runMutation.isPending ? (
             <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-300" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
               <span>Replaying in Sandbox...</span>
             </>
           ) : (
             <>
-              <Play className="h-3.5 w-3.5 text-emerald-300" />
+              <Play className="h-3.5 w-3.5" />
               <span>{repro ? 'Re-Run Sandbox Replay' : 'Auto-Reproduce in Sandbox'}</span>
             </>
           )}
@@ -105,14 +85,12 @@ export const ShadowReproCard: React.FC<ShadowReproCardProps> = ({ feedbackId }) 
       </div>
 
       {runMutation.isError && (
-        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+        <div className="p-3.5 rounded-2xl bg-[#F6F5ED] border border-rose-300 text-xs text-rose-800">
           {runMutation.error?.message || 'Failed to run sandbox reproduction.'}
         </div>
       )}
 
-      {isLoading && (
-        <div className="h-24 rounded-2xl bg-[#F6F5ED] animate-pulse" />
-      )}
+      {isLoading && <div className="h-24 rounded-2xl bg-[#F6F5ED] animate-pulse" />}
 
       {!isLoading && !repro && (
         <div className="p-5 rounded-2xl bg-[#F6F5ED] border border-dashed border-[#DCE7E3] text-center space-y-1.5">
@@ -127,25 +105,21 @@ export const ShadowReproCard: React.FC<ShadowReproCardProps> = ({ feedbackId }) 
       {repro && (
         <div className="space-y-4 animate-in fade-in duration-200">
           {/* Escrow Verification Banner */}
-          <div
-            className={`p-3.5 rounded-2xl border text-xs font-semibold flex items-center justify-between gap-3 ${
-              getEscrowLabel(repro.escrow_recommendation).classes
-            }`}
-          >
+          <div className="p-3.5 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] text-xs font-semibold text-[#102A35] flex items-center justify-between gap-3">
             <div className="flex items-center space-x-2">
-              <Coins className="h-4 w-4 shrink-0" />
-              <span>{getEscrowLabel(repro.escrow_recommendation).text}</span>
+              <Coins className="h-4 w-4 text-[#07545A] shrink-0" />
+              <span>{getEscrowText(repro.escrow_recommendation)}</span>
             </div>
-            <span className="text-[10px] font-mono shrink-0">
+            <span className="text-[10px] font-mono text-[#52656B] shrink-0">
               {repro.duration_ms}ms &bull; {repro.execution_mode}
             </span>
           </div>
 
           {/* Root Cause Hypothesis */}
           <div className="p-4 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-1">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#07545A] flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Shadow-Twin Root Cause Hypothesis</span>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#52656B] flex items-center gap-1">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#07545A]" />
+              <span>Root Cause Hypothesis</span>
             </span>
             <p className="text-xs text-[#102A35] leading-relaxed">{repro.root_cause_hypothesis}</p>
           </div>
@@ -164,7 +138,7 @@ export const ShadowReproCard: React.FC<ShadowReproCardProps> = ({ feedbackId }) 
                   <div className="space-y-0.5 flex-1">
                     <div className="flex items-center space-x-2">
                       {st.status === 'pass' ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                        <CheckCircle2 className="h-4 w-4 text-[#07545A] shrink-0" />
                       ) : st.status === 'fail' ? (
                         <XCircle className="h-4 w-4 text-rose-600 shrink-0" />
                       ) : (
@@ -180,15 +154,7 @@ export const ShadowReproCard: React.FC<ShadowReproCardProps> = ({ feedbackId }) 
                   </div>
                   <div className="flex items-center gap-2 pl-6 sm:pl-0 shrink-0 font-mono text-[10px] text-[#52656B]">
                     <span>{st.selector_or_endpoint}</span>
-                    {st.http_status && (
-                      <span
-                        className={`px-2 py-0.5 rounded font-bold ${
-                          st.http_status >= 400 ? 'bg-rose-100 text-rose-800' : 'bg-[#E6F7F0] text-[#0E7C57]'
-                        }`}
-                      >
-                        HTTP {st.http_status}
-                      </span>
-                    )}
+                    {st.http_status && <span>HTTP {st.http_status}</span>}
                     <span>{st.latency_ms}ms</span>
                   </div>
                 </div>
@@ -198,8 +164,8 @@ export const ShadowReproCard: React.FC<ShadowReproCardProps> = ({ feedbackId }) 
 
           {/* Captured Console / Network Errors */}
           {(repro.console_errors_captured.length > 0 || repro.network_failures_captured.length > 0) && (
-            <div className="p-3.5 rounded-2xl bg-[#102A35] text-rose-200 font-mono text-[11px] space-y-1">
-              <div className="flex items-center space-x-1.5 text-teal-200 font-bold uppercase text-[10px]">
+            <div className="p-3.5 rounded-2xl bg-[#102A35] text-slate-100 font-mono text-[11px] space-y-1">
+              <div className="flex items-center space-x-1.5 text-teal-300 font-bold uppercase text-[10px]">
                 <Terminal className="h-3.5 w-3.5" />
                 <span>Captured Runtime Diagnostics</span>
               </div>

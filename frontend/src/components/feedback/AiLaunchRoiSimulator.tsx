@@ -96,9 +96,6 @@ export const AiLaunchRoiSimulator: React.FC<AiLaunchRoiSimulatorProps> = ({
               <h3 className="text-base font-extrabold text-[#102A35]">
                 Launch &amp; Revenue "What-If" Simulator
               </h3>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200">
-                Predictive ROI
-              </span>
             </div>
             <p className="text-xs text-[#52656B] max-w-2xl leading-relaxed">
               Check hypothetical defect hotfixes below to simulate real-time release readiness, protected MRR, and churn reduction.

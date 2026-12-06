@@ -243,9 +243,9 @@ export const StartupCampaignListPage: React.FC = () => {
                 <Link
                   to={`/founder/startups/${startupId}/campaigns/ai-onboard`}
                   id="ai-onboard-campaign-btn"
-                  className="inline-flex items-center space-x-2 px-4.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#07545A] to-[#087C80] hover:from-[#087C80] hover:to-[#07545A] text-white shadow-xs transition-all"
+                  className="inline-flex items-center space-x-2 px-4.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
                 >
-                  <Sparkles className="h-4 w-4 text-emerald-300" />
+                  <Sparkles className="h-4 w-4" />
                   <span>AI Campaign Onboarding</span>
                 </Link>
                 <Link
@@ -378,7 +378,7 @@ export const StartupCampaignListPage: React.FC = () => {
                   to={`/founder/startups/${startupId}/campaigns/ai-onboard`}
                   className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
                 >
-                  <Sparkles className="h-4 w-4 text-emerald-300" />
+                  <Sparkles className="h-4 w-4" />
                   <span>Try AI Campaign Onboarding</span>
                 </Link>
                 <Link

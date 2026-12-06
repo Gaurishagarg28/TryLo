@@ -65,9 +65,6 @@ export const AiSyntheticPersonaAudit: React.FC<AiSyntheticPersonaAuditProps> = (
               <h3 className="text-base font-extrabold text-[#102A35]">
                 Synthetic AI Pre-Flight Testing
               </h3>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 text-purple-800 border border-purple-200">
-                Frontier Simulation
-              </span>
             </div>
             <p className="text-xs text-[#52656B] max-w-2xl leading-relaxed">
               Simulate 3 diverse human beta personas in 10 seconds before live testers begin testing {campaignTitle ? `"${campaignTitle}"` : 'your campaign'}.

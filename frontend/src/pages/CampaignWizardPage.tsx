@@ -582,23 +582,14 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               }`}
             >
               <div className="flex items-center space-x-2.5">
-                <Sparkles className={`h-4 w-4 shrink-0 ${creationMode === 'ai' ? 'text-emerald-300' : 'text-[#087C80]'}`} />
+                <Sparkles className="h-4 w-4 shrink-0" />
                 <div>
                   <span className="text-xs font-bold block">AI-Based Campaign Onboarding</span>
-                  <span className={`text-[11px] block ${creationMode === 'ai' ? 'text-teal-100' : 'text-[#52656B]'}`}>
-                    1 prompt &rarr; AI creates the campaign in your account
+                  <span className={`text-[11px] block ${creationMode === 'ai' ? 'text-white/80' : 'text-[#52656B]'}`}>
+                    Describe campaign, skills &amp; perks in 1 prompt
                   </span>
                 </div>
               </div>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase shrink-0 ${
-                  creationMode === 'ai'
-                    ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
-                    : 'bg-[#D7EFEB] text-[#07545A]'
-                }`}
-              >
-                Easy
-              </span>
             </button>
 
             <button
@@ -610,13 +601,13 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               }}
               className={`p-3 rounded-xl text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
                 creationMode === 'manual'
-                  ? 'bg-[#D7EFEB] text-[#07545A] border border-[#087C80]/40 shadow-2xs'
+                  ? 'bg-[#07545A] text-white shadow-xs'
                   : 'bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35]'
               }`}
             >
               <div>
                 <span className="text-xs font-bold block">Manual 5-Step Wizard</span>
-                <span className="text-[11px] text-[#52656B] block">
+                <span className={`text-[11px] block ${creationMode === 'manual' ? 'text-white/80' : 'text-[#52656B]'}`}>
                   Configure overview, tasks, skills, perks &amp; dates step-by-step
                 </span>
               </div>
@@ -694,29 +685,22 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
           </div>
         )}
 
-        {/* AI Campaign Architect Hero Card */}
-        <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#07545A] via-[#0F353E] to-[#102A35] text-white shadow-md relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1 relative z-10 max-w-xl">
-            <div className="flex items-center space-x-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
-                <Sparkles className="h-3 w-3 text-emerald-300" />
-                <span>Prompt-to-Campaign AI Architect</span>
-              </span>
-              <span className="text-[10px] text-teal-200">Zero-Cost Frontier AI + Local Engine</span>
-            </div>
-            <h3 className="text-base sm:text-lg font-extrabold text-white">
-              Have a product concept or URL? Draft this entire campaign in 5 seconds.
+        {/* AI Campaign Architect Card */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#DCE7E3] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1 max-w-xl">
+            <h3 className="text-base sm:text-lg font-extrabold text-[#102A35]">
+              Have a product concept or URL? Draft this entire campaign from a prompt.
             </h3>
-            <p className="text-xs text-teal-100">
-              Auto-synthesizes campaign objectives, structured testing tasks with pass criteria, target audience demographics, and screening questions.
+            <p className="text-xs text-[#52656B]">
+              Auto-synthesizes campaign objectives, structured testing tasks, target audience demographics, and screening questions.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowAiArchitectModal(true)}
-            className="relative z-10 shrink-0 inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl text-xs font-bold bg-white text-[#07545A] hover:bg-[#F6F5ED] transition-all shadow-md cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
+            className="shrink-0 inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl text-xs font-bold bg-[#07545A] text-white hover:bg-[#087C80] transition-all shadow-xs cursor-pointer"
           >
-            <Sparkles className="h-4 w-4 text-[#087C80]" />
+            <Sparkles className="h-4 w-4" />
             <span>Architect with AI</span>
           </button>
         </div>
@@ -1200,7 +1184,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                           : 'bg-[#F6F5ED] text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
                       }`}
                     >
-                      {selectedDevices.includes(dev) ? '✓ ' : '+ '}
+                      {selectedDevices.includes(dev) ? 'Selected: ' : '+ '}
                       {dev}
                     </button>
                   ))}
@@ -1224,7 +1208,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                           : 'bg-[#F6F5ED] text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
                       }`}
                     >
-                      {skills.includes(sk) ? '✓ ' : '+ '}
+                      {skills.includes(sk) ? 'Selected: ' : '+ '}
                       {sk}
                     </button>
                   ))}
@@ -1264,7 +1248,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                           : 'bg-[#F6F5ED] text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
                       }`}
                     >
-                      {interests.includes(int) ? '✓ ' : '+ '}
+                      {interests.includes(int) ? 'Selected: ' : '+ '}
                       {int}
                     </button>
                   ))}

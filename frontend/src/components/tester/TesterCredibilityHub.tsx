@@ -1514,11 +1514,11 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                     onChange={(e) => setRevRating(Number(e.target.value))}
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-[#DCE7E3] bg-white focus:outline-none focus:border-[#087C80]"
                   >
-                    <option value={5}>⭐⭐⭐⭐⭐ 5 Stars (Exceptional)</option>
-                    <option value={4}>⭐⭐⭐⭐ 4 Stars (Very Good)</option>
-                    <option value={3}>⭐⭐⭐ 3 Stars (Good)</option>
-                    <option value={2}>⭐⭐ 2 Stars (Fair)</option>
-                    <option value={1}>⭐ 1 Star (Poor)</option>
+                    <option value={5}>5 Stars (Exceptional)</option>
+                    <option value={4}>4 Stars (Very Good)</option>
+                    <option value={3}>3 Stars (Good)</option>
+                    <option value={2}>2 Stars (Fair)</option>
+                    <option value={1}>1 Star (Poor)</option>
                   </select>
                 </div>
               </div>

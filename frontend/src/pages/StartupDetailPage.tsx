@@ -256,7 +256,7 @@ export const StartupDetailPage: React.FC = () => {
                 id="detail-ai-onboard-campaign-btn"
                 className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
               >
-                <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+                <Sparkles className="h-3.5 w-3.5" />
                 <span>AI Campaign Onboarding</span>
               </Link>
               <Link
