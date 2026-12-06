@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Sparkles,
   Code2,
@@ -18,6 +18,29 @@ import { Link } from 'react-router-dom';
 export const AiSuperIntelligenceShowcase: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'playwright' | 'patch' | 'simulator' | 'synthetic'>('playwright');
   const [copied, setCopied] = useState(false);
+  const [hasEnteredView, setHasEnteredView] = useState(
+    () => typeof IntersectionObserver === 'undefined'
+  );
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setHasEnteredView(true);
+        }
+      },
+      { threshold: 0.14 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const samplePlaywrightCode = `import { test, expect } from '@playwright/test';
 
@@ -57,15 +80,14 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
   };
 
   return (
-    <section className="relative py-8 sm:py-12" id="ai-intelligence">
+    <section ref={sectionRef} className="relative py-8 sm:py-12" id="ai-intelligence">
       <div className="space-y-12">
         {/* Section Heading */}
-        <div className="text-center space-y-3 max-w-3xl mx-auto">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-purple-100 to-emerald-100 border border-purple-200 text-purple-900 text-xs font-bold">
-            <Sparkles className="h-3.5 w-3.5 text-purple-600" />
-            <span>TryLo Super-Intelligence Suite</span>
-          </div>
-
+        <div
+          className={`text-center space-y-3 max-w-3xl mx-auto transition-all duration-700 ease-out ${
+            hasEnteredView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+        >
           <h2 className="text-3xl sm:text-5xl font-black text-[#102A35] tracking-tight leading-tight">
             Stop Chasing Vague Bugs. <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#07545A] via-[#087C80] to-emerald-600">
@@ -81,44 +103,136 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
         {/* 4 Feature Pillars Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {/* Card 1 */}
-          <div className="p-6 rounded-3xl bg-white border border-[#DCE7E3] hover:border-[#087C80] hover:shadow-lg transition-all space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => setActiveTab('playwright')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActiveTab('playwright');
+              }
+            }}
+            style={{ animationDelay: '0ms' }}
+            className={`group relative overflow-hidden p-6 rounded-3xl bg-white border transition-all duration-300 ease-out space-y-3 cursor-pointer hover:-translate-y-1.5 hover:shadow-lg ${
+              activeTab === 'playwright'
+                ? 'border-[#087C80] ring-2 ring-[#087C80]/15 shadow-md'
+                : 'border-[#DCE7E3] hover:border-[#087C80]'
+            } ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
+          >
+            <div
+              className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-300 ease-out ${
+                activeTab === 'playwright' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+              }`}
+            />
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 group-hover:scale-110 transition-transform duration-300">
               <Code2 className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-bold text-[#102A35]">Autonomous E2E Scripts</h3>
+            <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
+              Autonomous E2E Scripts
+            </h3>
             <p className="text-xs text-[#52656B] leading-relaxed">
               Instantly converts user bug reports and repro steps into ready-to-run Playwright &amp; Cypress `.spec.ts` files.
             </p>
           </div>
 
           {/* Card 2 */}
-          <div className="p-6 rounded-3xl bg-white border border-[#DCE7E3] hover:border-[#087C80] hover:shadow-lg transition-all space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => setActiveTab('simulator')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActiveTab('simulator');
+              }
+            }}
+            style={{ animationDelay: '85ms' }}
+            className={`group relative overflow-hidden p-6 rounded-3xl bg-white border transition-all duration-300 ease-out space-y-3 cursor-pointer hover:-translate-y-1.5 hover:shadow-lg ${
+              activeTab === 'simulator'
+                ? 'border-[#087C80] ring-2 ring-[#087C80]/15 shadow-md'
+                : 'border-[#DCE7E3] hover:border-[#087C80]'
+            } ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
+          >
+            <div
+              className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-300 ease-out ${
+                activeTab === 'simulator' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+              }`}
+            />
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 group-hover:scale-110 transition-transform duration-300">
               <Sliders className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-bold text-[#102A35]">Launch &amp; ROI Simulator</h3>
+            <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
+              Launch &amp; ROI Simulator
+            </h3>
             <p className="text-xs text-[#52656B] leading-relaxed">
               Interactive "What-If" modeling calculates protected MRR and churn reduction before public traffic onboarding.
             </p>
           </div>
 
           {/* Card 3 */}
-          <div className="p-6 rounded-3xl bg-white border border-[#DCE7E3] hover:border-[#087C80] hover:shadow-lg transition-all space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => setActiveTab('synthetic')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActiveTab('synthetic');
+              }
+            }}
+            style={{ animationDelay: '170ms' }}
+            className={`group relative overflow-hidden p-6 rounded-3xl bg-white border transition-all duration-300 ease-out space-y-3 cursor-pointer hover:-translate-y-1.5 hover:shadow-lg ${
+              activeTab === 'synthetic'
+                ? 'border-[#087C80] ring-2 ring-[#087C80]/15 shadow-md'
+                : 'border-[#DCE7E3] hover:border-[#087C80]'
+            } ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
+          >
+            <div
+              className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-300 ease-out ${
+                activeTab === 'synthetic' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+              }`}
+            />
+            <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700 group-hover:scale-110 transition-transform duration-300">
               <Users className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-bold text-[#102A35]">Synthetic AI Personas</h3>
+            <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
+              Synthetic AI Personas
+            </h3>
             <p className="text-xs text-[#52656B] leading-relaxed">
               Simulate 3 diverse human tester archetypes (Novice, Power User, Accessibility Specialist) in 10 seconds flat.
             </p>
           </div>
 
           {/* Card 4 */}
-          <div className="p-6 rounded-3xl bg-white border border-[#DCE7E3] hover:border-[#087C80] hover:shadow-lg transition-all space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => setActiveTab('patch')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActiveTab('patch');
+              }
+            }}
+            style={{ animationDelay: '255ms' }}
+            className={`group relative overflow-hidden p-6 rounded-3xl bg-white border transition-all duration-300 ease-out space-y-3 cursor-pointer hover:-translate-y-1.5 hover:shadow-lg ${
+              activeTab === 'patch'
+                ? 'border-[#087C80] ring-2 ring-[#087C80]/15 shadow-md'
+                : 'border-[#DCE7E3] hover:border-[#087C80]'
+            } ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
+          >
+            <div
+              className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-300 ease-out ${
+                activeTab === 'patch' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+              }`}
+            />
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700 group-hover:scale-110 transition-transform duration-300">
               <Video className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-bold text-[#102A35]">Video Frustration Heatmap</h3>
+            <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
+              Video Frustration Heatmap
+            </h3>
             <p className="text-xs text-[#52656B] leading-relaxed">
               Multimodal audio &amp; speech dialogue tracking maps tester emotional spikes directly onto the video player seek bar.
             </p>
@@ -126,7 +240,11 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
         </div>
 
         {/* Interactive Live Demo Preview Box */}
-        <div className="rounded-3xl border border-[#DCE7E3] bg-gradient-to-br from-[#102A35] via-[#0D232C] to-[#07545A] p-6 sm:p-10 text-white shadow-xl space-y-6">
+        <div
+          className={`rounded-3xl border border-[#DCE7E3] bg-gradient-to-br from-[#102A35] via-[#0D232C] to-[#07545A] p-6 sm:p-10 text-white shadow-xl space-y-6 transition-all duration-700 delay-150 ease-out ${
+            hasEnteredView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+          }`}
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
             <div className="flex items-center space-x-3">
               <div className="p-2.5 rounded-xl bg-[#087C80] text-white">
@@ -134,7 +252,10 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
               </div>
               <div>
                 <h3 className="text-base font-extrabold text-white">TryLo Autonomous Intelligence Engine</h3>
-                <p className="text-xs text-[#7DE3DA]">Live Preview: Automated Artifacts Generated in Real Time</p>
+                <p className="text-xs text-[#7DE3DA] inline-flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Live Preview: Automated Artifacts Generated in Real Time</span>
+                </p>
               </div>
             </div>
 
@@ -181,7 +302,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
 
           {/* Tab 1: Playwright Test */}
           {activeTab === 'playwright' && (
-            <div className="space-y-3 animate-in fade-in">
+            <div key="playwright" className="space-y-3 animate-panel-swap">
               <div className="flex items-center justify-between text-xs text-gray-300">
                 <span className="font-mono text-emerald-400">reproduce_checkout_crash.spec.ts</span>
                 <button
@@ -201,7 +322,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
 
           {/* Tab 2: Git Diff */}
           {activeTab === 'patch' && (
-            <div className="space-y-3 animate-in fade-in">
+            <div key="patch" className="space-y-3 animate-panel-swap">
               <div className="flex items-center justify-between text-xs text-gray-300">
                 <span className="font-mono text-[#7DE3DA]">hotfix_race_condition.patch</span>
                 <button
@@ -221,7 +342,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
 
           {/* Tab 3: Simulator */}
           {activeTab === 'simulator' && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-in fade-in">
+            <div key="simulator" className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-panel-swap">
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-1">
                 <span className="text-[10px] font-black uppercase text-[#7DE3DA]">Predicted Readiness</span>
                 <div className="text-2xl font-black text-white flex items-center space-x-2">
@@ -257,7 +378,7 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
 
           {/* Tab 4: Synthetic Personas */}
           {activeTab === 'synthetic' && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-in fade-in">
+            <div key="synthetic" className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-panel-swap">
               <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">Jordan (First-Timer)</span>

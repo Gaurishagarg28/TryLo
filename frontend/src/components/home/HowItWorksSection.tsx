@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ArrowDown,
   ArrowRight,
+  Check,
 } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { Card } from '../ui/Card';
@@ -88,20 +90,81 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
   const [internalJourney, setInternalJourney] = useState<'founders' | 'testers'>('founders');
   const activeJourney = controlledJourney !== undefined ? controlledJourney : internalJourney;
 
+  const [stepSelection, setStepSelection] = useState<{ journey: 'founders' | 'testers'; idx: number }>({
+    journey: activeJourney,
+    idx: 0,
+  });
+  const activeStepIdx = stepSelection.journey === activeJourney ? stepSelection.idx : 0;
+  const [isPausedByHover, setIsPausedByHover] = useState(false);
+  const [isInView, setIsInView] = useState(() => typeof IntersectionObserver === 'undefined');
+  const [hasEnteredView, setHasEnteredView] = useState(
+    () => typeof IntersectionObserver === 'undefined'
+  );
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setIsInView(entry.isIntersecting);
+        if (entry.isIntersecting) {
+          setHasEnteredView(true);
+        }
+      },
+      { threshold: 0.18 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isInView || isPausedByHover) return;
+
+    const timer = window.setInterval(() => {
+      setStepSelection((prev) => ({
+        journey: activeJourney,
+        idx: prev.journey === activeJourney ? (prev.idx + 1) % 4 : 1,
+      }));
+    }, 3400);
+
+    return () => window.clearInterval(timer);
+  }, [activeJourney, isInView, isPausedByHover]);
+
   const handleSelectJourney = (journey: 'founders' | 'testers') => {
     setInternalJourney(journey);
+    setStepSelection({ journey, idx: 0 });
     if (onJourneyChange) {
       onJourneyChange(journey);
     }
   };
 
+  const handleSelectStep = (idx: number) => {
+    setStepSelection({ journey: activeJourney, idx });
+  };
+
   const steps = activeJourney === 'founders' ? FOUNDER_STEPS : TESTER_STEPS;
+  const flowProgressPercent = (activeStepIdx / (steps.length - 1)) * 100;
 
   return (
-    <section className="relative overflow-hidden scroll-mt-24 sm:scroll-mt-28 py-6 sm:py-10" id="how-it-works">
-      <Container size="xl" className="space-y-12">
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden scroll-mt-24 sm:scroll-mt-28 py-6 sm:py-10"
+      id="how-it-works"
+    >
+      <Container size="xl" className="space-y-10">
         {/* Header & Toggle */}
-        <div className="text-center space-y-4 max-w-2xl mx-auto">
+        <div
+          className={`text-center space-y-4 max-w-2xl mx-auto transition-all duration-700 ease-out ${
+            hasEnteredView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+        >
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#102A35] tracking-tight">
             How TryLo Works
           </h2>
@@ -145,52 +208,209 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
           </div>
         </div>
 
-        {/* 4 Steps Grid */}
-        <div className="relative">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
-            {steps.map((item) => {
-              return (
-                <Card
-                  key={item.step}
-                  variant="interactive"
-                  className="p-6 relative flex flex-col justify-between space-y-6 group border border-[#DCE7E3] hover:border-[#087C80]/50 transition-all duration-300 hover:-translate-y-1 bg-white shadow-xs hover:shadow-md"
+        {/* Interactive Connected Flow Pipeline (Desktop & Tablet) */}
+        <div
+          className={`space-y-6 transition-all duration-700 delay-100 ease-out ${
+            hasEnteredView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+          onMouseEnter={() => setIsPausedByHover(true)}
+          onMouseLeave={() => setIsPausedByHover(false)}
+        >
+          <div className="hidden lg:block px-10">
+            <div className="relative flex items-center justify-between">
+              {/* Base Track */}
+              <div className="absolute left-5 right-5 top-1/2 -translate-y-1/2 h-1 rounded-full bg-[#DCE7E3] overflow-hidden">
+                {/* Active Animated Progress Fill */}
+                <div
+                  className="relative h-full rounded-full bg-[#087C80] transition-all duration-500 ease-out overflow-hidden"
+                  style={{ width: `${flowProgressPercent}%` }}
                 >
-                  <div className="space-y-4">
-                    {/* Top Row: Step Number & Highlight Pill */}
-                    <div className="flex items-center justify-between">
-                      <span className="text-3xl font-black text-[#087C80] tracking-tight font-mono">
-                        {item.step}
-                      </span>
+                  <div className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-flow-sheen" />
+                </div>
+              </div>
 
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
-                        {item.highlight}
-                      </span>
+              {steps.map((item, idx) => {
+                const isCompleted = idx < activeStepIdx;
+                const isCurrent = idx === activeStepIdx;
+
+                return (
+                  <button
+                    key={`${activeJourney}-node-${item.step}`}
+                    type="button"
+                    onClick={() => handleSelectStep(idx)}
+                    className="relative z-10 group flex flex-col items-center gap-2 cursor-pointer focus:outline-none"
+                    aria-label={`Jump to step ${item.step}: ${item.title}`}
+                  >
+                    <div
+                      className={`h-10 w-10 rounded-full flex items-center justify-center text-xs font-extrabold font-mono border-2 transition-all duration-300 ${
+                        isCurrent
+                          ? 'bg-[#087C80] text-white border-[#087C80] scale-110 ring-4 ring-[#D7EFEB]'
+                          : isCompleted
+                          ? 'bg-[#087C80] text-white border-[#087C80]'
+                          : 'bg-white text-[#52656B] border-[#DCE7E3] group-hover:border-[#087C80]/60 group-hover:text-[#087C80]'
+                      }`}
+                    >
+                      {isCompleted ? <Check className="h-4 w-4 stroke-[2.5]" /> : item.step}
+                    </div>
+                    <span
+                      className={`text-[11px] font-bold tracking-tight transition-colors duration-200 ${
+                        isCurrent
+                          ? 'text-[#087C80]'
+                          : isCompleted
+                          ? 'text-[#102A35]'
+                          : 'text-[#52656B] group-hover:text-[#102A35]'
+                      }`}
+                    >
+                      {item.highlight}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 4 Steps Grid with Staggered Entrance & Flow Connectors */}
+          <div
+            key={activeJourney}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10"
+          >
+            {steps.map((item, idx) => {
+              const isCurrent = idx === activeStepIdx;
+              const isCompleted = idx < activeStepIdx;
+              const hasNext = idx < steps.length - 1;
+
+              return (
+                <div
+                  key={`${activeJourney}-${item.step}`}
+                  className={`relative flex flex-col ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
+                  style={{ animationDelay: `${idx * 85}ms` }}
+                >
+                  <Card
+                    variant="interactive"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSelectStep(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelectStep(idx);
+                      }
+                    }}
+                    className={`h-full p-6 relative flex flex-col justify-between space-y-6 group transition-all duration-400 ease-out overflow-hidden ${
+                      isCurrent
+                        ? 'border-[#087C80] ring-2 ring-[#087C80]/15 -translate-y-1.5 shadow-lg bg-white'
+                        : isCompleted
+                        ? 'border-[#BCE1DA] bg-white shadow-xs hover:-translate-y-1 hover:shadow-md'
+                        : 'border-[#DCE7E3] bg-white shadow-xs hover:border-[#087C80]/50 hover:-translate-y-1 hover:shadow-md'
+                    }`}
+                  >
+                    {/* Animated Top Progress Bar */}
+                    <div
+                      className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-500 ease-out ${
+                        isCurrent || isCompleted ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                      }`}
+                    />
+
+                    <div className="space-y-4">
+                      {/* Top Row: Step Number & Highlight Pill */}
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={`text-3xl font-black tracking-tight font-mono transition-colors duration-300 ${
+                            isCurrent ? 'text-[#087C80]' : isCompleted ? 'text-[#07545A]' : 'text-[#087C80]/75 group-hover:text-[#087C80]'
+                          }`}
+                        >
+                          {item.step}
+                        </span>
+
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border transition-colors duration-300 ${
+                            isCurrent
+                              ? 'bg-[#087C80] text-white border-[#087C80]'
+                              : 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
+                          }`}
+                        >
+                          {item.highlight}
+                        </span>
+                      </div>
+
+                      {/* Step Title & Description */}
+                      <div className="space-y-2">
+                        <h3
+                          className={`text-lg font-extrabold tracking-tight transition-colors duration-200 ${
+                            isCurrent ? 'text-[#087C80]' : 'text-[#102A35] group-hover:text-[#087C80]'
+                          }`}
+                        >
+                          {item.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
                     </div>
 
-                    {/* Step Title & Description */}
-                    <div className="space-y-2">
-                      <h3 className="text-lg font-extrabold text-[#102A35] tracking-tight group-hover:text-[#087C80] transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
-                        {item.description}
-                      </p>
+                    {/* Card bottom indicator */}
+                    <div className="pt-3 border-t border-[#DCE7E3]/70 flex items-center justify-between text-[11px] text-[#52656B]">
+                      <span className="font-semibold">
+                        {isCompleted ? `Completed · Step ${item.step}` : `Step ${item.step} of 04`}
+                      </span>
+                      <span
+                        className={`h-2 w-2 rounded-full transition-all duration-300 ${
+                          isCurrent
+                            ? 'bg-[#087C80] scale-125 ring-4 ring-[#D7EFEB]'
+                            : isCompleted
+                            ? 'bg-[#087C80]'
+                            : 'bg-[#087C80]/35 group-hover:bg-[#087C80] group-hover:scale-125'
+                        }`}
+                      />
                     </div>
-                  </div>
+                  </Card>
 
-                  {/* Card bottom indicator */}
-                  <div className="pt-3 border-t border-[#DCE7E3]/70 flex items-center justify-between text-[11px] text-[#52656B]">
-                    <span className="font-semibold">Step {item.step} of 04</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#087C80] opacity-40 group-hover:opacity-100 group-hover:scale-125 transition-all" />
-                  </div>
-                </Card>
+                  {/* Desktop Horizontal Flow Arrow Connector between cards */}
+                  {hasNext && (
+                    <div
+                      aria-hidden="true"
+                      className={`hidden lg:flex absolute top-1/2 -right-4.5 -translate-y-1/2 z-20 h-7 w-7 rounded-full border items-center justify-center transition-all duration-300 shadow-xs ${
+                        idx < activeStepIdx
+                          ? 'bg-[#087C80] border-[#087C80] text-white'
+                          : idx === activeStepIdx
+                          ? 'bg-white border-[#087C80] text-[#087C80] scale-110'
+                          : 'bg-[#F6F5ED] border-[#DCE7E3] text-[#52656B]'
+                      }`}
+                    >
+                      <ArrowRight
+                        className={`h-3.5 w-3.5 ${idx === activeStepIdx ? 'animate-arrow-nudge' : ''}`}
+                      />
+                    </div>
+                  )}
+
+                  {/* Mobile Vertical Flow Arrow Connector */}
+                  {hasNext && (
+                    <div
+                      aria-hidden="true"
+                      className="flex md:hidden justify-center pt-3 -mb-3"
+                    >
+                      <div
+                        className={`h-7 w-7 rounded-full border flex items-center justify-center transition-colors duration-300 ${
+                          idx <= activeStepIdx
+                            ? 'bg-[#D7EFEB] border-[#087C80]/40 text-[#087C80]'
+                            : 'bg-white border-[#DCE7E3] text-[#52656B]'
+                        }`}
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </div>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
         </div>
 
         {/* Action Button matching journey */}
-        <div className="pt-2 text-center">
+        <div
+          key={`${activeJourney}-cta`}
+          className="pt-1 text-center animate-panel-swap"
+        >
           {activeJourney === 'founders' ? (
             <Link to="/register?role=founder">
               <Button size="md" variant="primary" rightIcon={<ArrowRight className="h-4 w-4" />}>

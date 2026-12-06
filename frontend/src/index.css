@@ -91,12 +91,73 @@ body {
   animation: pulse-soft 8s ease-in-out infinite;
 }
 
+@keyframes trylo-stage-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trylo-panel-swap {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trylo-arrow-nudge {
+  0%, 100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes trylo-flow-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-stage-enter {
+  animation: trylo-stage-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-panel-swap {
+  animation: trylo-panel-swap 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-arrow-nudge {
+  animation: trylo-arrow-nudge 1.6s ease-in-out infinite;
+}
+
+.animate-flow-sheen {
+  animation: trylo-flow-sheen 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-float-reverse,
-  .animate-pulse-soft {
+  .animate-pulse-soft,
+  .animate-stage-enter,
+  .animate-panel-swap,
+  .animate-arrow-nudge,
+  .animate-flow-sheen {
     animation: none !important;
     transform: none !important;
+    opacity: 1 !important;
   }
 }
 

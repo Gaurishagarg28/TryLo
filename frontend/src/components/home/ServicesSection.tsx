@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -103,6 +103,28 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 }) => {
   const [internalTab, setInternalTab] = useState<'startups' | 'testers'>('startups');
   const activeTab = controlledTab !== undefined ? controlledTab : internalTab;
+  const [hasEnteredView, setHasEnteredView] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setHasEnteredView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setHasEnteredView(true);
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const handleSelectTab = (tab: 'startups' | 'testers') => {
     setInternalTab(tab);
@@ -114,12 +136,16 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
   const services = activeTab === 'startups' ? STARTUP_SERVICES : TESTER_SERVICES;
 
   return (
-    <section className="relative overflow-hidden py-3 sm:py-6" id="our-services">
+    <section ref={sectionRef} className="relative overflow-hidden py-3 sm:py-6" id="our-services">
       <Container size="xl" className="space-y-12">
         {/* =====================================================================
             HEADER: BADGE, HEADLINE & DESCRIPTION (2-column layout matching reference)
             ===================================================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+        <div
+          className={`grid grid-cols-1 lg:grid-cols-12 gap-6 items-end transition-all duration-700 ease-out ${
+            hasEnteredView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+        >
           <div className="lg:col-span-7 space-y-3">
             <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#102A35] tracking-tight leading-[1.15]">
               Built for <span className="text-[#087C80]">Builders</span> and{' '}
@@ -174,14 +200,23 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         </div>
 
         {/* =====================================================================
-            4 VERTICAL CARDS GRID WITH 3D ARTWORK (Matching reference visual)
+            4 VERTICAL CARDS GRID WITH STAGGERED TRANSITIONS
             ===================================================================== */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {services.map((item) => (
+        <div
+          key={activeTab}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          {services.map((item, idx) => (
             <div
-              key={item.id}
-              className="group rounded-3xl bg-white border border-[#DCE7E3] hover:border-[#087C80]/40 p-6 flex flex-col justify-between shadow-xs hover:shadow-xl transition-all duration-300 relative overflow-hidden"
+              key={`${activeTab}-${item.id}`}
+              style={{ animationDelay: `${idx * 75}ms` }}
+              className={`group rounded-3xl bg-white border border-[#DCE7E3] hover:border-[#087C80]/40 p-6 flex flex-col justify-between shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden ${
+                hasEnteredView ? 'animate-stage-enter' : 'opacity-0'
+              }`}
             >
+              {/* Animated Top Accent Line */}
+              <div className="absolute top-0 left-0 right-0 h-1 bg-[#087C80] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 ease-out" />
+
               {/* Subtle upper ambient aqua tint */}
               <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-[#D7EFEB]/40 to-transparent rounded-full blur-2xl pointer-events-none" />
 
