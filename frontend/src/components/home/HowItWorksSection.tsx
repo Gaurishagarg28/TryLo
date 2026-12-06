@@ -150,7 +150,6 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
   };
 
   const steps = activeJourney === 'founders' ? FOUNDER_STEPS : TESTER_STEPS;
-  const flowProgressPercent = (activeStepIdx / (steps.length - 1)) * 100;
 
   return (
     <section
@@ -216,29 +215,37 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
           onMouseEnter={() => setIsPausedByHover(true)}
           onMouseLeave={() => setIsPausedByHover(false)}
         >
-          <div className="hidden lg:block px-10">
-            <div className="relative flex items-center justify-between">
-              {/* Base Track */}
-              <div className="absolute left-5 right-5 top-1/2 -translate-y-1/2 h-1 rounded-full bg-[#DCE7E3] overflow-hidden">
-                {/* Active Animated Progress Fill */}
+          <div className="hidden lg:grid grid-cols-4 gap-6">
+            {steps.map((item, idx) => {
+              const isCompleted = idx < activeStepIdx;
+              const isCurrent = idx === activeStepIdx;
+              const hasNext = idx < steps.length - 1;
+
+              return (
                 <div
-                  className="relative h-full rounded-full bg-[#087C80] transition-all duration-500 ease-out overflow-hidden"
-                  style={{ width: `${flowProgressPercent}%` }}
+                  key={`${activeJourney}-node-${item.step}`}
+                  className="relative flex flex-col items-center"
                 >
-                  <div className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-flow-sheen" />
-                </div>
-              </div>
+                  {/* Segment Track connecting center of this circle to center of next circle */}
+                  {hasNext && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-5 left-1/2 w-[calc(100%+1.5rem)] -translate-y-1/2 h-1 bg-[#DCE7E3] overflow-hidden z-0"
+                    >
+                      <div
+                        className={`relative h-full bg-[#087C80] transition-all duration-500 ease-out overflow-hidden ${
+                          isCompleted ? 'w-full' : 'w-0'
+                        }`}
+                      >
+                        <div className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-flow-sheen" />
+                      </div>
+                    </div>
+                  )}
 
-              {steps.map((item, idx) => {
-                const isCompleted = idx < activeStepIdx;
-                const isCurrent = idx === activeStepIdx;
-
-                return (
                   <button
-                    key={`${activeJourney}-node-${item.step}`}
                     type="button"
                     onClick={() => handleSelectStep(idx)}
-                    className="relative z-10 group flex flex-col items-center gap-2 cursor-pointer focus:outline-none"
+                    className="relative z-10 group flex flex-col items-center gap-2.5 cursor-pointer focus:outline-none"
                     aria-label={`Jump to step ${item.step}: ${item.title}`}
                   >
                     <div
@@ -253,7 +260,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
                       {isCompleted ? <Check className="h-4 w-4 stroke-[2.5]" /> : item.step}
                     </div>
                     <span
-                      className={`text-[11px] font-bold tracking-tight transition-colors duration-200 ${
+                      className={`text-[11px] font-bold tracking-tight text-center transition-colors duration-200 ${
                         isCurrent
                           ? 'text-[#087C80]'
                           : isCompleted
@@ -264,9 +271,9 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
                       {item.highlight}
                     </span>
                   </button>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* 4 Steps Grid with Staggered Entrance & Flow Connectors */}
@@ -313,9 +320,9 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
 
                     <div className="space-y-4">
                       {/* Top Row: Step Number & Highlight Pill */}
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2 min-h-[36px]">
                         <span
-                          className={`text-3xl font-black tracking-tight font-mono transition-colors duration-300 ${
+                          className={`text-3xl font-black tracking-tight font-mono leading-none transition-colors duration-300 shrink-0 ${
                             isCurrent ? 'text-[#087C80]' : isCompleted ? 'text-[#07545A]' : 'text-[#087C80]/75 group-hover:text-[#087C80]'
                           }`}
                         >
@@ -323,7 +330,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
                         </span>
 
                         <span
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border transition-colors duration-300 ${
+                          className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border whitespace-nowrap transition-colors duration-300 ${
                             isCurrent
                               ? 'bg-[#087C80] text-white border-[#087C80]'
                               : 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
@@ -369,7 +376,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
                   {hasNext && (
                     <div
                       aria-hidden="true"
-                      className={`hidden lg:flex absolute top-1/2 -right-4.5 -translate-y-1/2 z-20 h-7 w-7 rounded-full border items-center justify-center transition-all duration-300 shadow-xs ${
+                      className={`hidden lg:flex absolute top-1/2 -right-3 translate-x-1/2 -translate-y-1/2 z-20 h-7 w-7 rounded-full border items-center justify-center transition-all duration-300 shadow-xs ${
                         idx < activeStepIdx
                           ? 'bg-[#087C80] border-[#087C80] text-white'
                           : idx === activeStepIdx

@@ -286,6 +286,7 @@ export const IndiaStartupMap: React.FC = () => {
               {/* State marker pins for all states with startups and prominent hubs */}
               {INDIA_STATES_DATA.map((state) => {
                 const isSelected = selectedState === state.name;
+                const isHovered = hoveredState?.name === state.name;
                 const [cx, cy] = state.center;
                 const count = stateCounts[state.name] || 0;
                 const isProminentHub = [
@@ -298,32 +299,63 @@ export const IndiaStartupMap: React.FC = () => {
                   return null;
                 }
 
+                const isCompactState = [
+                  'Delhi',
+                  'Chandigarh',
+                  'Goa',
+                  'Puducherry',
+                  'Dadra and Nagar Haveli and Daman and Diu',
+                  'Andaman and Nicobar Islands',
+                  'Lakshadweep',
+                ].includes(state.name);
+
+                const baseRadius = isCompactState
+                  ? count > 0
+                    ? 3
+                    : 2.4
+                  : count > 0
+                  ? 5
+                  : 3.8;
+                const dotRadius = isSelected
+                  ? baseRadius + 1.4
+                  : isHovered
+                  ? baseRadius + 0.9
+                  : baseRadius;
+                const haloRadius = isCompactState ? baseRadius + 2 : baseRadius + 3.5;
+
                 return (
                   <g
                     key={`pin-${state.id}`}
-                    transform={`translate(${cx}, ${cy})`}
-                    className="cursor-pointer transition-transform hover:scale-125"
+                    className="cursor-pointer"
+                    onMouseEnter={() => setHoveredState(state)}
+                    onMouseLeave={() => setHoveredState(null)}
                     onClick={() => handleStateClick(state.name)}
                   >
-                    {/* Pulsing halo if selected or has startups */}
+                    {/* Concentric halo anchored strictly at (cx, cy) */}
                     {(isSelected || count > 0) && (
                       <circle
-                        r={count > 0 ? 8 : 6}
+                        cx={cx}
+                        cy={cy}
+                        r={haloRadius}
                         fill="none"
                         stroke={count > 0 ? '#0D9488' : '#087C80'}
-                        strokeWidth="1.5"
-                        className={isSelected ? 'animate-ping' : 'opacity-60'}
+                        strokeWidth={isCompactState ? 1 : 1.5}
+                        opacity={isSelected ? 0.85 : 0.55}
+                        className="transition-all duration-200"
                       />
                     )}
                     <circle
-                      r={isSelected ? 6 : count > 0 ? 5 : 3.5}
+                      cx={cx}
+                      cy={cy}
+                      r={dotRadius}
                       fill={isSelected ? '#102A35' : count > 0 ? '#087C80' : '#4B6B75'}
                       stroke="#FFFFFF"
-                      strokeWidth="1.5"
+                      strokeWidth={isCompactState ? 1 : 1.5}
+                      className="transition-all duration-200"
                     />
                     {/* Badge displaying count if state has active startups */}
                     {count > 0 && (
-                      <g transform="translate(0, -9)">
+                      <g transform={`translate(${cx}, ${cy - dotRadius - 6})`}>
                         <rect
                           x={-8}
                           y={-7}
