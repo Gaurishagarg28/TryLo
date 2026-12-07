@@ -14,9 +14,50 @@ import {
   Zap,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Container } from '../ui/Container';
+
+type ShowcaseTab = 'playwright' | 'patch' | 'simulator' | 'synthetic';
+
+interface FeaturePillar {
+  tab: ShowcaseTab;
+  title: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const FEATURE_PILLARS: FeaturePillar[] = [
+  {
+    tab: 'playwright',
+    title: 'Autonomous E2E Scripts',
+    description:
+      'Instantly converts user bug reports and repro steps into ready-to-run Playwright & Cypress `.spec.ts` files.',
+    icon: Code2,
+  },
+  {
+    tab: 'simulator',
+    title: 'Launch & ROI Simulator',
+    description:
+      'Interactive "What-If" modeling calculates protected MRR and churn reduction before public traffic onboarding.',
+    icon: Sliders,
+  },
+  {
+    tab: 'synthetic',
+    title: 'Synthetic Tester Personas',
+    description:
+      'Simulate 3 diverse human tester archetypes (Novice, Power User, Accessibility Specialist) in 10 seconds flat.',
+    icon: Users,
+  },
+  {
+    tab: 'patch',
+    title: 'Video Frustration Heatmap',
+    description:
+      'Multimodal audio & speech dialogue tracking maps tester emotional spikes directly onto the video player seek bar.',
+    icon: Video,
+  },
+];
 
 export const AiSuperIntelligenceShowcase: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'playwright' | 'patch' | 'simulator' | 'synthetic'>('playwright');
+  const [activeTab, setActiveTab] = useState<ShowcaseTab>('playwright');
   const [copied, setCopied] = useState(false);
   const [hasEnteredView, setHasEnteredView] = useState(
     () => typeof IntersectionObserver === 'undefined'
@@ -80,188 +121,96 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
   };
 
   return (
-    <section ref={sectionRef} className="relative py-8 sm:py-12" id="ai-intelligence">
-      <div className="space-y-12">
-        {/* Section Heading */}
-        <div
-          className={`text-center space-y-3 max-w-3xl mx-auto transition-all duration-700 ease-out ${
-            hasEnteredView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-          }`}
-        >
-          <h2 className="text-3xl sm:text-5xl font-black text-[#102A35] tracking-tight leading-tight">
-            Stop Chasing Vague Bugs. <br />
-            <span className="text-[#087C80]">
-              Turn Tester Proof into Code in Seconds.
-            </span>
-          </h2>
+    <section ref={sectionRef} className="relative" id="ai-intelligence">
+      {/* Top Curved Gradient Round Arc */}
+      <div
+        aria-hidden="true"
+        className="w-full overflow-hidden leading-none pointer-events-none select-none"
+      >
+        <svg viewBox="0 0 1440 90" preserveAspectRatio="none" className="w-full h-12 sm:h-20 block">
+          <path d="M0,90 Q720,0 1440,90 L1440,90 L0,90 Z" fill="#DDF1ED" />
+          <path d="M0,90 Q720,0 1440,90" fill="none" stroke="#BCE1DA" strokeWidth="2" />
+        </svg>
+      </div>
 
-          <p className="text-sm sm:text-base text-[#52656B] leading-relaxed">
-            Most beta testing tools are static feedback forms. TryLo combines multimodal video transcription, predictive launch revenue simulation, and autonomous Playwright E2E script synthesis.
-          </p>
-        </div>
-
-        {/* 4 Feature Pillars Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Card 1 */}
+      {/* Gradient Dome Body */}
+      <div className="bg-gradient-to-b from-[#DDF1ED] via-[#FAF9F5] to-[#DDF1ED] py-8 sm:py-12">
+        <Container size="xl" className="space-y-10">
+          {/* Section Heading */}
           <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setActiveTab('playwright')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveTab('playwright');
-              }
-            }}
-            style={{ animationDelay: '0ms' }}
-            className={`group relative overflow-hidden p-6 rounded-3xl bg-white border transition-all duration-300 ease-out space-y-3 cursor-pointer hover:-translate-y-1.5 hover:shadow-lg ${
-              activeTab === 'playwright'
-                ? 'border-[#087C80] ring-2 ring-[#087C80]/15 shadow-md'
-                : 'border-[#DCE7E3] hover:border-[#087C80]'
-            } ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
+            className={`text-center space-y-3 max-w-3xl mx-auto transition-all duration-700 ease-out ${
+              hasEnteredView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+            }`}
           >
-            <div
-              className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-300 ease-out ${
-                activeTab === 'playwright' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-              }`}
-            />
-            <div
-              className={`w-12 h-12 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-all duration-300 ${
-                activeTab === 'playwright'
-                  ? 'bg-[#087C80] border-[#087C80] text-white'
-                  : 'bg-[#D7EFEB] border-[#BCE1DA] text-[#087C80]'
-              }`}
-            >
-              <Code2 className="h-6 w-6" />
-            </div>
-            <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
-              Autonomous E2E Scripts
-            </h3>
-            <p className="text-xs text-[#52656B] leading-relaxed">
-              Instantly converts user bug reports and repro steps into ready-to-run Playwright &amp; Cypress `.spec.ts` files.
+            <h2 className="text-3xl sm:text-5xl font-black text-[#102A35] tracking-tight leading-tight">
+              Stop Chasing Vague Bugs. <br />
+              <span className="text-[#087C80]">
+                Turn Tester Proof into Code in Seconds.
+              </span>
+            </h2>
+
+            <p className="text-sm sm:text-base text-[#52656B] leading-relaxed">
+              Most beta testing tools are static feedback forms. TryLo combines multimodal video transcription, predictive launch revenue simulation, and autonomous Playwright E2E script synthesis.
             </p>
           </div>
 
-          {/* Card 2 */}
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setActiveTab('simulator')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveTab('simulator');
-              }
-            }}
-            style={{ animationDelay: '85ms' }}
-            className={`group relative overflow-hidden p-6 rounded-3xl bg-white border transition-all duration-300 ease-out space-y-3 cursor-pointer hover:-translate-y-1.5 hover:shadow-lg ${
-              activeTab === 'simulator'
-                ? 'border-[#087C80] ring-2 ring-[#087C80]/15 shadow-md'
-                : 'border-[#DCE7E3] hover:border-[#087C80]'
-            } ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
-          >
-            <div
-              className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-300 ease-out ${
-                activeTab === 'simulator' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-              }`}
-            />
-            <div
-              className={`w-12 h-12 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-all duration-300 ${
-                activeTab === 'simulator'
-                  ? 'bg-[#087C80] border-[#087C80] text-white'
-                  : 'bg-[#D7EFEB] border-[#BCE1DA] text-[#087C80]'
-              }`}
-            >
-              <Sliders className="h-6 w-6" />
+          {/* Continuous Auto-Scrolling Cards Track Inside Arc */}
+          <div className="marquee-pause relative overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
+            <div className="animate-marquee-scroll">
+              {[0, 1].map((dupIdx) => (
+                <div
+                  key={`pillar-track-${dupIdx}`}
+                  aria-hidden={dupIdx === 1}
+                  className="flex items-stretch gap-5 pr-5 shrink-0"
+                >
+                  {FEATURE_PILLARS.map((pillar) => {
+                    const Icon = pillar.icon;
+                    const isSelected = activeTab === pillar.tab;
+                    return (
+                      <div
+                        key={`${dupIdx}-${pillar.tab}`}
+                        role="button"
+                        tabIndex={dupIdx === 0 ? 0 : -1}
+                        onClick={() => setActiveTab(pillar.tab)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setActiveTab(pillar.tab);
+                          }
+                        }}
+                        className={`group relative overflow-hidden w-[290px] sm:w-[320px] shrink-0 p-6 rounded-3xl bg-white border transition-all duration-300 ease-out space-y-3 cursor-pointer hover:-translate-y-1 hover:shadow-lg ${
+                          isSelected
+                            ? 'border-[#087C80] ring-2 ring-[#087C80]/15 shadow-md'
+                            : 'border-[#DCE7E3] hover:border-[#087C80]'
+                        }`}
+                      >
+                        <div
+                          className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-300 ease-out ${
+                            isSelected ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                          }`}
+                        />
+                        <div
+                          className={`w-12 h-12 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-all duration-300 ${
+                            isSelected
+                              ? 'bg-[#087C80] border-[#087C80] text-white'
+                              : 'bg-[#D7EFEB] border-[#BCE1DA] text-[#087C80]'
+                          }`}
+                        >
+                          <Icon className="h-6 w-6" />
+                        </div>
+                        <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
+                          {pillar.title}
+                        </h3>
+                        <p className="text-xs text-[#52656B] leading-relaxed">
+                          {pillar.description}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
-            <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
-              Launch &amp; ROI Simulator
-            </h3>
-            <p className="text-xs text-[#52656B] leading-relaxed">
-              Interactive "What-If" modeling calculates protected MRR and churn reduction before public traffic onboarding.
-            </p>
           </div>
-
-          {/* Card 3 */}
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setActiveTab('synthetic')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveTab('synthetic');
-              }
-            }}
-            style={{ animationDelay: '170ms' }}
-            className={`group relative overflow-hidden p-6 rounded-3xl bg-white border transition-all duration-300 ease-out space-y-3 cursor-pointer hover:-translate-y-1.5 hover:shadow-lg ${
-              activeTab === 'synthetic'
-                ? 'border-[#087C80] ring-2 ring-[#087C80]/15 shadow-md'
-                : 'border-[#DCE7E3] hover:border-[#087C80]'
-            } ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
-          >
-            <div
-              className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-300 ease-out ${
-                activeTab === 'synthetic' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-              }`}
-            />
-            <div
-              className={`w-12 h-12 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-all duration-300 ${
-                activeTab === 'synthetic'
-                  ? 'bg-[#087C80] border-[#087C80] text-white'
-                  : 'bg-[#D7EFEB] border-[#BCE1DA] text-[#087C80]'
-              }`}
-            >
-              <Users className="h-6 w-6" />
-            </div>
-            <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
-              Synthetic Tester Personas
-            </h3>
-            <p className="text-xs text-[#52656B] leading-relaxed">
-              Simulate 3 diverse human tester archetypes (Novice, Power User, Accessibility Specialist) in 10 seconds flat.
-            </p>
-          </div>
-
-          {/* Card 4 */}
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setActiveTab('patch')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveTab('patch');
-              }
-            }}
-            style={{ animationDelay: '255ms' }}
-            className={`group relative overflow-hidden p-6 rounded-3xl bg-white border transition-all duration-300 ease-out space-y-3 cursor-pointer hover:-translate-y-1.5 hover:shadow-lg ${
-              activeTab === 'patch'
-                ? 'border-[#087C80] ring-2 ring-[#087C80]/15 shadow-md'
-                : 'border-[#DCE7E3] hover:border-[#087C80]'
-            } ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
-          >
-            <div
-              className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-300 ease-out ${
-                activeTab === 'patch' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-              }`}
-            />
-            <div
-              className={`w-12 h-12 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-all duration-300 ${
-                activeTab === 'patch'
-                  ? 'bg-[#087C80] border-[#087C80] text-white'
-                  : 'bg-[#D7EFEB] border-[#BCE1DA] text-[#087C80]'
-              }`}
-            >
-              <Video className="h-6 w-6" />
-            </div>
-            <h3 className="text-base font-bold text-[#102A35] group-hover:text-[#087C80] transition-colors">
-              Video Frustration Heatmap
-            </h3>
-            <p className="text-xs text-[#52656B] leading-relaxed">
-              Multimodal audio &amp; speech dialogue tracking maps tester emotional spikes directly onto the video player seek bar.
-            </p>
-          </div>
-        </div>
 
         {/* Interactive Live Demo Preview Box */}
         <div
@@ -445,6 +394,18 @@ test('Reproduce Checkout Modal Crash on Payment Confirmation', async ({ page }) 
             </Link>
           </div>
         </div>
+        </Container>
+      </div>
+
+      {/* Bottom Curved Gradient Round Arc */}
+      <div
+        aria-hidden="true"
+        className="w-full overflow-hidden leading-none pointer-events-none select-none"
+      >
+        <svg viewBox="0 0 1440 90" preserveAspectRatio="none" className="w-full h-12 sm:h-20 block">
+          <path d="M0,0 Q720,90 1440,0 L1440,0 L0,0 Z" fill="#DDF1ED" />
+          <path d="M0,0 Q720,90 1440,0" fill="none" stroke="#BCE1DA" strokeWidth="2" />
+        </svg>
       </div>
     </section>
   );

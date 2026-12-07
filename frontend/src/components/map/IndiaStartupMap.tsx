@@ -80,11 +80,11 @@ export const IndiaStartupMap: React.FC = () => {
   };
 
   return (
-    <div className="w-full relative space-y-10">
+    <div className="w-full relative">
       {/* =========================================================================
           SECTION HEADER: PAN INDIA COMMUNITY
           ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center">
         <div className="lg:col-span-5 space-y-6">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#102A35] tracking-tight leading-[1.15]">
             Startups from Every Corner of{' '}
@@ -246,7 +246,7 @@ export const IndiaStartupMap: React.FC = () => {
           )}
 
           {/* Interactive Geographic SVG Map */}
-          <div className="relative w-full max-w-[580px] aspect-[1000/1000] mt-2 select-none">
+          <div className="relative w-full max-w-[560px] lg:w-auto lg:h-[min(80vh,630px)] aspect-[816/920] select-none">
             <svg
               viewBox={INDIA_MAP_VIEWBOX}
               className="w-full h-full"

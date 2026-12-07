@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { Container } from '../ui/Container';
 
@@ -104,7 +106,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
   const [internalTab, setInternalTab] = useState<'startups' | 'testers'>('startups');
   const activeTab = controlledTab !== undefined ? controlledTab : internalTab;
   const [hasEnteredView, setHasEnteredView] = useState(false);
+  const [slideByTab, setSlideByTab] = useState<{ startups: number; testers: number }>({
+    startups: 0,
+    testers: 0,
+  });
+  const [isPaused, setIsPaused] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     const node = sectionRef.current;
@@ -128,12 +136,65 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 
   const handleSelectTab = (tab: 'startups' | 'testers') => {
     setInternalTab(tab);
+    setSlideByTab((prev) => ({ ...prev, [tab]: 0 }));
     if (onTabChange) {
       onTabChange(tab);
     }
   };
 
   const services = activeTab === 'startups' ? STARTUP_SERVICES : TESTER_SERVICES;
+  const currentSlide = (slideByTab[activeTab] ?? 0) % services.length;
+
+  useEffect(() => {
+    if (services.length <= 1 || isPaused) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const timer = setInterval(() => {
+      setSlideByTab((prev) => ({
+        ...prev,
+        [activeTab]: ((prev[activeTab] ?? 0) + 1) % services.length,
+      }));
+    }, 5500);
+
+    return () => clearInterval(timer);
+  }, [activeTab, isPaused, services.length]);
+
+  const handlePrevSlide = () => {
+    setSlideByTab((prev) => ({
+      ...prev,
+      [activeTab]: ((prev[activeTab] ?? 0) - 1 + services.length) % services.length,
+    }));
+  };
+
+  const handleNextSlide = () => {
+    setSlideByTab((prev) => ({
+      ...prev,
+      [activeTab]: ((prev[activeTab] ?? 0) + 1) % services.length,
+    }));
+  };
+
+  const handleGoToSlide = (idx: number) => {
+    setSlideByTab((prev) => ({
+      ...prev,
+      [activeTab]: idx,
+    }));
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const diff = touchStartX.current - e.changedTouches[0].clientX;
+    if (diff > 45) handleNextSlide();
+    if (diff < -45) handlePrevSlide();
+    touchStartX.current = null;
+  };
 
   return (
     <section ref={sectionRef} className="relative overflow-hidden py-3 sm:py-6" id="our-services">
@@ -200,62 +261,108 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         </div>
 
         {/* =====================================================================
-            4 VERTICAL CARDS GRID WITH STAGGERED TRANSITIONS
+            INTERACTIVE SPOTLIGHT CAROUSEL
             ===================================================================== */}
         <div
-          key={activeTab}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          className={`space-y-5 transition-all duration-700 ease-out ${
+            hasEnteredView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
-          {services.map((item, idx) => (
-            <div
-              key={`${activeTab}-${item.id}`}
-              style={{ animationDelay: `${idx * 75}ms` }}
-              className={`group rounded-3xl bg-white border border-[#DCE7E3] hover:border-[#087C80]/40 p-6 flex flex-col justify-between shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden ${
-                hasEnteredView ? 'animate-stage-enter' : 'opacity-0'
-              }`}
+          {/* Main Carousel Track Frame */}
+          <div className="relative rounded-3xl bg-white border border-[#DCE7E3] shadow-sm overflow-hidden">
+            {/* Top Teal Accent Bar */}
+            <div className="h-1 w-full bg-gradient-to-r from-[#07545A] via-[#087C80] to-[#BCE1DA]" />
+
+            {/* Left / Right Arrows Positioned Directly on Carousel */}
+            <button
+              type="button"
+              onClick={handlePrevSlide}
+              aria-label="Previous feature"
+              className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white/95 backdrop-blur-xs border border-[#DCE7E3] hover:border-[#087C80] hover:bg-[#D7EFEB] text-[#102A35] flex items-center justify-center transition-all cursor-pointer shadow-sm"
             >
-              {/* Animated Top Accent Line */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-[#087C80] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 ease-out" />
+              <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+            </button>
 
-              {/* Subtle upper ambient aqua tint */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-[#D7EFEB]/40 to-transparent rounded-full blur-2xl pointer-events-none" />
+            <button
+              type="button"
+              onClick={handleNextSlide}
+              aria-label="Next feature"
+              className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white/95 backdrop-blur-xs border border-[#DCE7E3] hover:border-[#087C80] hover:bg-[#D7EFEB] text-[#102A35] flex items-center justify-center transition-all cursor-pointer shadow-sm"
+            >
+              <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
+            </button>
 
-              <div className="space-y-2 relative z-10">
-                {/* Card Title & Description */}
-                <h3 className="text-lg font-extrabold text-[#102A35] tracking-tight group-hover:text-[#087C80] transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
-                  {item.description}
-                </p>
-              </div>
-
-              {/* Bottom: Arrow Button + 3D Rendered Artwork */}
-              <div className="pt-6 relative z-10 flex flex-col justify-end space-y-4">
-                {/* 3D Rendered Artwork Container */}
-                <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-gradient-to-b from-[#F6F5ED]/50 to-white flex items-center justify-center border border-[#DCE7E3]/60 group-hover:shadow-sm transition-all">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-
-                {/* Circular Action Button */}
-                <div className="flex items-center justify-between pt-1">
-                  <Link
-                    to={item.link}
-                    className="inline-flex items-center space-x-2 text-xs font-bold text-[#087C80] hover:text-[#07545A] group-hover:translate-x-0.5 transition-all"
+            {/* Sliding Viewport */}
+            <div className="overflow-hidden">
+              <div
+                className="flex transition-transform duration-500 ease-out"
+                style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+              >
+                {services.map((item) => (
+                  <div
+                    key={`${activeTab}-${item.id}`}
+                    className="w-full shrink-0 px-14 sm:px-16 lg:px-20 py-7 sm:py-9 lg:py-10"
                   >
-                    <span>{item.linkText}</span>
-                    <div className="h-7 w-7 rounded-full bg-[#EFEFE5] group-hover:bg-[#087C80] group-hover:text-white text-[#102A35] flex items-center justify-center transition-colors">
-                      <ArrowRight className="h-3.5 w-3.5" />
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                      {/* Left: Content & Action */}
+                      <div className="lg:col-span-6 space-y-5 relative">
+                        <div className="space-y-3">
+                          <h3 className="text-2xl sm:text-3xl font-extrabold text-[#102A35] tracking-tight leading-tight">
+                            {item.title}
+                          </h3>
+                          <p className="text-sm sm:text-base text-[#52656B] leading-relaxed max-w-xl">
+                            {item.description}
+                          </p>
+                        </div>
+
+                        <div className="pt-1 flex flex-wrap items-center gap-4">
+                          <Link
+                            to={item.link}
+                            className="group inline-flex items-center space-x-2.5 px-5 py-2.5 rounded-full bg-[#07545A] hover:bg-[#087C80] text-white text-xs sm:text-sm font-bold shadow-xs transition-all"
+                          >
+                            <span>{item.linkText}</span>
+                            <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+                          </Link>
+                        </div>
+                      </div>
+
+                      {/* Right: 3D Artwork Frame */}
+                      <div className="lg:col-span-6 flex justify-center lg:justify-end">
+                        <div className="relative w-full max-w-[340px] sm:max-w-[380px] aspect-square rounded-2xl overflow-hidden bg-white border border-[#DCE7E3] shadow-xs">
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      </div>
                     </div>
-                  </Link>
-                </div>
+                  </div>
+                ))}
               </div>
             </div>
-          ))}
+          </div>
+
+          {/* Clickable Pagination Dots */}
+          <div className="flex items-center justify-center gap-2">
+            {services.map((item, idx) => (
+              <button
+                key={`dot-${activeTab}-${item.id}`}
+                type="button"
+                onClick={() => handleGoToSlide(idx)}
+                aria-label={`Go to slide ${idx + 1}: ${item.title}`}
+                className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                  idx === currentSlide
+                    ? 'w-7 bg-[#087C80]'
+                    : 'w-2.5 bg-[#DCE7E3] hover:bg-[#BCE1DA]'
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </Container>
     </section>

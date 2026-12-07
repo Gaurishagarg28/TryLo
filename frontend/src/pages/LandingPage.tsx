@@ -138,7 +138,7 @@ export const LandingPage: React.FC = () => {
       {/* =========================================================================
           SECTION 2: PAN INDIA COMMUNITY MAP
           ========================================================================= */}
-      <section className="relative scroll-mt-24 mt-10 sm:mt-14" id="startup-map">
+      <section className="relative scroll-mt-24 mt-4 sm:mt-6" id="startup-map">
         <Container size="xl">
           <IndiaStartupMap />
         </Container>
@@ -604,9 +604,9 @@ export const LandingPage: React.FC = () => {
       {/* =========================================================================
           SECTION: TRYLO AI SUPER-INTELLIGENCE SHOWCASE
           ========================================================================= */}
-      <Container size="xl" className="mt-12 sm:mt-16">
+      <div className="mt-10 sm:mt-14">
         <AiSuperIntelligenceShowcase />
-      </Container>
+      </div>
 
       {/* =========================================================================
           SECTION 7: ABOUT US SECTION

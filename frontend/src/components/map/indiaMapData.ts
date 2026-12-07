@@ -4,7 +4,7 @@
  * License: Free for Commercial Use with Attribution under Simplemaps Free License.
  * Features: Complete 2024 boundary representation including Jammu & Kashmir, Ladakh,
  * Dadra and Nagar Haveli and Daman and Diu, Siliguri Corridor, Andaman & Nicobar, and Lakshadweep.
- * Coordinates mapped to viewBox="0 0 1000 1000".
+ * Coordinates mapped inside base 1000x1000 space (trimmed viewBox 92 40 816 920).
  */
 
 export interface IndiaStateFeature {
@@ -15,7 +15,7 @@ export interface IndiaStateFeature {
   path: string; // Accurate SVG path d attribute
 }
 
-export const INDIA_MAP_VIEWBOX = '0 0 1000 1000';
+export const INDIA_MAP_VIEWBOX = '92 40 816 920';
 
 export const INDIA_STATES_DATA: IndiaStateFeature[] = [
   {

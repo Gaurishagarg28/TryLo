@@ -217,7 +217,7 @@ export const HeroSection: React.FC = () => {
   return (
     <section
       ref={heroRef}
-      className="relative overflow-hidden pt-8 pb-16 sm:pt-14 sm:pb-24"
+      className="relative overflow-hidden pt-8 pb-8 sm:pt-12 sm:pb-12"
       style={
         {
           '--pointer-x': '0',
