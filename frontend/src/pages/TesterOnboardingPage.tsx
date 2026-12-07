@@ -23,9 +23,11 @@ import {
   ShieldCheck,
   Award,
   ExternalLink,
+  Upload,
 } from 'lucide-react';
 import {
   updateTesterResume,
+  uploadTesterResumePdf,
   TESTER_SPECIALIZATIONS,
 } from '../api/verification';
 
@@ -56,6 +58,8 @@ const TesterOnboardingWizard: React.FC<TesterOnboardingWizardProps> = ({ initial
   // Step 4: Credibility & Resume State
   const [resumeUrl, setResumeUrl] = useState<string>('');
   const [fileName, setFileName] = useState<string>('');
+  const [isUploadingPdf, setIsUploadingPdf] = useState<boolean>(false);
+  const [pdfUploadError, setPdfUploadError] = useState<string | null>(null);
   const [specializations, setSpecializations] = useState<string[]>([]);
   const [githubUrl, setGithubUrl] = useState<string>('');
   const [portfolioUrl, setPortfolioUrl] = useState<string>('');
@@ -578,30 +582,67 @@ const TesterOnboardingWizard: React.FC<TesterOnboardingWizardProps> = ({ initial
 
               {/* QA Resume / Attested Document Attachment */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="block text-xs font-semibold text-[#102A35]">
-                    QA Resume / CV Document URL <span className="text-[#52656B] font-normal">(PDF or Cloud Storage Link)</span>
+                    QA Resume / CV <span className="text-[#52656B] font-normal">(Upload PDF or paste URL)</span>
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setResumeUrl('/documents/Priya_Patel_Senior_QA_Automation_Attested.pdf');
-                      setFileName('Priya_Patel_Senior_QA_Automation_Attested.pdf');
-                      if (specializations.length === 0) {
-                        setSpecializations(['Security Testing', 'Automated Testing', 'API Testing']);
-                      }
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#087C80] hover:text-[#07545A] underline cursor-pointer"
-                  >
-                    <span>Load Sample Attested QA CV</span>
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors cursor-pointer shadow-2xs">
+                      {isUploadingPdf ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Upload className="h-3 w-3" />
+                      )}
+                      <span>{isUploadingPdf ? 'Uploading...' : 'Upload PDF (.pdf)'}</span>
+                      <input
+                        type="file"
+                        accept=".pdf,application/pdf"
+                        disabled={isUploadingPdf}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          setPdfUploadError(null);
+                          setIsUploadingPdf(true);
+                          try {
+                            const uploaded = await uploadTesterResumePdf(file);
+                            setResumeUrl(uploaded.resume_url);
+                            setFileName(uploaded.file_name);
+                          } catch (err) {
+                            setPdfUploadError(
+                              err instanceof Error ? err.message : 'Failed to upload PDF resume.'
+                            );
+                          } finally {
+                            setIsUploadingPdf(false);
+                          }
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResumeUrl('/documents/Priya_Patel_Senior_QA_Automation_Attested.pdf');
+                        setFileName('Priya_Patel_Senior_QA_Automation_Attested.pdf');
+                        setPdfUploadError(null);
+                        if (specializations.length === 0) {
+                          setSpecializations(['Security Testing', 'Automated Testing', 'API Testing']);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#087C80] hover:text-[#07545A] underline cursor-pointer"
+                    >
+                      <span>Load Sample Attested QA CV</span>
+                    </button>
+                  </div>
                 </div>
+                {pdfUploadError && (
+                  <p className="text-[11px] text-[#B91C1C] font-medium">{pdfUploadError}</p>
+                )}
                 <div className="relative">
                   <input
                     type="text"
                     value={resumeUrl}
                     onChange={(e) => setResumeUrl(e.target.value)}
-                    placeholder="e.g. /documents/Priya_Patel_Senior_QA_Automation_Attested.pdf or https://drive.google.com/..."
+                    placeholder="Upload a .pdf above or paste a URL (https://...)"
                     className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:ring-2 focus:ring-[#087C80]/15"
                   />
                 </div>

@@ -1,5 +1,6 @@
 """Pydantic Schemas for Tester Verification, Resume, Certificates, Endorsements, and Employer Reviews."""
 
+import re
 import uuid
 from datetime import date, datetime
 from typing import List, Optional
@@ -22,7 +23,22 @@ class TesterResumeUpdateRequest(BaseModel):
     specializations: List[str] = Field(default_factory=list, description="Testing specializations")
     latex_source: Optional[str] = Field(None, description="Full LaTeX resume source code (.tex)")
 
-    @field_validator("resume_url", "github_url", "portfolio_url", "bug_bounty_url")
+    @field_validator("resume_url")
+    @classmethod
+    def check_resume_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        trimmed = v.strip()
+        if not trimmed:
+            return None
+        # Allow local uploaded/attested relative paths safely without traversal
+        if trimmed.startswith(("/api/testers/resumes/", "/documents/")):
+            if ".." in trimmed or not re.match(r"^/[A-Za-z0-9_./-]+$", trimmed):
+                raise ValueError("Invalid local resume document path.")
+            return trimmed
+        return validate_web_url(trimmed, field_name="Resume URL")
+
+    @field_validator("github_url", "portfolio_url", "bug_bounty_url")
     @classmethod
     def check_urls(cls, v: Optional[str]) -> Optional[str]:
         return validate_web_url(v)
@@ -37,6 +53,12 @@ class TesterResumeUpdateRequest(BaseModel):
                 if trimmed not in cleaned:
                     cleaned.append(trimmed)
         return cleaned
+
+
+class PdfResumeUploadResponse(BaseModel):
+    resume_url: str
+    file_name: str
+    size_bytes: int
 
 
 class AtsScorePreviewRequest(BaseModel):

@@ -26,6 +26,7 @@ import {
   getMyVerificationOverview,
   getTesterVerificationOverview,
   updateTesterResume,
+  uploadTesterResumePdf,
   addTesterCertification,
   deleteTesterCertification,
   endorseTesterSkill,
@@ -72,8 +73,9 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
   const [latexSource, setLatexSource] = useState<string>('');
   const [atsPreview, setAtsPreview] = useState<AtsScorePreviewResponse | null>(null);
   const [isAnalyzingAts, setIsAnalyzingAts] = useState<boolean>(false);
+  const [isUploadingPdf, setIsUploadingPdf] = useState<boolean>(false);
   const [atsAnalysisError, setAtsAnalysisError] = useState<string | null>(null);
-  const [uploadMode, setUploadMode] = useState<'file' | 'code'>('file');
+  const [uploadMode, setUploadMode] = useState<'pdf' | 'file' | 'code'>('pdf');
   const [previewLatexCode, setPreviewLatexCode] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
 
@@ -143,6 +145,33 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
     }
   };
 
+  const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+      setAtsAnalysisError('Invalid file type: Please select a valid PDF (.pdf) resume file.');
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setAtsAnalysisError('PDF file exceeds the 10MB maximum limit.');
+      return;
+    }
+
+    setIsUploadingPdf(true);
+    setAtsAnalysisError(null);
+    try {
+      const uploaded = await uploadTesterResumePdf(file);
+      setResumeUrl(uploaded.resume_url);
+      setFileName(uploaded.file_name);
+    } catch (err: any) {
+      setAtsAnalysisError(err.message || 'Failed to upload PDF resume.');
+    } finally {
+      setIsUploadingPdf(false);
+    }
+  };
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -187,8 +216,11 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
     setMsg(null);
     setAtsAnalysisError(null);
 
-    if (!latexSource.trim() && (!overview?.resume?.is_latex_verified)) {
-      setAtsAnalysisError('A valid LaTeX resume (.tex) is required to calculate your ATS Score and complete verification.');
+    const hasLatex = Boolean(latexSource.trim() || overview?.resume?.is_latex_verified);
+    const hasPdf = Boolean(resumeUrl.trim());
+
+    if (!hasLatex && !hasPdf) {
+      setAtsAnalysisError('Please upload a PDF resume (.pdf) or provide a valid LaTeX resume (.tex).');
       setActionLoading(false);
       return;
     }
@@ -196,7 +228,9 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
     try {
       await updateTesterResume({
         resume_url: resumeUrl.trim() || undefined,
-        file_name: fileName.trim() || (latexSource ? 'resume.tex' : undefined),
+        file_name:
+          fileName.trim() ||
+          (latexSource.trim() ? 'resume.tex' : hasPdf ? 'resume.pdf' : undefined),
         github_url: githubUrl.trim() || undefined,
         portfolio_url: portfolioUrl.trim() || undefined,
         bug_bounty_url: bugBountyUrl.trim() || undefined,
@@ -204,7 +238,12 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
         latex_source: latexSource.trim() || undefined,
       });
       setShowResumeModal(false);
-      setMsg({ text: 'LaTeX Resume and ATS score updated successfully!', type: 'success' });
+      setMsg({
+        text: latexSource.trim()
+          ? 'Resume and ATS score updated successfully!'
+          : 'PDF Resume updated successfully!',
+        type: 'success',
+      });
       fetchOverview();
       if (onUpdated) onUpdated();
     } catch (err: any) {
@@ -619,27 +658,54 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 )}
               </div>
             </div>
-          ) : (
-            <div className="p-6 rounded-3xl bg-[#F6F5ED] border border-dashed border-[#DCE7E3] text-center space-y-3">
-              <div className="h-12 w-12 rounded-2xl bg-[#D7EFEB] text-[#07545A] flex items-center justify-center mx-auto">
-                <FileCode className="h-6 w-6" />
-              </div>
-              <div className="space-y-1 max-w-md mx-auto">
-                <h4 className="text-sm font-bold text-[#102A35]">
-                  Strict LaTeX Resume Upload & ATS Score Required
+          ) : overview?.resume?.resume_url ? (
+            <div className="p-6 rounded-3xl bg-[#07545A] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#D7EFEB] text-[#07545A]">
+                    PDF Resume Verified
+                  </span>
+                  <span className="text-xs text-white/75">Tier 2 Credibility Active</span>
+                </div>
+                <h4 className="text-lg font-extrabold tracking-tight">
+                  {overview.resume.file_name || 'QA_Resume.pdf'}
                 </h4>
-                <p className="text-xs text-[#52656B] leading-relaxed">
-                  TryLo only accepts <strong>LaTeX-based resumes (.tex)</strong>. Uploading your LaTeX document automatically calculates your ATS Score across QA keywords, architecture, action verbs, and readability, enabling founders to filter and discover your profile.
+                <p className="text-xs text-white/80">
+                  Your PDF resume is attached for founders to inspect. Optionally add a LaTeX (.tex) resume anytime to unlock automated ATS scoring.
                 </p>
               </div>
               {isOwner && (
                 <button
                   type="button"
                   onClick={() => setShowResumeModal(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-[#102A35] hover:bg-[#EFEFE5] transition-colors cursor-pointer shrink-0 self-start sm:self-center"
+                >
+                  <Upload className="h-3.5 w-3.5 text-[#07545A]" />
+                  <span>Update / Add LaTeX</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="p-6 rounded-3xl bg-[#F6F5ED] border border-dashed border-[#DCE7E3] text-center space-y-3">
+              <div className="h-12 w-12 rounded-2xl bg-[#D7EFEB] text-[#07545A] flex items-center justify-center mx-auto">
+                <FileText className="h-6 w-6" />
+              </div>
+              <div className="space-y-1 max-w-md mx-auto">
+                <h4 className="text-sm font-bold text-[#102A35]">
+                  Upload Your QA Resume (.pdf or .tex)
+                </h4>
+                <p className="text-xs text-[#52656B] leading-relaxed">
+                  Upload a standard <strong>PDF resume (.pdf)</strong> directly or provide a <strong>LaTeX resume (.tex)</strong> to unlock automated ATS scoring and Tier 2 verification.
+                </p>
+              </div>
+              {isOwner && (
+                <button
+                  type="button"
+                  onClick={() => setShowResumeModal(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors shadow-xs cursor-pointer"
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  <span>Upload LaTeX Resume (.tex)</span>
+                  <span>Upload Resume (.pdf / .tex)</span>
                 </button>
               )}
             </div>
@@ -929,10 +995,10 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-[#102A35]">
-                    Upload LaTeX Resume & Calculate ATS Score
+                    Upload QA Resume (.pdf or .tex)
                   </h4>
                   <p className="text-[11px] text-[#52656B]">
-                    Strict LaTeX requirement: Only valid .tex documents are parsed and scored.
+                    Upload a PDF document directly or attach LaTeX source code (.tex) for automated ATS scoring.
                   </p>
                 </div>
               </div>
@@ -945,20 +1011,20 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
               </button>
             </div>
 
-            {/* Strict LaTeX Notice */}
-            <div className="p-3.5 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A] text-[#9A4200] text-xs space-y-1">
-              <div className="flex items-center gap-2 font-bold">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>Strict ATS Requirement: Only LaTeX Resumes (.tex) Accepted</span>
-              </div>
-              <p className="text-[11px] leading-relaxed text-[#9A4200]">
-                To ensure objective, standardized evaluation across QA frameworks, automation, and quantifiable metrics, TryLo requires resumes in <strong>LaTeX format</strong>. Documents without <code>\documentclass</code> or <code>\begin{'{document}'}</code> will be rejected with HTTP 422.
-              </p>
-            </div>
-
             <form onSubmit={handleSaveResume} className="space-y-4">
               {/* Mode Switcher */}
-              <div className="flex items-center gap-2 p-1 bg-[#F6F5ED] rounded-xl border border-[#DCE7E3]">
+              <div className="flex items-center gap-1.5 p-1 bg-[#F6F5ED] rounded-xl border border-[#DCE7E3]">
+                <button
+                  type="button"
+                  onClick={() => setUploadMode('pdf')}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    uploadMode === 'pdf'
+                      ? 'bg-[#07545A] text-white shadow-2xs'
+                      : 'text-[#52656B] hover:text-[#102A35]'
+                  }`}
+                >
+                  Upload PDF (.pdf)
+                </button>
                 <button
                   type="button"
                   onClick={() => setUploadMode('file')}
@@ -979,9 +1045,52 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                       : 'text-[#52656B] hover:text-[#102A35]'
                   }`}
                 >
-                  Paste LaTeX Source Code
+                  Paste LaTeX Code
                 </button>
               </div>
+
+              {/* Upload PDF Input */}
+              {uploadMode === 'pdf' && (
+                <div className="p-5 rounded-2xl border-2 border-dashed border-[#DCE7E3] hover:border-[#087C80] bg-[#F6F5ED]/40 text-center space-y-2.5 transition-colors">
+                  <FileText className="h-7 w-7 text-[#07545A] mx-auto" />
+                  <p className="text-xs font-bold text-[#102A35]">
+                    Select your resume in PDF format (.pdf)
+                  </p>
+                  <p className="text-[11px] text-[#52656B]">
+                    Max size 10MB. Founders can preview and download your uploaded PDF directly.
+                  </p>
+                  <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors cursor-pointer shadow-xs">
+                    {isUploadingPdf ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" />
+                    )}
+                    <span>{isUploadingPdf ? 'Uploading PDF...' : 'Browse PDF File'}</span>
+                    <input
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      disabled={isUploadingPdf}
+                      onChange={handlePdfUpload}
+                      className="hidden"
+                    />
+                  </label>
+                  {resumeUrl && (
+                    <div className="mt-2 p-2.5 rounded-xl bg-[#E6F7F0] border border-[#B6EDD5] text-[#0E7C57] text-xs flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] truncate">
+                        ✓ Uploaded: {fileName || 'resume.pdf'}
+                      </span>
+                      <a
+                        href={resumeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-bold text-[#07545A] underline shrink-0"
+                      >
+                        Preview PDF
+                      </a>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Upload File Input */}
               {uploadMode === 'file' && (
@@ -1249,11 +1358,11 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 </button>
                 <button
                   type="submit"
-                  disabled={actionLoading}
+                  disabled={actionLoading || isUploadingPdf}
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#07545A] text-white hover:bg-[#087C80] shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   {actionLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>Save & Verify LaTeX Resume</span>
+                  <span>{latexSource.trim() ? 'Save & Verify LaTeX Resume' : 'Save Resume'}</span>
                 </button>
               </div>
             </form>

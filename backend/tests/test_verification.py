@@ -201,6 +201,63 @@ Senior QA Automation Engineer with 5+ years of experience in API testing, Postma
     assert data["ats_score"] is not None
 
 
+def test_tester_pdf_resume_upload_and_serve(test_client: TestClient, db_session: Session):
+    """Testers can upload a PDF resume, preview it via GET, and persist it on their profile."""
+    tester = create_user(db_session, "Priya PDF", "priya.pdf@testers.io", "tester")
+    set_auth(test_client, tester)
+
+    # Non-PDF bytes are rejected with 422
+    bad_res = test_client.post(
+        "/api/testers/me/resume/upload-pdf?file_name=bad.pdf",
+        content=b"not a pdf file",
+        headers={"Content-Type": "application/pdf"},
+    )
+    assert bad_res.status_code == 422
+
+    # Valid PDF binary succeeds
+    sample_pdf = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF"
+    up_res = test_client.post(
+        "/api/testers/me/resume/upload-pdf?file_name=Priya_QA_CV.pdf",
+        content=sample_pdf,
+        headers={"Content-Type": "application/pdf"},
+    )
+    assert up_res.status_code == 201
+    up_data = up_res.json()
+    assert up_data["file_name"] == "Priya_QA_CV.pdf"
+    assert up_data["resume_url"].startswith("/api/testers/resumes/resume_")
+    assert up_data["size_bytes"] == len(sample_pdf)
+
+    # Served inline via GET
+    serve_res = test_client.get(up_data["resume_url"])
+    assert serve_res.status_code == 200
+    assert serve_res.headers["content-type"] == "application/pdf"
+    assert serve_res.content == sample_pdf
+
+    # Can persist PDF resume without LaTeX source
+    save_res = test_client.put(
+        "/api/testers/me/resume",
+        json={
+            "resume_url": up_data["resume_url"],
+            "file_name": up_data["file_name"],
+            "specializations": ["Automated Testing"],
+        },
+    )
+    assert save_res.status_code == 200
+    saved = save_res.json()
+    assert saved["resume_url"] == up_data["resume_url"]
+    assert saved["file_name"] == "Priya_QA_CV.pdf"
+
+    ov_res = test_client.get("/api/testers/me/overview")
+    assert ov_res.status_code == 200
+    assert ov_res.json()["has_resume"] is True
+
+    # Cleanup test file on disk
+    from app.api.tester_verification import RESUMES_DIR
+
+    stored_name = up_data["resume_url"].split("/")[-1]
+    (RESUMES_DIR / stored_name).unlink(missing_ok=True)
+
+
 def test_tester_certifications(test_client: TestClient, db_session: Session):
     tester = create_user(db_session, "Carol QA", "carol@qa.org", "tester")
     set_auth(test_client, tester)

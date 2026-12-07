@@ -190,7 +190,10 @@ class TesterProfile(Base):
         """
         tier = 1 if self.is_complete else 0
         if self.user:
-            has_resume = bool(self.user.tester_resume and self.user.tester_resume.resume_url)
+            has_resume = bool(
+                self.user.tester_resume
+                and (self.user.tester_resume.resume_url or self.user.tester_resume.latex_source)
+            )
             has_cert = any(c.verification_status == "verified" for c in self.user.tester_certifications)
             if has_resume or has_cert:
                 tier = max(tier, 2)
@@ -203,7 +206,11 @@ class TesterProfile(Base):
 
     @property
     def has_resume(self) -> bool:
-        return bool(self.user and self.user.tester_resume and self.user.tester_resume.resume_url)
+        return bool(
+            self.user
+            and self.user.tester_resume
+            and (self.user.tester_resume.resume_url or self.user.tester_resume.latex_source)
+        )
 
     @property
     def ats_score(self) -> Optional[int]:

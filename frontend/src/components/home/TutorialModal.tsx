@@ -227,10 +227,9 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({
   initialRole = 'founder',
 }) => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { user } = useAuth();
   const [role, setRole] = useState<'founder' | 'tester'>(initialRole);
   const [stepIndex, setStepIndex] = useState<number>(0);
-  const [isSimulating, setIsSimulating] = useState<boolean>(false);
 
   useEffect(() => {
     if (initialRole) setRole(initialRole);
@@ -267,18 +266,19 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({
     setStepIndex((prev) => (prev > 0 ? prev - 1 : steps.length - 1));
   };
 
-  const handleLaunchDemo = async (targetRole: 'founder' | 'tester') => {
-    setIsSimulating(true);
-    try {
-      const email = targetRole === 'founder' ? 'founder@trylo.io' : 'tester@trylo.io';
-      await login({ email, password: 'Password123!' });
-      onClose();
-      navigate(targetRole === 'founder' ? '/founder' : '/tester');
-    } catch (err) {
-      console.error('Demo simulation error:', err);
-    } finally {
-      setIsSimulating(false);
+  const handleWorkspaceAction = (targetRole: 'founder' | 'tester') => {
+    const workspacePath = targetRole === 'founder' ? '/founder' : '/tester';
+    onClose();
+    if (user?.role === targetRole) {
+      navigate(workspacePath);
+      return;
     }
+    navigate('/login', { state: { from: { pathname: workspacePath } } });
+  };
+
+  const handleRegisterForRole = (targetRole: 'founder' | 'tester') => {
+    onClose();
+    navigate(`/register?role=${targetRole}`);
   };
 
   return (
@@ -384,17 +384,30 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({
               </div>
             </div>
 
-            {/* Quick Demo CTA for This Role */}
-            <div className="pt-2">
+            {/* Role Workspace CTA (Never auto-logs into hardcoded accounts) */}
+            <div className="pt-2 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                disabled={isSimulating}
-                onClick={() => handleLaunchDemo(role)}
+                onClick={() => handleWorkspaceAction(role)}
                 className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-full bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition cursor-pointer"
               >
-                <span>Test Live {role === 'founder' ? 'Founder' : 'Tester'} Workspace</span>
+                <span>
+                  {user?.role === role
+                    ? `Open ${role === 'founder' ? 'Founder' : 'Tester'} Workspace`
+                    : `Sign In for ${role === 'founder' ? 'Founder' : 'Tester'} Workspace`}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
+
+              {user?.role !== role && (
+                <button
+                  type="button"
+                  onClick={() => handleRegisterForRole(role)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full bg-white hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition cursor-pointer"
+                >
+                  <span>Create {role === 'founder' ? 'Founder' : 'Tester'} Account</span>
+                </button>
+              )}
             </div>
           </div>
 

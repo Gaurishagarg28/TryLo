@@ -1,13 +1,16 @@
 """FastAPI Tester Credibility, Resume, Certifications, Endorsements, and Employer Reviews Endpoints."""
 
 import logging
+import re
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
+from starlette.responses import FileResponse
 
 from app.api.deps import get_current_user, require_role
 from app.core.latex_ats import calculate_ats_score, validate_latex_source
@@ -25,6 +28,7 @@ from app.models.user import User
 from app.schemas.tester_verification import (
     AtsScorePreviewRequest,
     AtsScorePreviewResponse,
+    PdfResumeUploadResponse,
     TesterCertificationCreateRequest,
     TesterCertificationResponse,
     TesterEmployerReviewCreateRequest,
@@ -39,6 +43,10 @@ from app.schemas.tester_verification import (
 logger = logging.getLogger("trylo.tester_verification")
 
 router = APIRouter(prefix="/api/testers", tags=["Tester Verification & Credibility"])
+
+RESUMES_DIR = Path(__file__).resolve().parents[2] / "uploads" / "resumes"
+RESUMES_DIR.mkdir(parents=True, exist_ok=True)
+MAX_PDF_RESUME_BYTES = 10 * 1024 * 1024  # 10 MB
 
 
 def _build_overview_response(tester: User) -> TesterVerificationOverviewResponse:
@@ -96,7 +104,10 @@ def _build_overview_response(tester: User) -> TesterVerificationOverviewResponse
         tester_id=tester.id,
         verification_tier=tier,
         tier_label=tier_label,
-        has_resume=bool(tester.tester_resume and tester.tester_resume.resume_url),
+        has_resume=bool(
+            tester.tester_resume
+            and (tester.tester_resume.resume_url or tester.tester_resume.latex_source)
+        ),
         ats_score=ats_score,
         is_latex_verified=is_latex_verified,
         resume=resume_resp,
@@ -165,6 +176,79 @@ def get_tester_verification_overview(
     return _build_overview_response(tester)
 
 
+@router.post(
+    "/me/resume/upload-pdf",
+    response_model=PdfResumeUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(["tester"]))],
+    summary="Upload a PDF resume file",
+)
+async def upload_tester_resume_pdf(
+    request: Request,
+    file_name: Optional[str] = Query(None, max_length=255),
+) -> PdfResumeUploadResponse:
+    """Stores an uploaded PDF resume binary safely and returns its accessible preview URL."""
+    body = await request.body()
+    if not body:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No PDF file content received.",
+        )
+
+    if len(body) > MAX_PDF_RESUME_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="PDF resume exceeds the maximum allowed size of 10MB.",
+        )
+
+    if not body.lstrip().startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Invalid PDF file. Please upload a valid .pdf document.",
+        )
+
+    stored_name = f"resume_{uuid.uuid4().hex}.pdf"
+    target_path = RESUMES_DIR / stored_name
+    target_path.write_bytes(body)
+
+    raw_display = Path(file_name).name if file_name else "resume.pdf"
+    safe_display = re.sub(r"[^A-Za-z0-9._-]", "_", raw_display).strip("._") or "resume.pdf"
+    if not safe_display.lower().endswith(".pdf"):
+        safe_display = f"{safe_display}.pdf"
+
+    return PdfResumeUploadResponse(
+        resume_url=f"/api/testers/resumes/{stored_name}",
+        file_name=safe_display,
+        size_bytes=len(body),
+    )
+
+
+@router.get(
+    "/resumes/{filename}",
+    summary="Serve uploaded PDF resume document",
+)
+async def serve_tester_resume_pdf(filename: str):
+    """Serves an uploaded PDF resume inline with strict filename validation."""
+    if not re.match(r"^resume_[a-f0-9]{32}\.pdf$", filename):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid resume filename.",
+        )
+
+    target_path = RESUMES_DIR / filename
+    if not target_path.is_file():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Resume PDF not found.",
+        )
+
+    return FileResponse(
+        target_path,
+        media_type="application/pdf",
+        content_disposition_type="inline",
+    )
+
+
 @router.put(
     "/me/resume",
     response_model=TesterResumeResponse,
@@ -186,7 +270,12 @@ def update_tester_resume(
     ats_feedback = None
     is_latex_verified = False
 
-    # Strictly enforce LaTeX format for resumes:
+    is_pdf_resume = bool(
+        (payload.file_name and payload.file_name.lower().endswith(".pdf"))
+        or (payload.resume_url and payload.resume_url.lower().endswith(".pdf"))
+        or (payload.resume_url and "/api/testers/resumes/" in payload.resume_url)
+    )
+
     if payload.latex_source is not None and payload.latex_source.strip():
         is_valid, error_msg = validate_latex_source(payload.latex_source)
         if not is_valid:
@@ -205,15 +294,19 @@ def update_tester_resume(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=f"LaTeX Resume ATS calculation failed: {str(e)}",
             )
-    elif payload.file_name is not None and not payload.file_name.lower().endswith(".tex"):
+    elif payload.file_name is not None and not payload.file_name.lower().endswith((".tex", ".pdf")):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Only LaTeX-based resumes (.tex) are accepted for ATS scoring and verification.",
+            detail="Unsupported resume file format. Please upload a PDF (.pdf) or LaTeX (.tex) resume.",
         )
-    elif (payload.resume_url is not None or payload.file_name is not None) and (resume is None or not resume.is_latex_verified):
+    elif (
+        (payload.resume_url is not None or payload.file_name is not None)
+        and not is_pdf_resume
+        and (resume is None or not resume.is_latex_verified)
+    ):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Resume source must be valid LaTeX code. Please upload a .tex file or provide LaTeX source code.",
+            detail="Please upload a PDF (.pdf) resume or provide valid LaTeX (.tex) source code.",
         )
 
     if resume is None:

@@ -3,7 +3,7 @@
  * Anti-shell company employer proofs & verified tester credibility.
  */
 
-import { apiClient } from './client';
+import { API_BASE_URL, apiClient } from './client';
 
 export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
 
@@ -236,6 +236,44 @@ export async function updateTesterResume(
     method: 'PUT',
     body: JSON.stringify(payload),
   });
+}
+
+export interface PdfResumeUploadResponse {
+  resume_url: string;
+  file_name: string;
+  size_bytes: number;
+}
+
+export async function uploadTesterResumePdf(
+  file: File
+): Promise<PdfResumeUploadResponse> {
+  const csrfMatch =
+    typeof document !== 'undefined'
+      ? document.cookie.match(/(?:^|;\s*)trylo_csrf_token=([^;]+)/)
+      : null;
+  const headers: Record<string, string> = {
+    'Content-Type': file.type || 'application/pdf',
+  };
+  if (csrfMatch) {
+    headers['X-CSRF-Token'] = decodeURIComponent(csrfMatch[1]);
+  }
+
+  const res = await fetch(
+    `${API_BASE_URL}/api/testers/me/resume/upload-pdf?file_name=${encodeURIComponent(file.name)}`,
+    {
+      method: 'POST',
+      headers,
+      body: file,
+      credentials: 'include',
+    }
+  );
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Failed to upload PDF resume.' }));
+    throw new Error(err.detail || 'Failed to upload PDF resume.');
+  }
+
+  return res.json();
 }
 
 export async function previewAtsScore(

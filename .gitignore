@@ -108,3 +108,5 @@ build/
 *.log
 backend/uploads/videos/*
 !backend/uploads/videos/.gitkeep
+backend/uploads/resumes/*
+!backend/uploads/resumes/.gitkeep
