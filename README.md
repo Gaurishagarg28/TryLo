@@ -1,229 +1,216 @@
+<div align="center">
+
+<img src="./frontend/public/images/trylo-icon.png" alt="TryLo Logo" width="110" />
 
 # TryLo — Beta Testing Marketplace
 
-> **V1 Quality Assurance & Production Readiness Architecture Guide**  
-> A high-assurance, production-minded beta testing marketplace connecting early-stage startups with passionate, verified beta testers.
+**Connecting early-stage startups with verified beta testers for structured testing, actionable bug intelligence, and rapid product iteration.**
+
+[![Live App](https://img.shields.io/badge/Live%20App-Vercel-087C80?style=for-the-badge&logo=vercel&logoColor=white)](https://trylo-nine.vercel.app/)
+[![Backend API](https://img.shields.io/badge/Backend%20API-Render-07545A?style=for-the-badge&logo=render&logoColor=white)](https://trylo-863i.onrender.com)
+[![API Docs](https://img.shields.io/badge/Swagger%20Docs-OpenAPI-0E7C57?style=for-the-badge&logo=fastapi&logoColor=white)](https://trylo-863i.onrender.com/docs)
+[![Database](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![GitHub Repo](https://img.shields.io/badge/Repository-mitalikakhosla25%2FTryLo-102A35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mitalikakhosla25/TryLo)
+
+[Live Demo](https://trylo-nine.vercel.app/) • [API Docs](https://trylo-863i.onrender.com/docs) • [API Health](https://trylo-863i.onrender.com/api/health) • [DB Health](https://trylo-863i.onrender.com/api/health/db) • [Architecture](#architecture-overview) • [Quickstart](#local-development-quickstart)
+
+</div>
 
 ---
 
-## 1. Architecture Overview
+## Live Links & Quick Access
 
-TryLo uses a **modular monolith** architecture designed for security, isolation, and reliable execution:
+| Resource | URL | Purpose |
+|---|---|---|
+| **Web Application (Frontend)** | [https://trylo-nine.vercel.app/](https://trylo-nine.vercel.app/) | React 19 + Vite SPA hosted on Vercel |
+| **Backend API Root** | [https://trylo-863i.onrender.com/](https://trylo-863i.onrender.com/) | FastAPI service hosted on Render |
+| **Interactive Swagger Docs** | [https://trylo-863i.onrender.com/docs](https://trylo-863i.onrender.com/docs) | Live OpenAPI endpoint explorer |
+| **API & DB Health Probes** | [/api/health](https://trylo-863i.onrender.com/api/health) · [/api/health/db](https://trylo-863i.onrender.com/api/health/db) | Service & PostgreSQL latency verification |
+| **Source Repository** | [github.com/mitalikakhosla25/TryLo](https://github.com/mitalikakhosla25/TryLo) | Full-stack monorepo (`frontend/` & `backend/`) |
 
-- **Frontend:** React 19 + TypeScript + Vite 8 + Tailwind CSS + React Router 7 + TanStack Query 5 (with dynamic route-level code splitting)
-- **Backend:** Python 3.13 + FastAPI + Pydantic v2 + SQLAlchemy 2.x + Psycopg 3 + Argon2id (`pwdlib`) + PyJWT + Alembic
-- **Database:** Supabase-hosted PostgreSQL with row-level transaction locking (`with_for_update`), foreign key cascades, and check constraints
-- **Session Security:** `HttpOnly`, `SameSite=lax` cookie-based JWT sessions with double-submit CSRF protection and per-IP/email brute-force rate limiting
+> **Note:** The Render backend runs on the Free tier and automatically wakes on the first request after 15 minutes of inactivity (~30–50s cold start).
+
+---
+
+## Architecture Overview
+
+TryLo follows a **modular monolith** architecture with strict role isolation, same-origin proxy routing in production (to keep `HttpOnly` + CSRF cookies seamless across Vercel and Render), and hybrid offline/LLM AI intelligence.
+
+```mermaid
+flowchart LR
+    User["Founder / Tester Browser"] -->|HTTPS| Vercel["Vercel CDN + SPA\n(trylo-nine.vercel.app)"]
+    Vercel -->|"/api/* Same-Origin Rewrite\n(vercel.json)"| Render["Render FastAPI Service\n(trylo-863i.onrender.com)"]
+    Render -->|"SQLAlchemy 2.x + Psycopg 3\n(Session Pooler / SSL)"| Supabase[("Supabase PostgreSQL")]
+    Render -->|"Optional LLM\n(GEMINI_API_KEY)"| Gemini["Google Gemini API\n(Offline Heuristic Fallback)"]
+```
+
+### Tech Stack
+
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router 7, TanStack Query 5, Lucide React
+- **Backend:** Python 3.13, FastAPI, Pydantic v2 (`pydantic-settings`), SQLAlchemy 2.x, Psycopg 3, Alembic, Argon2id (`pwdlib`), PyJWT, `httpx`
+- **Database & Hosting:** Supabase PostgreSQL (production) / SQLite fallback (local dev), Vercel (frontend), Render (backend)
+- **Session Security:** `HttpOnly`, `SameSite=lax` JWT cookies with double-submit `X-CSRF-Token` validation and brute-force rate limiting
+
+---
+
+## Implemented Feature Matrix
+
+| Domain | Key Capabilities | Security & Integrity Controls |
+|---|---|---|
+| **Authentication & Sessions** | Role-based signup (`founder`, `tester`), login, logout, session hydration (`/api/auth/me`). | Argon2id password hashing, `HttpOnly` JWT cookies, double-submit CSRF headers, per-IP/email login rate limiting. |
+| **Onboarding & Location Picker** | Multi-step Founder & Tester wizards; choose-only reverse location filter (`Pincode -> District -> City -> Country`). | Role guards (`WorkspaceGuard`, `require_role`), cross-role payload rejection, server-side input sanitization. |
+| **Single Startup -> Multiple Campaigns** | One startup per founder (auto-synced with `FounderProfile`), campaign wizard + AI onboarding, publish/close/delete drafts. | Atomic capacity locking (`with_for_update`), owner-scoped queries (`404` on cross-tenant access), private instructions gated to accepted testers. |
+| **Tester Discovery & Execution** | Public campaign discovery, screening questions, task checklist progression, structured bug reports & screen recordings. | Only `accepted` testers access instructions, tasks, and feedback submission; duplicate applications blocked. |
+| **Founder Issue Triage & AI Suite** | Feedback lifecycle (`ALLOWED_TRANSITIONS`), internal notes, status history, retest requests, AI synthesis, Shadow Twin, Release Gate, & embeddable Widget. | Internal notes and history filtered out of tester views; offline heuristic engine with optional Gemini LLM elevation. |
+| **Verification & Escrow Payouts** | Anti-shell startup verification, tester ATS resume scoring & credibility hub, escrow vault & simulated NPCI UPI payouts. | Validated file uploads, server-side ATS scoring, auditable disbursement ledger & CSV exports. |
+
+---
+
+## Interactive Project Deep-Dive
+
+<details>
+<summary><strong>1. Repository Structure</strong> (click to expand)</summary>
 
 ```text
 TryLo/
-├── frontend/                     # React 19 + Vite 8 + TypeScript application
+├── frontend/                         # React 19 + Vite 8 + TypeScript SPA
+│   ├── public/
+│   │   ├── images/                   # Brand assets (transparent trylo-icon.png, carousel & showcase media)
+│   │   └── documents/                # Sample attested QA CV documents
 │   ├── src/
-│   │   ├── api/                  # Typed API clients (auth, profile, startups, campaigns, applications, tasks, feedback)
-│   │   ├── components/           # UI components (Header, ProtectedRoute, WorkspaceGuard, ConnectionStatus)
-│   │   ├── context/              # AuthContext, TanStack Query hooks
-│   │   ├── pages/                # Route-level lazy-loaded views
-│   │   ├── App.tsx               # Code-split router & Suspense fallbacks
-│   │   └── index.css             # Tailwind design system tokens
+│   │   ├── api/                      # Typed API clients (auth, profile, startups, campaigns, tasks, feedback, verification, payouts, ...)
+│   │   ├── components/               # UI, home carousels/timeline, location picker, campaigns, feedback, map, tester/startup hubs
+│   │   ├── context/                  # AuthContext & TanStack Query hooks
+│   │   ├── data/                     # Reverse pincode -> district -> city -> country hierarchy dataset
+│   │   ├── pages/                    # Code-split lazy-loaded route pages
+│   │   ├── App.tsx                   # Router, Suspense fallbacks, ProtectedRoute & WorkspaceGuard
+│   │   └── index.css                 # Tailwind v4 design tokens & keyframes
+│   ├── vercel.json                   # /api/* Render proxy rewrite + SPA fallback
+│   ├── vite.config.ts                # Dev server (port 5174) + /api proxy to 127.0.0.1:8000
 │   ├── package.json
-│   ├── vite.config.ts
 │   └── .env.example
-├── backend/                      # FastAPI application
+├── backend/                          # FastAPI modular monolith
 │   ├── app/
-│   │   ├── api/                  # Modular route controllers (health, auth, profiles, startups, campaigns, applications, tasks, feedback)
-│   │   ├── core/                 # Pydantic Settings, Argon2id security, JWT, rate limiting, slug generation
-│   │   ├── db/                   # Database session, psycopg 3 engine, and connection health diagnostics
-│   │   ├── models/               # SQLAlchemy 2.x declarative models (User, Profiles, Startup, Campaign, Applications, Progress, Feedback)
-│   │   └── schemas/              # Pydantic v2 request/response validation schemas
-│   ├── alembic/                  # Additive migration chain (Head: 2823c68f60b5)
-│   ├── tests/                    # 175 automated integration & unit tests (pytest)
-│   ├── alembic.ini               # Alembic configuration
-│   ├── requirements.txt          # Python backend dependencies
-│   └── .env.example              # Environment variable template
-├── .gitignore                    # Git exclusions for secrets, caches, and node_modules
-└── README.md                     # This complete documentation
+│   │   ├── api/                      # Routers: health, auth, profiles, startups, campaigns, applications, tasks, feedback,
+│   │   │                             # startup_verification, tester_verification, payouts, free_payments, shadow_twin, release_gate, widget, suggestions
+│   │   ├── core/                     # Settings, Argon2id/JWT security, rate limiter, slug generator, LaTeX ATS scorer
+│   │   ├── db/                       # Declarative Base, SQLAlchemy 2.x engine & health checks
+│   │   ├── models/                   # Relational models across all domains
+│   │   ├── schemas/                  # Pydantic v2 validation schemas
+│   │   └── services/                 # AI copilot, synthesis, triage, simulator, shadow twin, release gate, background worker
+│   ├── alembic/                      # 13 Alembic database migrations (Head: a1b2c3d4e5f6)
+│   ├── tests/                        # 250 collected pytest tests
+│   ├── .python-version               # Python 3.13.5 pin for Render
+│   ├── requirements.txt
+│   └── .env.example
+├── render.yaml                       # Render Blueprint for trylo-api web service
+├── start_dev.ps1 / start_dev.bat     # Local dual-server startup scripts
+└── README.md
 ```
 
----
+</details>
 
-## 2. Implemented Feature Matrix
+<details>
+<summary><strong>2. Database Schema & Alembic Migration Chain</strong> (13 revisions · Head: <code>a1b2c3d4e5f6</code>)</summary>
 
-| Domain | Implemented Capabilities | Security & Integrity Controls |
-|---|---|---|
-| **Authentication & Sessions** | Self-registration (`founder`, `tester`), login, logout, session persistence (`/api/auth/me`). | Passwords hashed with Argon2id; session stored in `HttpOnly` cookie; CSRF double-submit token cookie; rate limiting on failed logins. |
-| **User Profiles & Onboarding** | Founder startup details & company stage; Tester skills, devices, and experience level; `WorkspaceGuard` redirection. | Role verification (`require_role`); immutable user ID mapping; sanitization against XSS. |
-| **Startup Management** | Multi-startup creation, slug generation, editing, listing. | Ownership verification (`Startup.owner_id == current_user.id`); cross-tenant access returns HTTP 404. |
-| **Campaign Management** | Draft creation, step wizard, structured testing tasks, target audience criteria, screening questions, publishing, closing, draft deletion. | Atomic draft validation; lifecycle transitions; private access instructions strictly withheld from public discovery. |
-| **Tester Discovery & Apply** | Public campaign browsing, keyword search, filtering by category, reward type, devices, and deadline. Application submission with custom screening answers. | Unauthenticated visitors can view public details; application answers validated by question type; duplicate application prevention. |
-| **Application Review & Capacity** | Founder applicant dashboard, screening answer inspection, acceptance, rejection with optional internal note. | Atomic row locking (`with_for_update`) on `Campaign` enforces `max_testers` capacity under concurrent requests. |
-| **Task Execution & Progress** | Accepted tester task checklist, step-by-step progress updating (`not_started`, `in_progress`, `completed`), private access instruction release. | Access instructions released **only** to accepted testers (`status == 'accepted'`); progress updates isolated per tester. |
-| **Feedback & Bug Reporting** | Bug reports with severity, reproduction steps, expected/actual behavior, associated task tagging. | Submissions linked to verified campaign membership; non-accepted testers cannot submit feedback. |
-| **Founder Issue Management** | Feedback review dashboard, filtering/search, private internal notes, audit history timeline, retest request loop, issue resolution, reopen. | Validated state machine (`ALLOWED_TRANSITIONS`); internal notes and history strictly isolated from testers; cross-founder 404 protection. |
-| **AI Super-Intelligence Suite** | Multi-log executive synthesis, Playwright/Cypress test generator, user journey funnel, frustration heatmap, AI retest protocol, and sprint ticket exporter. | Hybrid Architecture: Operates 100% offline via built-in NLP engine (zero subscription/cost); seamlessly elevates to Google Gemini 1.5 Flash when `GEMINI_API_KEY` is provided. |
-
----
-
-## 3. Database Schema & Migration History
-
-The database schema is managed through linear Alembic revisions against Supabase PostgreSQL:
-
-```text
-27b1729e8896 (create users table)
-  └── b3aeb2a343c7 (create founder and tester profiles)
-        └── fb4e67155e31 (create startups table)
-              └── b66ba9e0dd6c (create campaigns table)
-                    └── e82f93ab4d1c (create campaign applications table)
-                          └── c911855b4a2e (add rejection note to applications)
-                                └── d4a8e91f0c2b (create task progress and feedback submissions)
-                                      └── 2823c68f60b5 (add internal notes, status history, and retest fields) [HEAD]
+```mermaid
+flowchart TD
+    R1["27b1729e8896\ncreate users"] --> R2["b3aeb2a343c7\nfounder & tester profiles"]
+    R2 --> R3["fb4e67155e31\nstartups"]
+    R3 --> R4["b66ba9e0dd6c\ncampaigns"]
+    R4 --> R5["e82f93ab4d1c\ncampaign applications"]
+    R5 --> R6["c911855b4a2e\nrejection notes"]
+    R6 --> R7["d4a8e91f0c2b\ntask progress & feedback"]
+    R7 --> R8["2823c68f60b5\ninternal notes, history & retest"]
+    R8 --> R9A["3a9f0e1b2c4d\nstartup state column"]
+    R8 --> R9B["7a8e9f1c3d2e\nverification, resumes, certs & reviews"]
+    R9A --> R10["8b9f0e2d4c3f (merge)\nAI analysis jobs & synthesis"]
+    R9B --> R10
+    R10 --> R11["9c0f1e3d5a4b\njob recovery columns"]
+    R11 --> R12["a1b2c3d4e5f6 (HEAD)\nshadow twin graphs & reproductions"]
 ```
 
-### Database Operations
 ```powershell
 cd backend
-
-# Verify current database revision against migrations
 .\.venv\Scripts\alembic current
-
-# Check for schema drift between ORM models and live database
-.\.venv\Scripts\alembic check
-
-# Apply pending migrations
 .\.venv\Scripts\alembic upgrade head
 ```
 
----
+</details>
 
-## 4. Local Development Quickstart
+<details>
+<summary><strong>3. Local Development Quickstart</strong> (PowerShell · Backend <code>:8000</code> & Frontend <code>:5174</code>)</summary>
 
-### Prerequisites
-- **Python 3.11+** (Python 3.13 tested)
-- **Node.js 20+** (Node v22 tested)
-- **Supabase PostgreSQL** instance (Direct connection or Session pooler)
+#### Prerequisites
+- **Python 3.11+** (`3.13.5` tested)
+- **Node.js 20+** (`v22.18.0` tested)
+- **Database:** Supabase PostgreSQL URI in `backend/.env` *(or omit `.env` to auto-initialize local SQLite `backend/trylo.db`)*
 
-### Step 1: Backend Setup
+#### Step 1 — Backend Setup
 ```powershell
 cd backend
-
-# Create virtual environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-
-# Install dependencies
 pip install -r requirements.txt
-
-# Configure environment
-Copy-Item .env.example .env
-# Edit .env and supply your Supabase connection string:
-# DATABASE_URL=postgresql+psycopg://postgres:[PASSWORD]@db.[REF].supabase.co:5432/postgres?sslmode=require
-
-# Run database migrations
-alembic upgrade head
-
-# Run automated tests (175 tests)
-pytest -v
-
-# Start FastAPI backend
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+Copy-Item .env.example .env   # Add your DATABASE_URL & JWT_SECRET_KEY (or use local SQLite)
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-### Step 2: Frontend Setup
+#### Step 2 — Frontend Setup
 ```powershell
 cd frontend
-
-# Install dependencies
 npm install
-
-# Verify linting
 npm run lint
-
-# Build verification (production code-splitting check)
 npm run build
-
-# Start Vite dev server
 npm run dev
 ```
 
-The web application is live at `http://localhost:5173`.  
-FastAPI Swagger documentation is available at `http://127.0.0.1:8000/docs`.
+- **Frontend:** [http://localhost:5174](http://localhost:5174) *(Vite proxies `/api/*` → `http://127.0.0.1:8000`)*
+- **Swagger UI:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
----
+</details>
 
-## 5. Security Architecture & Boundary Verification
+<details>
+<summary><strong>4. Production Deployment Guide</strong> (Vercel + Render + Supabase)</summary>
 
-1. **Role-Based Access Control (RBAC):**
-   - Protected API endpoints employ `require_role(["founder"])` or `require_role(["tester"])`.
-   - Anonymous requests receive HTTP `401 Unauthorized`.
-   - Unauthorized roles receive HTTP `403 Forbidden`.
-2. **Founder Ownership Boundaries:**
-   - Database queries join through `Startup.owner_id == current_user.id`.
-   - Accessing campaigns, applications, or feedback belonging to other founders returns HTTP `404 Not Found` (preventing tenant enumeration).
-3. **Tester Privacy & Isolation:**
-   - Testers only access applications and task progress where `tester_id == current_user.id`.
-   - Confidential product access instructions are stripped from all public endpoints and released **only** when `CampaignApplication.status == 'accepted'`.
-   - Founder internal notes (`feedback_internal_notes`) and audit status history are filtered out of all tester responses.
-4. **Injection & Scripting Prevention:**
-   - 100% parameter-bound queries via SQLAlchemy 2.0 type-safe expressions (zero raw SQL string concatenation).
-   - Zero `dangerouslySetInnerHTML` usage in frontend; all user inputs are React JSX escaped.
-   - Pydantic v2 input sanitization and character length constraints on all input models.
-5. **CSRF & Cookie Protection:**
-   - Access tokens stored in `HttpOnly`, `SameSite=lax` cookies.
-   - In production (`APP_ENV=production`), `COOKIE_SECURE=true` ensures HTTPS-only transport.
-   - State-changing logout actions require matching double-submit `X-CSRF-Token` headers.
-
----
-
-## 6. Production Deployment Readiness
-
-### Required Environment Variables
-
-#### Backend (`backend/.env`)
-| Variable | Production Requirement | Example / Notes |
+| Service | Platform | Key Configuration |
 |---|---|---|
-| `APP_ENV` | Must be `production` | Enables strict secret checks and HTTPS cookies. |
-| `DATABASE_URL` | Supabase Pooler URI | `postgresql+psycopg://postgres.[ref]:[pw]@aws-0-[reg].pooler.supabase.com:5432/postgres?sslmode=require` |
-| `JWT_SECRET_KEY` | At least 32 cryptographically random bytes | Generate via: `python -c "import secrets; print(secrets.token_hex(32))"` |
-| `CORS_ORIGINS` | Comma-separated production domains | `https://trylo.com,https://app.trylo.com` |
-| `COOKIE_SECURE` | Set to `true` | Ensures cookies are transmitted exclusively over HTTPS. |
-| `COOKIE_DOMAIN` | Production domain or subdomains | `.trylo.com` (or empty for current origin) |
-| `LOGIN_RATE_LIMIT_MAX_ATTEMPTS` | Brute force threshold | Default: `5` attempts per 300 seconds. |
+| **Database** | **Supabase** | Copy the **Session Pooler** URI (`aws-0-<region>.pooler.supabase.com:5432`, `?sslmode=require`) for IPv4 compatibility. |
+| **Backend** | **Render** (`render.yaml`) | Root Directory: `backend` · Build: `pip install -r requirements.txt` · Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT` · Health Check: `/api/health` |
+| **Frontend** | **Vercel** (`frontend/vercel.json`) | Root Directory: `frontend` · Framework: `Vite` · Leave `VITE_API_BASE_URL` **unset** so `/api/*` rewrites stay same-origin. |
 
-#### Frontend (`frontend/.env`)
-| Variable | Production Requirement | Notes |
-|---|---|---|
-| `VITE_API_BASE_URL` | Public API domain | e.g. `https://api.trylo.com` (leave empty if served behind same-domain reverse proxy) |
+#### Required Render Environment Variables
+| Variable | Value / Notes |
+|---|---|
+| `APP_ENV` | `production` |
+| `DATABASE_URL` | Supabase Session Pooler PostgreSQL URI |
+| `JWT_SECRET_KEY` | 32+ random hex chars (`python -c "import secrets; print(secrets.token_hex(32))"`) |
+| `CORS_ORIGINS` | `https://trylo-nine.vercel.app` |
+| `COOKIE_SECURE` | `true` |
+| `COOKIE_SAMESITE` | `lax` |
+| `GEMINI_API_KEY` | *(Optional)* Enables Gemini LLM reasoning; offline heuristic engine runs without it |
 
-### Production Build Commands
-```powershell
-# Frontend production bundle
-cd frontend
-cmd /c npm run build
+</details>
 
-# Backend production server
-cd backend
-.\.venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
-```
+<details>
+<summary><strong>5. Verification & Security Controls</strong></summary>
+
+- **Backend Automated Tests (`pytest`):** `250` tests collected across `backend/tests/`; core suites (`test_health.py`, `test_auth.py`, `test_profiles.py`, `test_startups.py`, `test_campaigns.py`) verified with **60 passed**.
+- **Frontend Linting & Production Build:**
+  - `npm run lint` (`oxlint`): **0 errors** across 112 files.
+  - `npm run build` (`tsc -b && vite build`): **passed** with route-level code splitting.
+- **Security Boundaries:**
+  - Role-enforced endpoints (`require_role(["founder"])` / `require_role(["tester"])`).
+  - Strict cross-tenant ownership checks returning `404` to prevent enumeration.
+  - Confidential access instructions released only to `accepted` campaign testers; founder internal notes stripped from tester responses.
+  - `APP_ENV=production` refuses startup if `JWT_SECRET_KEY` is weak or left as a development default.
+
+</details>
 
 ---
 
-## 7. Automated Test Suite Results
+<div align="center">
 
-- **Backend Pytest Suite:** **175 passed** in 37.73s
-  - 100% pass rate across:
-    - 4 live Supabase PostgreSQL database integration tests (`test_db_integration.py`)
-    - 17 founder feedback and review tests (`test_founder_feedback.py`)
-    - 21 tester tasks and progress execution tests (`test_tester_tasks_and_feedback.py`)
-    - 19 founder application review tests (`test_founder_applications.py`)
-    - 16 campaign lifecycle tests (`test_campaigns.py`)
-    - 12 public discovery tests (`test_campaign_discovery.py`)
-    - 25 authentication and session tests (`test_auth.py`, `test_session_and_roles.py`, `test_security.py`)
-    - 18 startup management tests (`test_startups.py`)
-    - 11 profile onboarding tests (`test_profiles.py`)
-- **Frontend Quality:**
-  - `oxlint`: **0 errors, 0 warnings** across 52 files and 116 rules.
-  - Production build: **Zero oversized chunks**; initial bundle footprint reduced by 65% via dynamic code-splitting.
+Built with **FastAPI**, **React 19**, and **Supabase** · Deployed on **[Vercel](https://trylo-nine.vercel.app/)** & **[Render](https://trylo-863i.onrender.com)**
 
-# TryLo
-A startup beta-testing marketplace connecting founders with real users for structured product feedback.
-
-
+</div>
