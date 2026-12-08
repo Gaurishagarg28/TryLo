@@ -1,19 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowDown,
-  ArrowRight,
-  Check,
-} from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Container } from '../ui/Container';
-import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
+import {
+  WorkflowIllustration,
+  type WorkflowIllustrationId,
+} from './HowItWorksIllustrations';
 
 interface WorkflowStep {
   step: string;
   title: string;
   description: string;
   highlight: string;
+  illustration: WorkflowIllustrationId;
 }
 
 interface HowItWorksSectionProps {
@@ -28,6 +28,7 @@ const FOUNDER_STEPS: WorkflowStep[] = [
     description:
       'Set up your company profile, choose your geographic hub across India, and define your company stage and target audience.',
     highlight: 'Venture Setup',
+    illustration: 'founder-setup',
   },
   {
     step: '02',
@@ -35,20 +36,23 @@ const FOUNDER_STEPS: WorkflowStep[] = [
     description:
       'Define step-by-step test scenarios, acceptance criteria, application deadlines, screening questions, and any rewards or perks.',
     highlight: 'Task Architecture',
+    illustration: 'founder-campaign',
   },
   {
     step: '03',
     title: 'Review Applications',
     description:
-      'Screen applicant profiles, hardware configurations, and question responses to accept verified testers matched to your product.',
+      'Screen applicant profiles, hardware configurations, and questionnaire responses to accept verified testers matched to your product.',
     highlight: 'Tester Screening',
+    illustration: 'founder-screening',
   },
   {
     step: '04',
     title: 'Resolve Issues With Real Feedback',
     description:
-      'Triage standardized bug reports with reproduction steps, communicate directly with testers, verify retests, and ship with certainty.',
+      'Triage standardized bug reports with reproduction steps, communicate directly with testers, verify fixes, and ship with certainty.',
     highlight: 'Closed-Loop Verification',
+    illustration: 'founder-resolve',
   },
 ];
 
@@ -59,6 +63,7 @@ const TESTER_STEPS: WorkflowStep[] = [
     description:
       'Browse live testing campaigns filtered by category, operating system, and reward type to find software you are eager to test.',
     highlight: 'Venture Discovery',
+    illustration: 'tester-discover',
   },
   {
     step: '02',
@@ -66,6 +71,7 @@ const TESTER_STEPS: WorkflowStep[] = [
     description:
       'Submit your application highlighting your device setups, testing background, and answers to the founder’s screening questions.',
     highlight: 'One-Click Apply',
+    illustration: 'tester-apply',
   },
   {
     step: '03',
@@ -73,6 +79,7 @@ const TESTER_STEPS: WorkflowStep[] = [
     description:
       'Execute the structured testing journey, explore new workflows, and test real-world scenarios on your own devices.',
     highlight: 'Hands-On Testing',
+    illustration: 'tester-tasks',
   },
   {
     step: '04',
@@ -80,6 +87,7 @@ const TESTER_STEPS: WorkflowStep[] = [
     description:
       'File structured bug reports with reproducible steps, share UX insights, and re-verify fixes when founders update their product.',
     highlight: 'Actionable Signal',
+    illustration: 'tester-feedback',
   },
 ];
 
@@ -117,7 +125,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
           setHasEnteredView(true);
         }
       },
-      { threshold: 0.18 }
+      { threshold: 0.15 }
     );
 
     observer.observe(node);
@@ -132,7 +140,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
         journey: activeJourney,
         idx: prev.journey === activeJourney ? (prev.idx + 1) % 4 : 1,
       }));
-    }, 3400);
+    }, 3600);
 
     return () => window.clearInterval(timer);
   }, [activeJourney, isInView, isPausedByHover]);
@@ -150,14 +158,23 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
   };
 
   const steps = activeJourney === 'founders' ? FOUNDER_STEPS : TESTER_STEPS;
+  const spineProgressPct = (activeStepIdx / Math.max(steps.length - 1, 1)) * 100;
 
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden scroll-mt-24 sm:scroll-mt-28 py-6 sm:py-10"
+      className="relative overflow-hidden scroll-mt-24 sm:scroll-mt-28 py-8 sm:py-12"
       id="how-it-works"
     >
-      <Container size="xl" className="space-y-10">
+      {/* Subtle Ambient Mint Glow Behind Timeline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-28 bottom-12 flex justify-center overflow-hidden"
+      >
+        <div className="w-[720px] h-full rounded-full bg-[radial-gradient(ellipse_at_center,rgba(188,225,218,0.34)_0%,rgba(215,239,235,0.14)_48%,transparent_75%)] blur-2xl" />
+      </div>
+
+      <Container size="xl" className="relative z-10 space-y-12">
         {/* Header & Toggle */}
         <div
           className={`text-center space-y-4 max-w-2xl mx-auto transition-all duration-700 ease-out ${
@@ -165,16 +182,15 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
           }`}
         >
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#102A35] tracking-tight">
-            How TryLo Works
+            How <span className="text-[#087C80]">TryLo</span> Works
           </h2>
 
           <p className="text-sm sm:text-base text-[#52656B] leading-relaxed">
             A transparent, collaborative testing cycle built for product precision and high-signal feedback.
           </p>
 
-          {/* Dual Journey Pill Switcher (Sliding Animated Indicator) */}
+          {/* Dual Journey Pill Switcher */}
           <div className="relative inline-grid grid-cols-2 p-1.5 bg-[#EFEFE5] rounded-full border border-[#DCE7E3] shadow-inner w-72 sm:w-80 select-none">
-            {/* Sliding Animated Indicator */}
             <div
               className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-full bg-[#087C80] shadow-sm transition-all duration-300 ease-out"
               style={{
@@ -207,206 +223,154 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
           </div>
         </div>
 
-        {/* Interactive Connected Flow Pipeline (Desktop & Tablet) */}
+        {/* Alternating Vertical Timeline (Desktop) & Stacked Timeline (Mobile/Tablet) */}
         <div
-          className={`space-y-6 transition-all duration-700 delay-100 ease-out ${
+          key={activeJourney}
+          className={`relative max-w-[1100px] mx-auto animate-panel-swap transition-all duration-700 ease-out ${
             hasEnteredView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
           onMouseEnter={() => setIsPausedByHover(true)}
           onMouseLeave={() => setIsPausedByHover(false)}
         >
-          <div className="hidden lg:grid grid-cols-4 gap-6">
-            {steps.map((item, idx) => {
-              const isCompleted = idx < activeStepIdx;
-              const isCurrent = idx === activeStepIdx;
-              const hasNext = idx < steps.length - 1;
-
-              return (
-                <div
-                  key={`${activeJourney}-node-${item.step}`}
-                  className="relative flex flex-col items-center"
-                >
-                  {/* Segment Track connecting center of this circle to center of next circle */}
-                  {hasNext && (
-                    <div
-                      aria-hidden="true"
-                      className="absolute top-5 left-1/2 w-[calc(100%+1.5rem)] -translate-y-1/2 h-1 bg-[#DCE7E3] overflow-hidden z-0"
-                    >
-                      <div
-                        className={`relative h-full bg-[#087C80] transition-all duration-500 ease-out overflow-hidden ${
-                          isCompleted ? 'w-full' : 'w-0'
-                        }`}
-                      >
-                        <div className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-flow-sheen" />
-                      </div>
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectStep(idx)}
-                    className="relative z-10 group flex flex-col items-center gap-2.5 cursor-pointer focus:outline-none"
-                    aria-label={`Jump to step ${item.step}: ${item.title}`}
-                  >
-                    <div
-                      className={`h-10 w-10 rounded-full flex items-center justify-center text-xs font-extrabold font-mono border-2 transition-all duration-300 ${
-                        isCurrent
-                          ? 'bg-[#087C80] text-white border-[#087C80] scale-110 ring-4 ring-[#D7EFEB]'
-                          : isCompleted
-                          ? 'bg-[#087C80] text-white border-[#087C80]'
-                          : 'bg-white text-[#52656B] border-[#DCE7E3] group-hover:border-[#087C80]/60 group-hover:text-[#087C80]'
-                      }`}
-                    >
-                      {isCompleted ? <Check className="h-4 w-4 stroke-[2.5]" /> : item.step}
-                    </div>
-                    <span
-                      className={`text-[11px] font-bold tracking-tight text-center transition-colors duration-200 ${
-                        isCurrent
-                          ? 'text-[#087C80]'
-                          : isCompleted
-                          ? 'text-[#102A35]'
-                          : 'text-[#52656B] group-hover:text-[#102A35]'
-                      }`}
-                    >
-                      {item.highlight}
-                    </span>
-                  </button>
-                </div>
-              );
-            })}
+          {/* Center Vertical Spine (Desktop lg+) */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-16 bottom-16 w-[2px] bg-[#BCE1DA]/80 rounded-full overflow-hidden"
+          >
+            <div
+              className="w-full bg-gradient-to-b from-[#087C80] to-[#17A9AD] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ height: `${spineProgressPct}%` }}
+            />
           </div>
 
-          {/* 4 Steps Grid with Staggered Entrance & Flow Connectors */}
+          {/* Left Vertical Spine (Mobile/Tablet < lg) */}
           <div
-            key={activeJourney}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10"
+            aria-hidden="true"
+            className="lg:hidden absolute left-[21px] top-10 bottom-10 w-[2px] bg-[#BCE1DA]/80 rounded-full overflow-hidden"
           >
+            <div
+              className="w-full bg-gradient-to-b from-[#087C80] to-[#17A9AD] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ height: `${spineProgressPct}%` }}
+            />
+          </div>
+
+          <div className="space-y-6 lg:space-y-0">
             {steps.map((item, idx) => {
+              const isLeft = idx % 2 === 0;
               const isCurrent = idx === activeStepIdx;
               const isCompleted = idx < activeStepIdx;
-              const hasNext = idx < steps.length - 1;
+
+              const stepCard = (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handleSelectStep(idx)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleSelectStep(idx);
+                    }
+                  }}
+                  className={`group relative rounded-3xl bg-white/95 backdrop-blur-xs border p-5 sm:p-6 lg:p-7 cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none ${
+                    isCurrent
+                      ? 'border-[#087C80]/70 ring-2 ring-[#087C80]/15 shadow-lg -translate-y-0.5'
+                      : isCompleted
+                      ? 'border-[#BCE1DA] shadow-sm hover:border-[#087C80]/50 hover:shadow-md hover:-translate-y-0.5'
+                      : 'border-[#DCE7E3] shadow-sm hover:border-[#087C80]/50 hover:shadow-md hover:-translate-y-0.5'
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
+                    {/* Text Content */}
+                    <div className="space-y-2.5 flex-1 min-w-0">
+                      <span
+                        className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold tracking-wide transition-colors duration-300 ${
+                          isCurrent
+                            ? 'bg-[#087C80] text-white'
+                            : 'bg-[#D7EFEB] text-[#07545A] group-hover:bg-[#BCE1DA]/70'
+                        }`}
+                      >
+                        {item.highlight}
+                      </span>
+
+                      <h3
+                        className={`text-lg sm:text-xl font-extrabold tracking-tight transition-colors duration-200 ${
+                          isCurrent ? 'text-[#07545A]' : 'text-[#102A35] group-hover:text-[#087C80]'
+                        }`}
+                      >
+                        {item.title}
+                      </h3>
+
+                      <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    {/* Bespoke Illustration */}
+                    <div className="w-28 h-24 sm:w-32 sm:h-28 lg:w-36 lg:h-30 shrink-0 self-end sm:self-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
+                      <WorkflowIllustration id={item.illustration} isActive={isCurrent} />
+                    </div>
+                  </div>
+                </div>
+              );
 
               return (
                 <div
                   key={`${activeJourney}-${item.step}`}
-                  className={`relative flex flex-col ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
-                  style={{ animationDelay: `${idx * 85}ms` }}
+                  className={`relative grid grid-cols-[44px_1fr] lg:grid-cols-[1fr_84px_1fr] items-center gap-4 lg:gap-0 ${
+                    idx > 0 ? 'lg:-mt-12' : ''
+                  } ${hasEnteredView ? 'animate-stage-enter' : 'opacity-0'}`}
+                  style={{ animationDelay: `${idx * 90}ms` }}
                 >
-                  <Card
-                    variant="interactive"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => handleSelectStep(idx)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleSelectStep(idx);
-                      }
-                    }}
-                    className={`h-full p-6 relative flex flex-col justify-between space-y-6 group transition-all duration-400 ease-out overflow-hidden ${
-                      isCurrent
-                        ? 'border-[#087C80] ring-2 ring-[#087C80]/15 -translate-y-1.5 shadow-lg bg-white'
-                        : isCompleted
-                        ? 'border-[#BCE1DA] bg-white shadow-xs hover:-translate-y-1 hover:shadow-md'
-                        : 'border-[#DCE7E3] bg-white shadow-xs hover:border-[#087C80]/50 hover:-translate-y-1 hover:shadow-md'
-                    }`}
-                  >
-                    {/* Animated Top Progress Bar */}
-                    <div
-                      className={`absolute top-0 left-0 right-0 h-1 bg-[#087C80] origin-left transition-transform duration-500 ease-out ${
-                        isCurrent || isCompleted ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                  {/* Desktop Left Slot */}
+                  <div className="hidden lg:block">
+                    {isLeft && stepCard}
+                  </div>
+
+                  {/* Center / Mobile-Left Numbered Step Node + Horizontal Stem */}
+                  <div className="relative flex items-center justify-center">
+                    {/* Horizontal Connector Stem on Desktop */}
+                    <span
+                      aria-hidden="true"
+                      className={`hidden lg:block absolute top-1/2 -translate-y-1/2 h-[2px] w-10 transition-colors duration-500 ${
+                        isLeft ? 'left-0' : 'right-0'
+                      } ${
+                        isCurrent || isCompleted ? 'bg-[#087C80]' : 'bg-[#BCE1DA]'
                       }`}
                     />
 
-                    <div className="space-y-4">
-                      {/* Top Row: Step Number & Highlight Pill */}
-                      <div className="flex items-center justify-between gap-2 min-h-[36px]">
-                        <span
-                          className={`text-3xl font-black tracking-tight font-mono leading-none transition-colors duration-300 shrink-0 ${
-                            isCurrent ? 'text-[#087C80]' : isCompleted ? 'text-[#07545A]' : 'text-[#087C80]/75 group-hover:text-[#087C80]'
-                          }`}
-                        >
-                          {item.step}
-                        </span>
-
-                        <span
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border whitespace-nowrap transition-colors duration-300 ${
-                            isCurrent
-                              ? 'bg-[#087C80] text-white border-[#087C80]'
-                              : 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
-                          }`}
-                        >
-                          {item.highlight}
-                        </span>
-                      </div>
-
-                      {/* Step Title & Description */}
-                      <div className="space-y-2">
-                        <h3
-                          className={`text-lg font-extrabold tracking-tight transition-colors duration-200 ${
-                            isCurrent ? 'text-[#087C80]' : 'text-[#102A35] group-hover:text-[#087C80]'
-                          }`}
-                        >
-                          {item.title}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Card bottom indicator */}
-                    <div className="pt-3 border-t border-[#DCE7E3]/70 flex items-center justify-between text-[11px] text-[#52656B]">
-                      <span className="font-semibold">
-                        {isCompleted ? `Completed · Step ${item.step}` : `Step ${item.step} of 04`}
-                      </span>
-                      <span
-                        className={`h-2 w-2 rounded-full transition-all duration-300 ${
-                          isCurrent
-                            ? 'bg-[#087C80] scale-125 ring-4 ring-[#D7EFEB]'
-                            : isCompleted
-                            ? 'bg-[#087C80]'
-                            : 'bg-[#087C80]/35 group-hover:bg-[#087C80] group-hover:scale-125'
-                        }`}
-                      />
-                    </div>
-                  </Card>
-
-                  {/* Desktop Horizontal Flow Arrow Connector between cards */}
-                  {hasNext && (
-                    <div
+                    {/* Mobile Horizontal Connector Stem */}
+                    <span
                       aria-hidden="true"
-                      className={`hidden lg:flex absolute top-1/2 -right-3 translate-x-1/2 -translate-y-1/2 z-20 h-7 w-7 rounded-full border items-center justify-center transition-all duration-300 shadow-xs ${
-                        idx < activeStepIdx
-                          ? 'bg-[#087C80] border-[#087C80] text-white'
-                          : idx === activeStepIdx
-                          ? 'bg-white border-[#087C80] text-[#087C80] scale-110'
-                          : 'bg-[#F6F5ED] border-[#DCE7E3] text-[#52656B]'
+                      className={`lg:hidden absolute top-1/2 -translate-y-1/2 right-[-16px] h-[2px] w-4 transition-colors duration-500 ${
+                        isCurrent || isCompleted ? 'bg-[#087C80]' : 'bg-[#BCE1DA]'
+                      }`}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelectStep(idx)}
+                      aria-label={`Select step ${item.step}: ${item.title}`}
+                      className={`relative z-10 h-11 w-11 rounded-full flex items-center justify-center text-xs sm:text-sm font-extrabold font-mono border-2 transition-all duration-300 cursor-pointer focus:outline-none ${
+                        isCurrent
+                          ? 'bg-[#087C80] text-white border-[#087C80] scale-110 ring-4 ring-[#D7EFEB] shadow-md'
+                          : isCompleted
+                          ? 'bg-[#087C80] text-white border-[#087C80] shadow-xs'
+                          : 'bg-white text-[#07545A] border-[#8AC5B9] hover:border-[#087C80] hover:bg-[#EBF7F5]'
                       }`}
                     >
-                      <ArrowRight
-                        className={`h-3.5 w-3.5 ${idx === activeStepIdx ? 'animate-arrow-nudge' : ''}`}
-                      />
-                    </div>
-                  )}
+                      {isCompleted ? <Check className="h-4 w-4 stroke-[2.75]" /> : item.step}
+                    </button>
+                  </div>
 
-                  {/* Mobile Vertical Flow Arrow Connector */}
-                  {hasNext && (
-                    <div
-                      aria-hidden="true"
-                      className="flex md:hidden justify-center pt-3 -mb-3"
-                    >
-                      <div
-                        className={`h-7 w-7 rounded-full border flex items-center justify-center transition-colors duration-300 ${
-                          idx <= activeStepIdx
-                            ? 'bg-[#D7EFEB] border-[#087C80]/40 text-[#087C80]'
-                            : 'bg-white border-[#DCE7E3] text-[#52656B]'
-                        }`}
-                      >
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </div>
-                    </div>
-                  )}
+                  {/* Desktop Right Slot */}
+                  <div className="hidden lg:block">
+                    {!isLeft && stepCard}
+                  </div>
+
+                  {/* Mobile / Tablet Card Slot */}
+                  <div className="lg:hidden">
+                    {stepCard}
+                  </div>
                 </div>
               );
             })}
@@ -416,7 +380,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
         {/* Action Button matching journey */}
         <div
           key={`${activeJourney}-cta`}
-          className="pt-1 text-center animate-panel-swap"
+          className="pt-2 text-center animate-panel-swap"
         >
           {activeJourney === 'founders' ? (
             <Link to="/register?role=founder">

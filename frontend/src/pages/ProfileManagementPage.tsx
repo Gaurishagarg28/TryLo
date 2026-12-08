@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { TesterCredibilityHub } from '../components/tester/TesterCredibilityHub';
 import { TesterTierBadge } from '../components/ui/VerificationBadge';
+import { ReverseLocationSelector } from '../components/location/ReverseLocationSelector';
 
 interface ProfileManagementContentProps {
   profileData: ProfileMeResponse;
@@ -571,29 +572,15 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#102A35]">City</label>
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    maxLength={100}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#102A35]">Country</label>
-                  <input
-                    type="text"
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    maxLength={100}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                  />
-                </div>
-              </div>
+              <ReverseLocationSelector
+                idPrefix="founder-profile"
+                initialCity={city}
+                initialCountry={country}
+                onChange={(loc) => {
+                  setCity(loc.city);
+                  setCountry(loc.country);
+                }}
+              />
             </div>
 
             <div className="pt-4 border-t border-[#DCE7E3] flex justify-end space-x-3">
@@ -744,29 +731,15 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
               </div>
 
               {/* Location & LinkedIn */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#102A35]">City</label>
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    maxLength={100}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#102A35]">Country</label>
-                  <input
-                    type="text"
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    maxLength={100}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                  />
-                </div>
-              </div>
+              <ReverseLocationSelector
+                idPrefix="founder-profile"
+                initialCity={city}
+                initialCountry={country}
+                onChange={(loc) => {
+                  setCity(loc.city);
+                  setCountry(loc.country);
+                }}
+              />
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[#102A35]">LinkedIn Profile URL</label>

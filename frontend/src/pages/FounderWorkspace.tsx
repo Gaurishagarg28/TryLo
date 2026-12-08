@@ -25,7 +25,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import type { FounderProfile } from '../api/profile';
-import { useFounderAnalyticsOverview } from '../context/useCampaigns';
+import { useFounderAnalyticsOverview, useMyCampaigns } from '../context/useCampaigns';
 import { useFounderEscrowOverview } from '../context/usePayouts';
 import { downloadFounderPayoutsCsv } from '../api/payouts';
 import { DonutChart } from '../components/ui/ChartWidgets';
@@ -34,10 +34,19 @@ import { FounderAiCopilotDrawer } from '../components/feedback/FounderAiCopilotD
 export const FounderWorkspace: React.FC = () => {
   const { user, logout } = useAuth();
   const { profileData } = useProfile();
-  const { data: startups, isLoading: isLoadingStartups } = useMyStartups();
+  const { data: startups } = useMyStartups();
+  const { data: campaigns, isLoading: isLoadingCampaigns } = useMyCampaigns();
   const { data: analyticsOverview } = useFounderAnalyticsOverview();
   const { data: escrowOverview } = useFounderEscrowOverview();
   const navigate = useNavigate();
+
+  const singleStartup = startups?.[0] || null;
+  const newCampaignPath = singleStartup
+    ? `/founder/startups/${singleStartup.id}/campaigns/new`
+    : '/founder/campaigns/new';
+  const aiOnboardPath = singleStartup
+    ? `/founder/startups/${singleStartup.id}/campaigns/ai-onboard`
+    : '/founder/campaigns/ai-onboard';
 
   const [isExportingMacroCsv, setIsExportingMacroCsv] = useState(false);
   const [macroExportMsg, setMacroExportMsg] = useState<string | null>(null);
@@ -139,69 +148,94 @@ export const FounderWorkspace: React.FC = () => {
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-4 text-xs text-[#52656B] pt-1">
-              {(founderProfile.city || founderProfile.country) && (
-                <span className="flex items-center space-x-1 text-[#102A35]">
-                  <MapPin className="h-3.5 w-3.5 text-[#087C80]" />
-                  <span>{[founderProfile.city, founderProfile.country].filter(Boolean).join(', ')}</span>
-                </span>
-              )}
+            <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#52656B] pt-1">
+              <div className="flex flex-wrap items-center gap-4">
+                {(founderProfile.city || founderProfile.country) && (
+                  <span className="flex items-center space-x-1 text-[#102A35]">
+                    <MapPin className="h-3.5 w-3.5 text-[#087C80]" />
+                    <span>{[founderProfile.city, founderProfile.country].filter(Boolean).join(', ')}</span>
+                  </span>
+                )}
 
-              {founderProfile.website_url && (
-                <a
-                  href={founderProfile.website_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1 text-[#087C80] hover:text-[#07545A] font-medium transition-colors"
-                >
-                  <Globe className="h-3.5 w-3.5" />
-                  <span className="truncate max-w-[200px]">{founderProfile.website_url}</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
+                {founderProfile.website_url && (
+                  <a
+                    href={founderProfile.website_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-1 text-[#087C80] hover:text-[#07545A] font-medium transition-colors"
+                  >
+                    <Globe className="h-3.5 w-3.5" />
+                    <span className="truncate max-w-[200px]">{founderProfile.website_url}</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
 
-              {founderProfile.linkedin_url && (
-                <a
-                  href={founderProfile.linkedin_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1 text-[#102A35] hover:text-[#087C80] transition-colors"
-                >
-                  <ExternalLink className="h-3 w-3 text-[#52656B]" />
-                  <span>LinkedIn Profile</span>
-                </a>
+                {founderProfile.linkedin_url && (
+                  <a
+                    href={founderProfile.linkedin_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-1 text-[#102A35] hover:text-[#087C80] transition-colors"
+                  >
+                    <ExternalLink className="h-3 w-3 text-[#52656B]" />
+                    <span>LinkedIn Profile</span>
+                  </a>
+                )}
+              </div>
+
+              {singleStartup && (
+                <div className="flex items-center gap-2">
+                  <Link
+                    to={`/founder/startups/${singleStartup.id}/edit`}
+                    className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-colors"
+                  >
+                    <Edit3 className="h-3 w-3 text-[#087C80]" />
+                    <span>Edit Startup</span>
+                  </Link>
+                  <Link
+                    to={`/startups/${singleStartup.slug}`}
+                    className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#EBF7F5] hover:bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] transition-colors"
+                  >
+                    <span>Public Profile</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+                </div>
               )}
             </div>
           </div>
         )}
 
-        {/* My Startups Section */}
+        {/* My Campaigns Section */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center space-x-2">
-                <h2 className="text-xl font-bold text-[#102A35]">My Startups</h2>
+                <h2 className="text-xl font-bold text-[#102A35]">My Campaigns</h2>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
-                  {isLoadingStartups ? '...' : startups?.length || 0}
+                  {isLoadingCampaigns ? '...' : campaigns?.length || 0}
                 </span>
               </div>
               <p className="text-xs text-[#52656B] mt-0.5">
-                Manage your companies and configure them for targeted beta testing campaigns.
+                Launch and manage beta testing campaigns for{' '}
+                <span className="font-semibold text-[#102A35]">
+                  {singleStartup?.name || founderProfile?.startup_name || 'your startup'}
+                </span>
+                .
               </p>
             </div>
 
-            <div className="flex items-center space-x-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
-                to="/founder/startups/new"
+                to={newCampaignPath}
                 className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Create Startup</span>
+                <span>Create Campaign</span>
               </Link>
 
-              {startups && startups.length > 0 && (
+              {campaigns && campaigns.length > 0 && (
                 <Link
-                  to="/founder/startups"
+                  to="/founder/campaigns"
                   className="inline-flex items-center space-x-1 px-3.5 py-2 rounded-full text-xs font-semibold text-[#102A35] hover:bg-[#EFEFE5] bg-white border border-[#DCE7E3] transition-colors"
                 >
                   <span>View All</span>
@@ -211,109 +245,128 @@ export const FounderWorkspace: React.FC = () => {
             </div>
           </div>
 
-          {/* Startups List / Cards in Workspace */}
-          {isLoadingStartups && (
+          {/* Campaigns List / Cards in Workspace */}
+          {isLoadingCampaigns && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-36 rounded-2xl bg-white border border-[#DCE7E3] animate-pulse p-5 shadow-xs"
+                  className="h-40 rounded-2xl bg-white border border-[#DCE7E3] animate-pulse p-5 shadow-xs"
                 />
               ))}
             </div>
           )}
 
-          {!isLoadingStartups && startups && startups.length === 0 && (
+          {!isLoadingCampaigns && (!campaigns || campaigns.length === 0) && (
             <div className="rounded-3xl bg-white border border-dashed border-[#DCE7E3] p-8 text-center space-y-3">
               <div className="mx-auto h-12 w-12 rounded-2xl bg-[#D7EFEB] flex items-center justify-center text-[#087C80]">
-                <Building2 className="h-6 w-6" />
+                <Layers className="h-6 w-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#102A35]">No startups created yet</h3>
+                <h3 className="text-sm font-bold text-[#102A35]">No campaigns created yet</h3>
                 <p className="text-xs text-[#52656B] max-w-sm mx-auto">
-                  Add your startup entity to establish public presence and launch beta campaigns.
+                  Launch your first beta testing campaign for{' '}
+                  {singleStartup?.name || founderProfile?.startup_name || 'your startup'} to recruit verified testers and collect structured feedback.
                 </p>
               </div>
               <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
                 <Link
-                  to="/founder/campaigns/ai-onboard"
+                  to={aiOnboardPath}
                   className="inline-flex items-center space-x-1.5 px-4.5 py-2.5 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white transition-all shadow-xs"
                 >
                   <ClipboardCheck className="h-3.5 w-3.5" />
                   <span>Guided Campaign Onboarding</span>
                 </Link>
                 <Link
-                  to="/founder/startups/new"
+                  to={newCampaignPath}
                   className="inline-flex items-center space-x-1.5 px-4.5 py-2.5 rounded-full text-xs font-semibold bg-white hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-all shadow-xs"
                 >
                   <Plus className="h-3.5 w-3.5 text-[#087C80]" />
-                  <span>Add Your First Startup</span>
+                  <span>Create Your First Campaign</span>
                 </Link>
               </div>
             </div>
           )}
 
-          {!isLoadingStartups && startups && startups.length > 0 && (
+          {!isLoadingCampaigns && campaigns && campaigns.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {startups.map((startup) => (
-                <div
-                  key={startup.id}
-                  className="rounded-2xl bg-white border border-[#DCE7E3] hover:border-[#087C80]/50 p-5 space-y-3 transition-all shadow-xs hover:shadow-sm"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-0.5">
-                      <h3 className="text-base font-bold text-[#102A35] hover:text-[#087C80] transition-colors">
-                        <Link to={`/founder/startups/${startup.id}`}>
-                          {startup.name}
-                        </Link>
-                      </h3>
-                      <p className="text-xs font-mono text-[#52656B]">
-                        slug: {startup.slug}
-                      </p>
+              {campaigns.map((campaign) => {
+                const statusBadgeClass =
+                  campaign.status === 'published'
+                    ? 'bg-[#E6F7F0] text-[#0E7C57] border-[#B6EDD5]'
+                    : campaign.status === 'draft'
+                    ? 'bg-[#FEF3C7] text-[#9A4200] border-[#FDE68A]'
+                    : 'bg-[#EFEFE5] text-[#52656B] border-[#DCE7E3]';
+
+                return (
+                  <div
+                    key={campaign.id}
+                    className="rounded-2xl bg-white border border-[#DCE7E3] hover:border-[#087C80]/50 p-5 space-y-3 transition-all shadow-xs hover:shadow-sm flex flex-col justify-between"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-0.5 min-w-0">
+                          <h3 className="text-base font-bold text-[#102A35] hover:text-[#087C80] transition-colors truncate">
+                            <Link to={`/founder/campaigns/${campaign.id}`}>
+                              {campaign.title}
+                            </Link>
+                          </h3>
+                          <p className="text-[11px] text-[#52656B] font-medium">
+                            {campaign.product_type || 'Beta Campaign'} &bull;{' '}
+                            {campaign.testing_tasks?.length || 0} task
+                            {campaign.testing_tasks?.length === 1 ? '' : 's'}
+                          </p>
+                        </div>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border capitalize shrink-0 ${statusBadgeClass}`}
+                        >
+                          {campaign.status}
+                        </span>
+                      </div>
+
+                      {campaign.summary && (
+                        <p className="text-xs text-[#52656B] line-clamp-2 leading-relaxed">
+                          {campaign.summary}
+                        </p>
+                      )}
                     </div>
-                    {startup.company_stage && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] shrink-0">
-                        {startup.company_stage}
+
+                    <div className="flex items-center justify-between pt-2.5 border-t border-[#DCE7E3] text-xs">
+                      <span className="text-[11px] text-[#52656B] font-medium">
+                        {campaign.reward_type === 'monetary' && campaign.reward_amount
+                          ? `${campaign.reward_currency || 'INR'} ${campaign.reward_amount}`
+                          : campaign.reward_type === 'perk'
+                          ? 'Perks Reward'
+                          : 'Community Beta'}
                       </span>
-                    )}
-                  </div>
 
-                  {startup.tagline && (
-                    <p className="text-xs text-[#52656B] line-clamp-1">
-                      {startup.tagline}
-                    </p>
-                  )}
-
-                  <div className="flex items-center justify-between pt-2.5 border-t border-[#DCE7E3] text-xs">
-                    <span className="text-[11px] text-[#52656B]">
-                      {startup.industry || 'Tech'} {startup.city ? `• ${startup.city}` : ''}
-                    </span>
-
-                    <div className="flex items-center space-x-2">
-                      <Link
-                        to={`/founder/startups/${startup.id}/campaigns`}
-                        className="px-2.5 py-1 rounded-md text-[11px] font-medium text-[#102A35] hover:bg-[#EFEFE5] bg-[#F6F5ED] border border-[#DCE7E3] transition-colors"
-                        title="View Campaigns"
-                      >
-                        Campaigns
-                      </Link>
-                      <Link
-                        to={`/founder/startups/${startup.id}/edit`}
-                        className="px-2.5 py-1 rounded-md text-[11px] font-medium text-[#102A35] hover:bg-[#EFEFE5] bg-[#F6F5ED] border border-[#DCE7E3] transition-colors"
-                      >
-                        Edit
-                      </Link>
-                      <Link
-                        to={`/founder/startups/${startup.id}`}
-                        className="inline-flex items-center space-x-0.5 text-[11px] font-semibold text-[#087C80] hover:text-[#07545A] transition-colors"
-                      >
-                        <span>Manage</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </Link>
+                      <div className="flex items-center space-x-2">
+                        <Link
+                          to={`/founder/campaigns/${campaign.id}/applications`}
+                          className="px-2.5 py-1 rounded-md text-[11px] font-medium text-[#102A35] hover:bg-[#EFEFE5] bg-[#F6F5ED] border border-[#DCE7E3] transition-colors"
+                        >
+                          Applicants
+                        </Link>
+                        {campaign.status !== 'closed' && (
+                          <Link
+                            to={`/founder/campaigns/${campaign.id}/edit`}
+                            className="px-2.5 py-1 rounded-md text-[11px] font-medium text-[#102A35] hover:bg-[#EFEFE5] bg-[#F6F5ED] border border-[#DCE7E3] transition-colors"
+                          >
+                            Edit
+                          </Link>
+                        )}
+                        <Link
+                          to={`/founder/campaigns/${campaign.id}`}
+                          className="inline-flex items-center space-x-0.5 text-[11px] font-semibold text-[#087C80] hover:text-[#07545A] transition-colors"
+                        >
+                          <span>Manage</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -333,20 +386,18 @@ export const FounderWorkspace: React.FC = () => {
                     </h2>
                   </div>
                   <p className="text-xs text-[#52656B]">
-                    Macro analytics across all your registered startups and beta campaigns.
+                    Macro analytics across your startup and beta campaigns.
                   </p>
                 </div>
               </div>
 
-              {startups && startups.length > 0 && (
-                <Link
-                  to={`/founder/startups/${startups[0].id}/campaigns`}
-                  className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-colors"
-                >
-                  <span>Campaign Reports</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#087C80]" />
-                </Link>
-              )}
+              <Link
+                to="/founder/campaigns"
+                className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3] transition-colors"
+              >
+                <span>Campaign Reports</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#087C80]" />
+              </Link>
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -437,15 +488,13 @@ export const FounderWorkspace: React.FC = () => {
                   <span>{isExportingMacroCsv ? 'Exporting...' : 'Export Audit CSV'}</span>
                 </button>
 
-                {startups && startups.length > 0 && (
-                  <Link
-                    to={`/founder/startups/${startups[0].id}/campaigns`}
-                    className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#EBF7F5] hover:bg-[#D7EFEB] border border-[#BCE1DA] text-[#07545A] transition-colors"
-                  >
-                    <Coins className="h-3.5 w-3.5 text-[#087C80]" />
-                    <span>Manage Campaign Vaults</span>
-                  </Link>
-                )}
+                <Link
+                  to="/founder/campaigns"
+                  className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#EBF7F5] hover:bg-[#D7EFEB] border border-[#BCE1DA] text-[#07545A] transition-colors"
+                >
+                  <Coins className="h-3.5 w-3.5 text-[#087C80]" />
+                  <span>Manage Campaign Vaults</span>
+                </Link>
               </div>
             </div>
 
@@ -589,7 +638,7 @@ export const FounderWorkspace: React.FC = () => {
             </Link>
 
             <Link
-              to={startups && startups.length > 0 ? `/founder/startups/${startups[0].id}/campaigns` : '/founder/startups/new'}
+              to={newCampaignPath}
               className="p-4.5 rounded-2xl bg-[#F6F5ED] hover:bg-white border border-[#DCE7E3] hover:border-[#087C80]/50 transition-all space-y-1.5 block group shadow-2xs"
             >
               <div className="flex items-center justify-between text-[#087C80] text-xs font-semibold">

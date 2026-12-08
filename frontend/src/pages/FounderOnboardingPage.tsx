@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react';
+import { ReverseLocationSelector } from '../components/location/ReverseLocationSelector';
 
 interface FounderOnboardingWizardProps {
   initialProfile: FounderProfile | null;
@@ -40,6 +41,8 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
   const [linkedinUrl, setLinkedinUrl] = useState<string>(() => initialProfile?.linkedin_url || '');
   const [city, setCity] = useState<string>(() => initialProfile?.city || '');
   const [country, setCountry] = useState<string>(() => initialProfile?.country || '');
+  const [pincode, setPincode] = useState<string>('');
+  const [district, setDistrict] = useState<string>('');
 
   // Field validation errors
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -357,37 +360,17 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
                 <h2 className="text-base font-bold text-[#102A35]">Step 3: Location &amp; Confirmation</h2>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label htmlFor="city" className="block text-xs font-semibold text-[#102A35]">
-                    City <span className="text-[#52656B] font-normal">(Optional)</span>
-                  </label>
-                  <input
-                    id="city"
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Bengaluru, Mumbai, Delhi NCR"
-                    maxLength={100}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="country" className="block text-xs font-semibold text-[#102A35]">
-                    Country <span className="text-[#52656B] font-normal">(Optional)</span>
-                  </label>
-                  <input
-                    id="country"
-                    type="text"
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    placeholder="e.g. India"
-                    maxLength={100}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-[#DCE7E3] focus:border-[#087C80] text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                  />
-                </div>
-              </div>
+              <ReverseLocationSelector
+                idPrefix="founder-onboarding"
+                initialCity={city}
+                initialCountry={country}
+                onChange={(loc) => {
+                  setPincode(loc.pincode);
+                  setDistrict(loc.district);
+                  setCity(loc.city);
+                  setCountry(loc.country);
+                }}
+              />
 
               {/* Summary card before saving */}
               <div className="mt-4 p-4.5 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-2">
@@ -407,10 +390,17 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
                       <span className="font-medium text-[#102A35]">Stage:</span> {companyStage}
                     </p>
                   )}
-                  {(city || country) && (
+                  {(pincode || district || city || country) && (
                     <p>
                       <span className="font-medium text-[#102A35]">Location:</span>{' '}
-                      {[city, country].filter(Boolean).join(', ')}
+                      {[
+                        district,
+                        city,
+                        country,
+                        pincode ? `(${pincode})` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
                     </p>
                   )}
                 </div>

@@ -161,7 +161,12 @@ export const LandingPage: React.FC = () => {
       {/* =========================================================================
           SECTIONS 4 & 5: DISCOVER STARTUPS & FEATURED CAMPAIGNS (UNLOCK + CARD DEAL)
           ========================================================================= */}
-      <div className="relative mt-12 sm:mt-16" id="discover-startups">
+      <div
+        className={`relative mt-10 sm:mt-14 ${
+          effectiveUnlocked ? '' : 'min-h-[360px] sm:min-h-[410px]'
+        }`}
+        id="discover-startups"
+      >
         {/* Floating Discover Tab Overlay when locked */}
         <div
           className={`absolute inset-0 z-20 flex items-center justify-center px-4 transition-all duration-500 ease-out ${
@@ -225,12 +230,12 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Background Layer: Blurred until unlocked, then deals cards cleanly */}
+        {/* Background Layer: Compact blurred preview when locked; full Sections 4 & 5 once unlocked */}
         <div
           className={`space-y-12 sm:space-y-16 transition-all duration-700 ease-out ${
             effectiveUnlocked
               ? 'blur-0 scale-100 opacity-100'
-              : 'blur-[8px] scale-[0.985] opacity-65 pointer-events-none select-none'
+              : 'max-h-[360px] sm:max-h-[410px] overflow-hidden blur-[8px] scale-[0.985] opacity-65 pointer-events-none select-none [mask-image:linear-gradient(to_bottom,black_62%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_62%,transparent_100%)]'
           }`}
           aria-hidden={!effectiveUnlocked}
         >
@@ -271,7 +276,7 @@ export const LandingPage: React.FC = () => {
 
               {!isAuthenticated ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                  {[1, 2, 3].map((n) => (
                     <Card
                       key={`locked-startup-${n}`}
                       className="h-full p-6 flex flex-col justify-between space-y-4 rounded-3xl border-[#DCE7E3]"
@@ -410,7 +415,8 @@ export const LandingPage: React.FC = () => {
             </Container>
           </section>
 
-          {/* SECTION 5: FEATURED CAMPAIGNS (TESTING OPPORTUNITIES) */}
+          {/* SECTION 5: FEATURED CAMPAIGNS (TESTING OPPORTUNITIES) — Rendered in full once unlocked */}
+          {effectiveUnlocked && (
           <section className="relative">
             <Container size="xl" className="space-y-10">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -586,6 +592,7 @@ export const LandingPage: React.FC = () => {
               )}
             </Container>
           </section>
+          )}
         </div>
       </div>
 

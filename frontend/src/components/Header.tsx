@@ -228,14 +228,15 @@ export const Header: React.FC = () => {
             {user.role === 'founder' && (
               <>
                 <Link
-                  to="/founder/startups"
+                  to="/founder/campaigns"
                   className={`px-3 py-1.5 rounded-lg transition-colors ${
-                    location.pathname.startsWith('/founder/startups')
+                    location.pathname.startsWith('/founder/campaigns') ||
+                    location.pathname.includes('/campaigns')
                       ? 'bg-[#D7EFEB] text-[#07545A] font-bold border border-[#BCE1DA]'
                       : 'hover:text-[#102A35] hover:bg-[#F6F5ED]'
                   }`}
                 >
-                  <span>Startups</span>
+                  <span>My Campaigns</span>
                 </Link>
                 <Link
                   to="/founder/applications"
@@ -434,10 +435,10 @@ export const Header: React.FC = () => {
               {user.role === 'founder' && (
                 <>
                   <Link
-                    to="/founder/startups"
+                    to="/founder/campaigns"
                     className="px-3 py-2 rounded-xl hover:bg-white text-xs font-semibold block"
                   >
-                    <span>My Startups</span>
+                    <span>My Campaigns</span>
                   </Link>
                   <Link
                     to="/founder/applications"

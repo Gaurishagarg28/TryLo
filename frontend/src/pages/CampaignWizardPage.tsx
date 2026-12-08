@@ -90,10 +90,9 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
   const initialMode = !isEditing && searchParams.get('mode') === 'ai' ? 'ai' : 'manual';
   const [creationMode, setCreationMode] = useState<'manual' | 'ai'>(initialMode);
 
-  // Selected startup state
-  const [selectedStartupId, setSelectedStartupId] = useState<string>(
-    () => routeStartupId || initialCampaign?.startup_id || myStartups[0]?.id || ''
-  );
+  // Single startup associated with this founder
+  const selectedStartupId =
+    routeStartupId || initialCampaign?.startup_id || myStartups[0]?.id || '';
 
   // Step 1: Overview
   const [step, setStep] = useState<number>(1);
@@ -523,15 +522,11 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center space-x-2 text-xs text-[#52656B]">
               <Link
-                to={
-                  selectedStartupId
-                    ? `/founder/startups/${selectedStartupId}/campaigns`
-                    : '/founder/startups'
-                }
+                to="/founder/campaigns"
                 className="inline-flex items-center space-x-1 text-[#52656B] hover:text-[#102A35] transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Back to Campaigns</span>
+                <span>My Campaigns</span>
               </Link>
               <span>/</span>
               <span className="text-[#102A35] font-semibold">
@@ -756,27 +751,24 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                 </p>
               </div>
 
-              {/* Select Startup */}
+              {/* Associated Single Startup */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[#102A35] uppercase tracking-wider">
-                  Associated Startup <span className="text-[#B91C1C]">*</span>
+                  Startup
                 </label>
                 {myStartups && myStartups.length > 0 ? (
-                  <select
-                    value={selectedStartupId}
-                    onChange={(e) => setSelectedStartupId(e.target.value)}
-                    disabled={isEditing}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE7E3] text-[#102A35] text-xs sm:text-sm focus:outline-none focus:border-[#087C80] focus:ring-2 focus:ring-[#087C80]/15 disabled:opacity-60"
-                  >
-                    {myStartups.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name} ({s.slug})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#F6F5ED] border border-[#DCE7E3] text-xs sm:text-sm">
+                    <div className="flex items-center gap-2 font-semibold text-[#102A35]">
+                      <Building2 className="h-4 w-4 text-[#087C80]" />
+                      <span>{(myStartups.find((s) => s.id === selectedStartupId) || myStartups[0]).name}</span>
+                    </div>
+                    <span className="text-[11px] font-mono text-[#52656B]">
+                      {(myStartups.find((s) => s.id === selectedStartupId) || myStartups[0]).slug}
+                    </span>
+                  </div>
                 ) : (
                   <p className="text-xs text-[#B91C1C]">
-                    You need to create a startup profile first before launching campaigns.
+                    Please complete your Founder Startup Profile first before launching campaigns.
                   </p>
                 )}
               </div>
@@ -1897,10 +1889,10 @@ export const CampaignWizardPage: React.FC = () => {
     campaignId?: string;
   }>();
 
-  const { data: myStartups } = useMyStartups();
+  const { data: myStartups, isLoading: isLoadingStartups } = useMyStartups();
   const { data: existingCampaign, isLoading: isLoadingCampaign } = useCampaign(campaignId);
 
-  if (campaignId && isLoadingCampaign) {
+  if ((campaignId && isLoadingCampaign) || isLoadingStartups) {
     return (
       <div className="flex-1 py-12 px-4 max-w-3xl mx-auto w-full space-y-6 bg-[#F6F5ED]">
         <div className="h-8 w-48 bg-[#EFEFE5] rounded animate-pulse"></div>

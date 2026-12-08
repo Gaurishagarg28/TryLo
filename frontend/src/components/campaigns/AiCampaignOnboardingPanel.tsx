@@ -67,9 +67,8 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
   defaultStartupName,
   onSwitchToManual,
 }) => {
-  const [selectedStartupId, setSelectedStartupId] = useState<string>(
-    () => defaultStartupId || startups[0]?.id || ''
-  );
+  const effectiveStartupId = defaultStartupId || startups[0]?.id || '';
+  const activeStartup = startups.find((s) => s.id === effectiveStartupId);
   const [customStartupName, setCustomStartupName] = useState<string>(defaultStartupName || '');
   const [prompt, setPrompt] = useState<string>('');
   const [productUrl, setProductUrl] = useState<string>('');
@@ -81,9 +80,6 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
 
   const aiOnboardMutation = useAiOnboardCampaign();
   const publishMutation = usePublishCampaign();
-
-  const effectiveStartupId = selectedStartupId || startups[0]?.id || '';
-  const activeStartup = startups.find((s) => s.id === effectiveStartupId);
 
   const handleAppendSnippet = (snippet: string) => {
     setPrompt((prev) => {
@@ -431,22 +427,18 @@ export const AiCampaignOnboardingPanel: React.FC<AiCampaignOnboardingPanelProps>
       <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 sm:p-8 space-y-6 shadow-sm">
         {/* Startup Selector or Auto-Create */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {startups.length > 0 ? (
+          {activeStartup ? (
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-[#102A35] uppercase tracking-wider">
-                Create Campaign Under Startup
+                Startup
               </label>
-              <select
-                value={effectiveStartupId}
-                onChange={(e) => setSelectedStartupId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE7E3] text-[#102A35] text-xs sm:text-sm focus:outline-none focus:border-[#087C80] focus:ring-2 focus:ring-[#087C80]/15"
-              >
-                {startups.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} ({s.slug})
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F6F5ED] border border-[#DCE7E3] text-[#102A35] text-xs sm:text-sm">
+                <div className="flex items-center gap-2 font-semibold">
+                  <Building2 className="h-4 w-4 text-[#087C80]" />
+                  <span>{activeStartup.name}</span>
+                </div>
+                <span className="text-[11px] font-mono text-[#52656B]">{activeStartup.slug}</span>
+              </div>
             </div>
           ) : (
             <div className="space-y-1.5">

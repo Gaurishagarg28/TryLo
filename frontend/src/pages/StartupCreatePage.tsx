@@ -9,11 +9,11 @@ import {
   AlertCircle,
   CheckCircle2,
   Globe,
-  MapPin,
   Calendar,
   Image,
 } from 'lucide-react';
 import { StartupAvatar } from '../components/ui/StartupAvatar';
+import { ReverseLocationSelector } from '../components/location/ReverseLocationSelector';
 
 const DEFAULT_FOUNDED_YEAR = '2025';
 
@@ -323,79 +323,62 @@ export const StartupCreatePage: React.FC = () => {
             </div>
 
             {/* Location & Founded Year */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="startup-city" className="block text-xs font-semibold text-[#102A35]">
-                  City
-                </label>
-                <div className="relative">
-                  <MapPin className="absolute left-3.5 top-3 h-4 w-4 text-[#087C80]" />
-                  <input
-                    id="startup-city"
-                    name="city"
-                    type="text"
-                    maxLength={100}
-                    placeholder="e.g. Bengaluru"
-                    value={formData.city}
+            <div className="space-y-4">
+              <ReverseLocationSelector
+                idPrefix="startup-create"
+                initialCity={formData.city}
+                initialCountry={formData.country}
+                initialState={formData.state}
+                onChange={(loc) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    city: loc.city,
+                    country: loc.country,
+                    state: loc.state || (loc.country && loc.country !== 'India' ? '' : prev.state),
+                  }));
+                  setValidationError(null);
+                }}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label htmlFor="startup-state" className="block text-xs font-semibold text-[#102A35]">
+                    State / UT (India)
+                  </label>
+                  <select
+                    id="startup-state"
+                    name="state"
+                    value={formData.state}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-white border border-[#DCE7E3] rounded-xl text-sm text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:border-[#087C80] focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                  />
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#DCE7E3] rounded-xl text-sm text-[#102A35] focus:outline-none focus:border-[#087C80] focus:ring-2 focus:ring-[#087C80]/15 transition-all"
+                  >
+                    <option value="">-- None / Outside India --</option>
+                    {INDIAN_STATES_AND_UTS.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </div>
 
-              <div className="space-y-1.5">
-                <label htmlFor="startup-state" className="block text-xs font-semibold text-[#102A35]">
-                  State / UT (India)
-                </label>
-                <select
-                  id="startup-state"
-                  name="state"
-                  value={formData.state}
-                  onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 bg-white border border-[#DCE7E3] rounded-xl text-sm text-[#102A35] focus:outline-none focus:border-[#087C80] focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                >
-                  <option value="">-- None / Outside India --</option>
-                  {INDIAN_STATES_AND_UTS.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="startup-country" className="block text-xs font-semibold text-[#102A35]">
-                  Country
-                </label>
-                <input
-                  id="startup-country"
-                  name="country"
-                  type="text"
-                  maxLength={100}
-                  placeholder="e.g. India"
-                  value={formData.country}
-                  onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 bg-white border border-[#DCE7E3] rounded-xl text-sm text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:border-[#087C80] focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="startup-year" className="block text-xs font-semibold text-[#102A35]">
-                  Founded Year
-                </label>
-                <div className="relative">
-                  <Calendar className="absolute left-3.5 top-3 h-4 w-4 text-[#087C80]" />
-                  <input
-                    id="startup-year"
-                    name="founded_year"
-                    type="number"
-                    min="1900"
-                    max="2100"
-                    placeholder="2025"
-                    value={formData.founded_year}
-                    onChange={handleChange}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-white border border-[#DCE7E3] rounded-xl text-sm text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:border-[#087C80] focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                  />
+                <div className="space-y-1.5">
+                  <label htmlFor="startup-year" className="block text-xs font-semibold text-[#102A35]">
+                    Founded Year
+                  </label>
+                  <div className="relative">
+                    <Calendar className="absolute left-3.5 top-3 h-4 w-4 text-[#087C80]" />
+                    <input
+                      id="startup-year"
+                      name="founded_year"
+                      type="number"
+                      min="1900"
+                      max="2100"
+                      placeholder="2025"
+                      value={formData.founded_year}
+                      onChange={handleChange}
+                      className="w-full pl-10 pr-3.5 py-2.5 bg-white border border-[#DCE7E3] rounded-xl text-sm text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:border-[#087C80] focus:ring-2 focus:ring-[#087C80]/15 transition-all"
+                    />
+                  </div>
                 </div>
               </div>
             </div>

@@ -208,10 +208,10 @@ export const CampaignDetailPage: React.FC = () => {
             <span>Retry</span>
           </button>
           <Link
-            to="/founder/startups"
+            to="/founder/campaigns"
             className="inline-flex items-center space-x-1 px-4 py-2 rounded-full text-xs font-semibold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors"
           >
-            <span>Back to Startups</span>
+            <span>Back to My Campaigns</span>
           </Link>
         </div>
       </div>
@@ -226,11 +226,11 @@ export const CampaignDetailPage: React.FC = () => {
           <div className="space-y-1.5">
             <div className="flex items-center space-x-2 text-xs text-[#52656B]">
               <Link
-                to={`/founder/startups/${campaign.startup_id}/campaigns`}
+                to="/founder/campaigns"
                 className="inline-flex items-center space-x-1 text-[#52656B] hover:text-[#102A35] transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>{startup?.name || 'Startup'} Campaigns</span>
+                <span>{startup?.name || 'My'} Campaigns</span>
               </Link>
               <span>/</span>
               <span className="text-[#102A35] font-semibold truncate max-w-[200px]">{campaign.title}</span>

@@ -44,7 +44,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-xs font-medium text-[#52656B]">
               <li>
                 <Link
-                  to={user?.role === 'founder' ? '/founder/startups/new' : '/register'}
+                  to={user?.role === 'founder' ? '/founder/campaigns/new' : '/register'}
                   className="hover:text-[#087C80] transition-colors"
                 >
                   Launch a Campaign

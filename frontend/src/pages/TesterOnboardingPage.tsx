@@ -539,14 +539,9 @@ const TesterOnboardingWizard: React.FC<TesterOnboardingWizardProps> = ({ initial
           {/* Step 4: Credibility & QA Verification */}
           {step === 4 && (
             <div className="space-y-6 animate-in fade-in duration-200">
-              <div className="flex items-center justify-between pb-3 border-b border-[#DCE7E3]">
-                <div className="flex items-center space-x-2 text-[#087C80]">
-                  <ShieldCheck className="h-5 w-5" />
-                  <h2 className="text-base font-bold text-[#102A35]">Step 4: Credibility &amp; QA Verification</h2>
-                </div>
-                <span className="text-[11px] font-semibold text-[#0E7C57] bg-[#E6F7F0] px-2.5 py-0.5 rounded-full border border-[#B6EDD5]">
-                  Tier 2 Boost (Optional)
-                </span>
+              <div className="flex items-center space-x-2 text-[#087C80] pb-3 border-b border-[#DCE7E3]">
+                <ShieldCheck className="h-5 w-5" />
+                <h2 className="text-base font-bold text-[#102A35]">Step 4: Credibility &amp; QA Verification</h2>
               </div>
 
               {/* Explanatory Trust Tier Banner */}

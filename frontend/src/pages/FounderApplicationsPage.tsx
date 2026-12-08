@@ -122,16 +122,16 @@ export const FounderApplicationsPage: React.FC = () => {
               Founder Applicant Overview
             </h1>
             <p className="text-xs sm:text-sm text-[#52656B]">
-              Unified view of all beta tester applications submitted across your startups and testing campaigns.
+              Unified view of all beta tester applications submitted across your startup&apos;s testing campaigns.
             </p>
           </div>
 
           <Link
-            to="/founder/startups"
+            to="/founder/campaigns"
             className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white text-[#102A35] hover:bg-[#EFEFE5] transition-colors border border-[#DCE7E3] shadow-xs shrink-0"
           >
             <Building className="h-3.5 w-3.5 text-[#07545A]" />
-            <span>My Startups</span>
+            <span>My Campaigns</span>
           </Link>
         </div>
 

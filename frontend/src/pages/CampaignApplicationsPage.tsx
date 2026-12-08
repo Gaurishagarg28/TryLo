@@ -138,15 +138,15 @@ export const CampaignApplicationsPage: React.FC = () => {
             <div className="flex items-center space-x-2 text-xs text-[#52656B]">
               {startup ? (
                 <Link
-                  to={`/founder/startups/${startup.id}/campaigns`}
+                  to="/founder/campaigns"
                   className="hover:text-[#102A35] transition-colors flex items-center space-x-1"
                 >
                   <ArrowLeft className="h-3 w-3" />
                   <span>{startup.name} Campaigns</span>
                 </Link>
               ) : (
-                <Link to="/founder/startups" className="hover:text-[#102A35] transition-colors">
-                  Startups
+                <Link to="/founder/campaigns" className="hover:text-[#102A35] transition-colors">
+                  My Campaigns
                 </Link>
               )}
               <span>/</span>

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { useStartup } from '../context/useStartups';
+import { useMyStartups, useStartup } from '../context/useStartups';
 import {
+  useMyCampaigns,
   useStartupCampaigns,
   usePublishCampaign,
   useCloseCampaign,
@@ -33,15 +34,29 @@ import { CampaignAnalyticsModal } from '../components/campaigns/CampaignAnalytic
 import { EscrowVaultModal } from '../components/campaigns/EscrowVaultModal';
 
 export const StartupCampaignListPage: React.FC = () => {
-  const { startupId } = useParams<{ startupId: string }>();
-  const { data: startup, isLoading: isLoadingStartup } = useStartup(startupId);
-  const {
-    data: campaigns,
-    isLoading: isLoadingCampaigns,
-    isError,
-    error,
-    refetch,
-  } = useStartupCampaigns(startupId);
+  const { startupId: routeStartupId } = useParams<{ startupId?: string }>();
+  const { data: myStartups, isLoading: isLoadingMyStartups } = useMyStartups();
+  const { data: routeStartup, isLoading: isLoadingRouteStartup } = useStartup(routeStartupId);
+  const startup = routeStartupId ? routeStartup : myStartups?.[0];
+  const effectiveStartupId = routeStartupId || startup?.id;
+
+  const startupCampaignsQuery = useStartupCampaigns(routeStartupId);
+  const myCampaignsQuery = useMyCampaigns();
+  const campaigns = routeStartupId ? startupCampaignsQuery.data : myCampaignsQuery.data;
+  const isLoadingCampaigns = routeStartupId
+    ? startupCampaignsQuery.isLoading
+    : myCampaignsQuery.isLoading;
+  const isError = routeStartupId ? startupCampaignsQuery.isError : myCampaignsQuery.isError;
+  const error = routeStartupId ? startupCampaignsQuery.error : myCampaignsQuery.error;
+  const refetch = routeStartupId ? startupCampaignsQuery.refetch : myCampaignsQuery.refetch;
+  const isLoadingStartup = routeStartupId ? isLoadingRouteStartup : isLoadingMyStartups;
+
+  const aiOnboardPath = effectiveStartupId
+    ? `/founder/startups/${effectiveStartupId}/campaigns/ai-onboard`
+    : '/founder/campaigns/ai-onboard';
+  const newCampaignPath = effectiveStartupId
+    ? `/founder/startups/${effectiveStartupId}/campaigns/new`
+    : '/founder/campaigns/new';
 
   const [activeTab, setActiveTab] = useState<'all' | 'draft' | 'published' | 'closed'>('all');
   const [publishingId, setPublishingId] = useState<string | null>(null);
@@ -71,7 +86,7 @@ export const StartupCampaignListPage: React.FC = () => {
 
   const publishMutation = usePublishCampaign();
   const closeMutation = useCloseCampaign();
-  const deleteMutation = useDeleteCampaign(startupId);
+  const deleteMutation = useDeleteCampaign(effectiveStartupId);
 
   const handleOpenPublish = (campaign: Campaign) => {
     const verificationItem = startup?.is_verified
@@ -208,56 +223,52 @@ export const StartupCampaignListPage: React.FC = () => {
           <div className="space-y-1.5">
             <div className="flex items-center space-x-2 text-xs text-[#52656B]">
               <Link
-                to="/founder/startups"
+                to="/founder"
                 className="inline-flex items-center space-x-1 text-[#52656B] hover:text-[#102A35] transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>My Startups</span>
+                <span>Workspace</span>
               </Link>
-              <span>/</span>
-              {startup ? (
-                <Link
-                  to={`/founder/startups/${startup.id}`}
-                  className="text-[#52656B] hover:text-[#102A35] transition-colors truncate max-w-[150px]"
-                >
-                  {startup.name}
-                </Link>
-              ) : (
-                <span>Startup</span>
+              {startup && (
+                <>
+                  <span>/</span>
+                  <Link
+                    to={`/founder/startups/${startup.id}`}
+                    className="text-[#52656B] hover:text-[#102A35] transition-colors truncate max-w-[150px]"
+                  >
+                    {startup.name}
+                  </Link>
+                </>
               )}
               <span>/</span>
-              <span className="text-[#102A35] font-semibold">Campaigns</span>
+              <span className="text-[#102A35] font-semibold">My Campaigns</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#102A35] tracking-tight flex items-center space-x-3">
-              <span>{startup ? `${startup.name} Campaigns` : 'Startup Campaigns'}</span>
+              <span>{startup ? `${startup.name} Campaigns` : 'My Campaigns'}</span>
             </h1>
             <p className="text-xs sm:text-sm text-[#52656B]">
-              Create, configure, publish, and track beta testing campaigns for your venture.
+              Create, configure, publish, and track beta testing campaigns for your startup.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {startupId && (
-              <>
-                <Link
-                  to={`/founder/startups/${startupId}/campaigns/ai-onboard`}
-                  id="ai-onboard-campaign-btn"
-                  className="inline-flex items-center space-x-2 px-4.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
-                >
-                  <ClipboardCheck className="h-4 w-4" />
-                  <span>Guided Campaign Onboarding</span>
-                </Link>
-                <Link
-                  to={`/founder/startups/${startupId}/campaigns/new`}
-                  id="create-campaign-btn"
-                  className="inline-flex items-center space-x-2 px-4.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white hover:bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3] shadow-xs transition-all"
-                >
-                  <Plus className="h-4 w-4 text-[#087C80]" />
-                  <span>Manual Wizard</span>
-                </Link>
-              </>
-            )}
+            <Link
+              to={aiOnboardPath}
+              id="ai-onboard-campaign-btn"
+              className="inline-flex items-center space-x-2 px-4.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
+            >
+              <ClipboardCheck className="h-4 w-4" />
+              <span>Guided Campaign Onboarding</span>
+            </Link>
+            <Link
+              to={newCampaignPath}
+              id="create-campaign-btn"
+              className="inline-flex items-center space-x-2 px-4.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white hover:bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3] shadow-xs transition-all"
+            >
+              <Plus className="h-4 w-4 text-[#087C80]" />
+              <span>Manual Wizard</span>
+            </Link>
           </div>
         </div>
 
@@ -372,24 +383,22 @@ export const StartupCampaignListPage: React.FC = () => {
                 and invite qualified testers to try your product.
               </p>
             </div>
-            {startupId && (
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  to={`/founder/startups/${startupId}/campaigns/ai-onboard`}
-                  className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
-                >
-                  <ClipboardCheck className="h-4 w-4" />
-                  <span>Try Guided Campaign Onboarding</span>
-                </Link>
-                <Link
-                  to={`/founder/startups/${startupId}/campaigns/new`}
-                  className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white hover:bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3] shadow-xs transition-all"
-                >
-                  <Plus className="h-4 w-4 text-[#087C80]" />
-                  <span>Manual Campaign Wizard</span>
-                </Link>
-              </div>
-            )}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to={aiOnboardPath}
+                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all"
+              >
+                <ClipboardCheck className="h-4 w-4" />
+                <span>Try Guided Campaign Onboarding</span>
+              </Link>
+              <Link
+                to={newCampaignPath}
+                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white hover:bg-[#F6F5ED] text-[#102A35] border border-[#DCE7E3] shadow-xs transition-all"
+              >
+                <Plus className="h-4 w-4 text-[#087C80]" />
+                <span>Manual Campaign Wizard</span>
+              </Link>
+            </div>
           </div>
         )}
 

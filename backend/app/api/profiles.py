@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_role
+from app.api.startups import ensure_founder_startup, sync_startup_from_founder_profile
 from app.db.session import get_db
 from app.models.profile import FounderProfile, TesterProfile
 from app.models.user import User
@@ -61,6 +62,7 @@ def get_my_profile(
         profile = db.scalar(select(FounderProfile).where(FounderProfile.user_id == current_user.id))
         if profile is None:
             return ProfileMeResponse(role="founder", is_complete=False, profile=None)
+        ensure_founder_startup(user_id=current_user.id, db=db)
         return ProfileMeResponse(
             role="founder",
             is_complete=profile.is_complete,
@@ -157,6 +159,7 @@ def update_my_profile(
 
         db.commit()
         db.refresh(profile)
+        sync_startup_from_founder_profile(user_id=current_user.id, profile=profile, db=db)
 
         return ProfileMeResponse(
             role="founder",

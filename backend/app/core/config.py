@@ -58,6 +58,12 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: Optional[str] = None
     GEMINI_MODEL: str = "gemini-1.5-flash"
 
+    @field_validator("COOKIE_SAMESITE", mode="before")
+    @classmethod
+    def normalize_cookie_samesite(cls, value: Optional[str]) -> str:
+        val = (value or "lax").strip().lower()
+        return val if val in ("lax", "strict", "none") else "lax"
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: Union[List[str], str]) -> List[str]:
@@ -67,11 +73,12 @@ class Settings(BaseSettings):
             if stripped.startswith("[") and stripped.endswith("]"):
                 import json
                 try:
-                    return json.loads(stripped)
+                    parsed = json.loads(stripped)
+                    return [str(origin).strip().rstrip("/") for origin in parsed if str(origin).strip()]
                 except Exception:
                     pass
-            return [origin.strip() for origin in stripped.split(",") if origin.strip()]
-        return value
+            return [origin.strip().rstrip("/") for origin in stripped.split(",") if origin.strip()]
+        return [str(origin).strip().rstrip("/") for origin in value if str(origin).strip()]
 
     @model_validator(mode="after")
     def validate_production_security(self) -> "Settings":

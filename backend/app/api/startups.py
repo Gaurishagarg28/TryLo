@@ -12,6 +12,7 @@ from app.api.deps import get_current_user, require_role
 from app.core.slug import generate_unique_startup_slug
 from app.db.session import get_db
 from app.models.campaign import CAMPAIGN_STATUS_PUBLISHED
+from app.models.profile import FounderProfile
 from app.models.startup import Startup
 from app.models.user import User
 from app.schemas.startup import (
@@ -28,13 +29,94 @@ router = APIRouter(prefix="/api/startups", tags=["Startups"])
 public_startups_router = APIRouter(tags=["Startups"])
 
 
+def sync_startup_from_founder_profile(
+    user_id: uuid.UUID,
+    profile: FounderProfile,
+    db: Session,
+) -> Optional[Startup]:
+    """
+    Ensure a single Startup record exists and stays synchronized with the founder's profile.
+    Enforces the one-user-one-startup model seamlessly across onboarding and profile updates.
+    """
+    startup = db.scalar(
+        select(Startup)
+        .where(Startup.owner_id == user_id)
+        .order_by(Startup.created_at.asc())
+    )
+    startup_name = (profile.startup_name or "").strip()
+
+    if startup is None:
+        if not startup_name:
+            return None
+        unique_slug = generate_unique_startup_slug(name=startup_name, db=db)
+        startup = Startup(
+            owner_id=user_id,
+            name=startup_name,
+            slug=unique_slug,
+            description=profile.startup_description,
+            industry=profile.industry,
+            company_stage=profile.company_stage,
+            website_url=profile.website_url,
+            city=profile.city,
+            country=profile.country,
+        )
+        db.add(startup)
+        db.commit()
+        db.refresh(startup)
+        logger.info("Auto-provisioned single startup '%s' [id=%s] from FounderProfile for user %s", startup.name, startup.id, user_id)
+        return startup
+
+    changed = False
+    if startup_name and startup_name != startup.name:
+        startup.name = startup_name
+        startup.slug = generate_unique_startup_slug(
+            name=startup_name,
+            db=db,
+            exclude_startup_id=startup.id,
+        )
+        changed = True
+    for attr_profile, attr_startup in (
+        ("startup_description", "description"),
+        ("industry", "industry"),
+        ("company_stage", "company_stage"),
+        ("website_url", "website_url"),
+        ("city", "city"),
+        ("country", "country"),
+    ):
+        val = getattr(profile, attr_profile)
+        if val is not None and val != getattr(startup, attr_startup):
+            setattr(startup, attr_startup, val)
+            changed = True
+
+    if changed:
+        db.commit()
+        db.refresh(startup)
+    return startup
+
+
+def ensure_founder_startup(user_id: uuid.UUID, db: Session) -> Optional[Startup]:
+    """Return the founder's single Startup, provisioning it from FounderProfile if missing."""
+    startup = db.scalar(
+        select(Startup)
+        .where(Startup.owner_id == user_id)
+        .order_by(Startup.created_at.asc())
+    )
+    if startup is not None:
+        return startup
+
+    profile = db.scalar(select(FounderProfile).where(FounderProfile.user_id == user_id))
+    if profile is None:
+        return None
+    return sync_startup_from_founder_profile(user_id=user_id, profile=profile, db=db)
+
+
 @router.post(
     "",
     response_model=StartupResponse,
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(require_role(["founder"]))],
-    summary="Create a new startup",
-    description="Registers a new startup entity owned by the authenticated founder with an automatic unique public slug.",
+    summary="Create startup for current founder",
+    description="Registers the single startup entity owned by the authenticated founder with an automatic unique public slug.",
 )
 def create_startup(
     payload: StartupCreateRequest,
@@ -42,11 +124,19 @@ def create_startup(
     db: Session = Depends(get_db),
 ) -> StartupResponse:
     """
-    Create startup for authenticated founder:
-    1. Derive owner_id exclusively from server-side current_user.id.
-    2. Generate collision-resistant unique slug.
-    3. Persist startup in PostgreSQL.
+    Create startup for authenticated founder (one startup per founder):
+    1. Enforce one-user-one-startup rule.
+    2. Derive owner_id exclusively from server-side current_user.id.
+    3. Generate collision-resistant unique slug.
+    4. Persist startup in database.
     """
+    existing = db.scalar(select(Startup).where(Startup.owner_id == current_user.id))
+    if existing is not None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Each founder account is limited to one startup. Manage your campaigns or update your existing startup instead.",
+        )
+
     unique_slug = generate_unique_startup_slug(name=payload.name, db=db)
 
     new_startup = Startup(
@@ -78,18 +168,19 @@ def create_startup(
     response_model=List[StartupResponse],
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(require_role(["founder"]))],
-    summary="List startups owned by current founder",
-    description="Returns all startups owned by the authenticated founder ordered by newest first.",
+    summary="List startup owned by current founder",
+    description="Returns the single startup owned by the authenticated founder, auto-provisioning from FounderProfile if needed.",
 )
 def list_my_startups(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> List[StartupResponse]:
-    """Retrieve all startups owned by current founder."""
+    """Retrieve the authenticated founder's startup."""
+    ensure_founder_startup(user_id=current_user.id, db=db)
     stmt = (
         select(Startup)
         .where(Startup.owner_id == current_user.id)
-        .order_by(Startup.created_at.desc())
+        .order_by(Startup.created_at.asc())
     )
     startups = db.scalars(stmt).all()
     return list(startups)
@@ -330,6 +421,19 @@ def update_startup(
         startup.country = payload.country
     if payload.founded_year is not None:
         startup.founded_year = payload.founded_year
+
+    # Keep FounderProfile synchronized with single startup
+    founder_profile = db.scalar(
+        select(FounderProfile).where(FounderProfile.user_id == current_user.id)
+    )
+    if founder_profile is not None:
+        founder_profile.startup_name = startup.name
+        founder_profile.startup_description = startup.description
+        founder_profile.industry = startup.industry
+        founder_profile.company_stage = startup.company_stage
+        founder_profile.website_url = startup.website_url
+        founder_profile.city = startup.city
+        founder_profile.country = startup.country
 
     db.commit()
     db.refresh(startup)

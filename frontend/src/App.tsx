@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext';
 import { Header } from './components/Header';
@@ -16,8 +16,6 @@ const TesterWorkspace = lazy(() => import('./pages/TesterWorkspace').then((m) =>
 const FounderOnboardingPage = lazy(() => import('./pages/FounderOnboardingPage').then((m) => ({ default: m.FounderOnboardingPage })));
 const TesterOnboardingPage = lazy(() => import('./pages/TesterOnboardingPage').then((m) => ({ default: m.TesterOnboardingPage })));
 const ProfileManagementPage = lazy(() => import('./pages/ProfileManagementPage').then((m) => ({ default: m.ProfileManagementPage })));
-const StartupListPage = lazy(() => import('./pages/StartupListPage').then((m) => ({ default: m.StartupListPage })));
-const StartupCreatePage = lazy(() => import('./pages/StartupCreatePage').then((m) => ({ default: m.StartupCreatePage })));
 const StartupDetailPage = lazy(() => import('./pages/StartupDetailPage').then((m) => ({ default: m.StartupDetailPage })));
 const StartupEditPage = lazy(() => import('./pages/StartupEditPage').then((m) => ({ default: m.StartupEditPage })));
 const StartupCampaignListPage = lazy(() => import('./pages/StartupCampaignListPage').then((m) => ({ default: m.StartupCampaignListPage })));
@@ -113,24 +111,32 @@ export const App: React.FC = () => {
                   }
                 />
                 <Route
-                  path="/founder/startups"
+                  path="/founder/campaigns"
                   element={
                     <ProtectedRoute allowedRoles={['founder']}>
                       <WorkspaceGuard expectedRole="founder">
-                        <StartupListPage />
+                        <StartupCampaignListPage />
                       </WorkspaceGuard>
                     </ProtectedRoute>
                   }
                 />
                 <Route
-                  path="/founder/startups/new"
+                  path="/founder/campaigns/new"
                   element={
                     <ProtectedRoute allowedRoles={['founder']}>
                       <WorkspaceGuard expectedRole="founder">
-                        <StartupCreatePage />
+                        <CampaignWizardPage />
                       </WorkspaceGuard>
                     </ProtectedRoute>
                   }
+                />
+                <Route
+                  path="/founder/startups"
+                  element={<Navigate to="/founder/campaigns" replace />}
+                />
+                <Route
+                  path="/founder/startups/new"
+                  element={<Navigate to="/founder/campaigns/new" replace />}
                 />
                 <Route
                   path="/founder/startups/:startupId"

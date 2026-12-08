@@ -51,8 +51,8 @@ def test_tester_cannot_access_startup_endpoints(test_client: TestClient, db_sess
     assert test_client.post("/api/startups", json={"name": "Tester Co"}).status_code == 403
 
 
-def test_founder_can_create_multiple_startups(test_client: TestClient, db_session: Session):
-    """A single founder must be able to create and own multiple startups."""
+def test_founder_limited_to_single_startup(test_client: TestClient, db_session: Session):
+    """A single founder is limited to owning one startup."""
     founder = create_user_with_token(test_client, db_session, "Frank Founder", "frank@example.com", "founder")
 
     # Create Startup 1
@@ -77,7 +77,7 @@ def test_founder_can_create_multiple_startups(test_client: TestClient, db_sessio
     assert str(data1["owner_id"]) == str(founder.id)
     assert data1["id"] is not None
 
-    # Create Startup 2 for the same founder
+    # Attempting to create Startup 2 for the same founder must fail with 400
     s2_payload = {
         "name": "Quantum Grid",
         "tagline": "Decentralized energy management",
@@ -90,37 +90,29 @@ def test_founder_can_create_multiple_startups(test_client: TestClient, db_sessio
         "founded_year": 2025,
     }
     res2 = test_client.post("/api/startups", json=s2_payload)
-    assert res2.status_code == 201
-    data2 = res2.json()
-    assert data2["name"] == "Quantum Grid"
-    assert data2["slug"] == "quantum-grid"
-    assert str(data2["owner_id"]) == str(founder.id)
+    assert res2.status_code == 400
 
-    # Verify listing returns both startups
+    # Verify listing returns only the founder's single startup
     list_res = test_client.get("/api/startups")
     assert list_res.status_code == 200
     startups = list_res.json()
-    assert len(startups) == 2
-    names = [s["name"] for s in startups]
-    assert "Nova Dynamics" in names
-    assert "Quantum Grid" in names
+    assert len(startups) == 1
+    assert startups[0]["name"] == "Nova Dynamics"
 
 
 def test_slug_collision_handling(test_client: TestClient, db_session: Session):
-    """When creating startups with duplicate names, slug collision should automatically append a counter."""
-    founder = create_user_with_token(test_client, db_session, "Sam Founder", "sam@example.com", "founder")
-
-    # Startup 1
+    """When creating startups with duplicate names across founders, slug collision should automatically append a counter."""
+    create_user_with_token(test_client, db_session, "Sam Founder", "sam1@example.com", "founder")
     res1 = test_client.post("/api/startups", json={"name": "Acme Ventures"})
     assert res1.status_code == 201
     assert res1.json()["slug"] == "acme-ventures"
 
-    # Startup 2 with exact same name
+    create_user_with_token(test_client, db_session, "Sam Founder 2", "sam2@example.com", "founder")
     res2 = test_client.post("/api/startups", json={"name": "Acme Ventures"})
     assert res2.status_code == 201
     assert res2.json()["slug"] == "acme-ventures-2"
 
-    # Startup 3 with exact same name
+    create_user_with_token(test_client, db_session, "Sam Founder 3", "sam3@example.com", "founder")
     res3 = test_client.post("/api/startups", json={"name": "Acme Ventures"})
     assert res3.status_code == 201
     assert res3.json()["slug"] == "acme-ventures-3"
