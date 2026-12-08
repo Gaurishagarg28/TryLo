@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://trylo-api.onrender.com/api/:path*"
+      "destination": "https://trylo-863i.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
