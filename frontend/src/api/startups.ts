@@ -2,7 +2,7 @@
  * TryLo Startup API Client & TypeScript Types
  */
 
-import { apiClient } from './client';
+import { apiClient, API_BASE_URL, getCsrfTokenFromCookie } from './client';
 import type { CompanyStage } from './profile';
 
 export const INDIAN_STATES_AND_UTS = [
@@ -168,6 +168,61 @@ export async function updateStartup(
   return apiClient<Startup>(`/api/startups/${startupId}`, {
     method: 'PUT',
     body: JSON.stringify(payload),
+  });
+}
+
+async function uploadLogoFormData(endpoint: string, file: File): Promise<Startup> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  };
+  const csrfToken = getCsrfTokenFromCookie();
+  if (csrfToken) {
+    headers['X-CSRF-Token'] = csrfToken;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers,
+    body: formData,
+  });
+
+  if (!response.ok) {
+    let message = `Logo upload failed (${response.status})`;
+    try {
+      const errData = await response.json();
+      if (errData?.detail) message = String(errData.detail);
+    } catch {
+      // ignore non-json errors
+    }
+    throw new Error(message);
+  }
+  return response.json() as Promise<Startup>;
+}
+
+/**
+ * Upload a logo image file for an owned startup (stored in PostgreSQL).
+ */
+export async function uploadStartupLogo(startupId: string, file: File): Promise<Startup> {
+  return uploadLogoFormData(`/api/startups/${startupId}/logo`, file);
+}
+
+/**
+ * Upload a logo image file for the current founder's single startup.
+ */
+export async function uploadMyStartupLogo(file: File): Promise<Startup> {
+  return uploadLogoFormData('/api/startups/me/logo', file);
+}
+
+/**
+ * Remove a stored logo for an owned startup.
+ */
+export async function deleteStartupLogo(startupId: string): Promise<Startup> {
+  return apiClient<Startup>(`/api/startups/${startupId}/logo`, {
+    method: 'DELETE',
   });
 }
 

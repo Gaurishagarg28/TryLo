@@ -11,7 +11,6 @@ import {
 } from '../context/useApplications';
 import type { CampaignPublic } from '../api/campaigns';
 import {
-  Building,
   ExternalLink,
   Calendar,
   Gift,
@@ -23,6 +22,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { StartupVerificationBadge } from '../components/ui/VerificationBadge';
+import { StartupAvatar } from '../components/ui/StartupAvatar';
 
 export const PublicCampaignPage: React.FC = () => {
   const { user } = useAuth();
@@ -167,17 +167,13 @@ export const PublicCampaignPage: React.FC = () => {
 
           {/* Startup Byline */}
           <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#DCE7E3] text-xs relative z-10">
-            <div className="h-9 w-9 rounded-xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#07545A] shrink-0">
-              {campaign.startup_logo_url ? (
-                <img
-                  src={campaign.startup_logo_url}
-                  alt={campaign.startup_name}
-                  className="h-8 w-8 object-contain rounded-lg"
-                />
-              ) : (
-                <Building className="h-4 w-4" />
-              )}
-            </div>
+            <StartupAvatar
+              name={campaign.startup_name}
+              logoUrl={campaign.startup_logo_url}
+              size="md"
+              shape="rounded"
+              className="!h-9 !w-9"
+            />
             <div>
               <span className="text-[#52656B] block text-[11px]">Presented by</span>
               <div className="flex items-center gap-1.5">

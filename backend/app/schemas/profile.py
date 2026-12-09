@@ -56,9 +56,10 @@ class FounderProfileUpdateRequest(BaseModel):
     linkedin_url: Optional[str] = Field(None, max_length=500, description="Founder's LinkedIn URL")
     startup_description: Optional[str] = Field(None, max_length=2000, description="Short description of the startup")
     city: Optional[str] = Field(None, max_length=100, description="City")
+    state: Optional[str] = Field(None, max_length=100, description="State or region")
     country: Optional[str] = Field(None, max_length=100, description="Country")
 
-    @field_validator("startup_name", "professional_title", "industry", "startup_description", "city", "country")
+    @field_validator("startup_name", "professional_title", "industry", "startup_description", "city", "state", "country")
     @classmethod
     def sanitize_strings(cls, v: Optional[str]) -> Optional[str]:
         if v is None:
@@ -156,6 +157,7 @@ class FounderProfileResponse(BaseModel):
     linkedin_url: Optional[str] = None
     startup_description: Optional[str] = None
     city: Optional[str] = None
+    state: Optional[str] = None
     country: Optional[str] = None
     created_at: datetime
     updated_at: datetime
@@ -171,6 +173,7 @@ class TesterProfileResponse(BaseModel):
     experience_level: Optional[str] = None
     devices: List[str] = Field(default_factory=list)
     city: Optional[str] = None
+    state: Optional[str] = None
     country: Optional[str] = None
     linkedin_url: Optional[str] = None
     verification_tier: int = 1

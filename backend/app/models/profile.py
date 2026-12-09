@@ -67,6 +67,10 @@ class FounderProfile(Base):
         sa.String(100),
         nullable=True,
     )
+    state: Mapped[Optional[str]] = mapped_column(
+        sa.String(100),
+        nullable=True,
+    )
     country: Mapped[Optional[str]] = mapped_column(
         sa.String(100),
         nullable=True,
@@ -139,6 +143,10 @@ class TesterProfile(Base):
         default=list,
     )
     city: Mapped[Optional[str]] = mapped_column(
+        sa.String(100),
+        nullable=True,
+    )
+    state: Mapped[Optional[str]] = mapped_column(
         sa.String(100),
         nullable=True,
     )

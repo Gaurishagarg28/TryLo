@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useProfile } from '../context/useProfile';
+import { useMyStartups, useUploadMyStartupLogo } from '../context/useStartups';
+import { listMyStartups, updateStartup } from '../api/startups';
 import {
   COMPANY_STAGES,
   isValidUrl,
   isValidLinkedInUrl,
+  normalizeWebUrl,
   type FounderProfile,
 } from '../api/profile';
 import {
@@ -18,6 +21,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { ReverseLocationSelector } from '../components/location/ReverseLocationSelector';
+import { StartupLogoField } from '../components/startup/StartupLogoField';
 
 interface FounderOnboardingWizardProps {
   initialProfile: FounderProfile | null;
@@ -25,7 +29,11 @@ interface FounderOnboardingWizardProps {
 
 const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initialProfile }) => {
   const { updateProfile, isUpdating } = useProfile();
+  const { data: myStartups } = useMyStartups();
+  const uploadMyLogoMutation = useUploadMyStartupLogo();
   const navigate = useNavigate();
+
+  const existingStartup = myStartups?.[0] || null;
 
   const [step, setStep] = useState<number>(1);
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false);
@@ -39,7 +47,10 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
   const [startupDescription, setStartupDescription] = useState<string>(() => initialProfile?.startup_description || '');
   const [websiteUrl, setWebsiteUrl] = useState<string>(() => initialProfile?.website_url || '');
   const [linkedinUrl, setLinkedinUrl] = useState<string>(() => initialProfile?.linkedin_url || '');
+  const [logoUrl, setLogoUrl] = useState<string>(() => existingStartup?.logo_url || '');
+  const [selectedLogoFile, setSelectedLogoFile] = useState<File | null>(null);
   const [city, setCity] = useState<string>(() => initialProfile?.city || '');
+  const [stateRegion, setStateRegion] = useState<string>(() => initialProfile?.state || existingStartup?.state || '');
   const [country, setCountry] = useState<string>(() => initialProfile?.country || '');
   const [pincode, setPincode] = useState<string>('');
   const [district, setDistrict] = useState<string>('');
@@ -65,6 +76,16 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
     }
     if (linkedinUrl.trim() && !isValidLinkedInUrl(linkedinUrl)) {
       errs.linkedinUrl = 'Please enter a valid LinkedIn URL (e.g., https://linkedin.com/in/...).';
+    }
+    const rawLogo = logoUrl.trim();
+    if (
+      !selectedLogoFile &&
+      rawLogo &&
+      !rawLogo.startsWith('/api/startups/') &&
+      !rawLogo.startsWith('/images/') &&
+      !isValidUrl(normalizeWebUrl(rawLogo))
+    ) {
+      errs.logoUrl = 'Please enter a valid logo image URL or upload an image file.';
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -111,8 +132,18 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
         website_url: websiteUrl.trim() || null,
         linkedin_url: linkedinUrl.trim() || null,
         city: city.trim() || null,
+        state: stateRegion.trim() || null,
         country: country.trim() || null,
       });
+
+      if (selectedLogoFile) {
+        await uploadMyLogoMutation.mutateAsync(selectedLogoFile);
+      } else if (logoUrl.trim()) {
+        const targetStartup = existingStartup || (await listMyStartups())[0];
+        if (targetStartup && logoUrl.trim() !== (targetStartup.logo_url || '')) {
+          await updateStartup(targetStartup.id, { logo_url: normalizeWebUrl(logoUrl.trim()) });
+        }
+      }
 
       setSaveSuccess(true);
       setTimeout(() => {
@@ -349,6 +380,26 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
                   <p className="text-xs text-[#B91C1C]">{errors.linkedinUrl}</p>
                 )}
               </div>
+
+              {/* Startup Logo Upload */}
+              <StartupLogoField
+                startupName={startupName || 'Startup'}
+                category={industry}
+                logoUrl={logoUrl}
+                selectedFile={selectedLogoFile}
+                isUploading={uploadMyLogoMutation.isPending}
+                onLogoUrlChange={(nextUrl) => {
+                  setLogoUrl(nextUrl);
+                  if (errors.logoUrl) setErrors({ ...errors, logoUrl: '' });
+                }}
+                onFileSelect={(file) => {
+                  setSelectedLogoFile(file);
+                  if (errors.logoUrl) setErrors({ ...errors, logoUrl: '' });
+                }}
+              />
+              {errors.logoUrl && (
+                <p className="text-xs text-[#B91C1C]">{errors.logoUrl}</p>
+              )}
             </div>
           )}
 
@@ -364,10 +415,12 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
                 idPrefix="founder-onboarding"
                 initialCity={city}
                 initialCountry={country}
+                initialState={stateRegion}
                 onChange={(loc) => {
                   setPincode(loc.pincode);
                   setDistrict(loc.district);
                   setCity(loc.city);
+                  setStateRegion(loc.state);
                   setCountry(loc.country);
                 }}
               />

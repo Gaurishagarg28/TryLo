@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCreateStartup } from '../context/useStartups';
+import { uploadStartupLogo } from '../api/startups';
 import { COMPANY_STAGES, SUGGESTED_INTERESTS, isValidUrl, normalizeWebUrl } from '../api/profile';
 import { INDIAN_STATES_AND_UTS } from '../api/startups';
 import {
@@ -10,9 +11,8 @@ import {
   CheckCircle2,
   Globe,
   Calendar,
-  Image,
 } from 'lucide-react';
-import { StartupAvatar } from '../components/ui/StartupAvatar';
+import { StartupLogoField } from '../components/startup/StartupLogoField';
 import { ReverseLocationSelector } from '../components/location/ReverseLocationSelector';
 
 const DEFAULT_FOUNDED_YEAR = '2025';
@@ -20,6 +20,7 @@ const DEFAULT_FOUNDED_YEAR = '2025';
 export const StartupCreatePage: React.FC = () => {
   const navigate = useNavigate();
   const createStartupMutation = useCreateStartup();
+  const [selectedLogoFile, setSelectedLogoFile] = useState<File | null>(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -103,6 +104,9 @@ export const StartupCreatePage: React.FC = () => {
       };
 
       const result = await createStartupMutation.mutateAsync(payload);
+      if (selectedLogoFile) {
+        await uploadStartupLogo(result.id, selectedLogoFile);
+      }
       setSuccessMessage(`Startup "${result.name}" created successfully!`);
       setTimeout(() => {
         navigate(`/founder/startups/${result.id}`);
@@ -256,8 +260,8 @@ export const StartupCreatePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Website URL & Logo URL */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Website URL & Logo Upload */}
+            <div className="space-y-5">
               <div className="space-y-1.5">
                 <label htmlFor="startup-website" className="block text-xs font-semibold text-[#102A35]">
                   Website URL
@@ -281,45 +285,21 @@ export const StartupCreatePage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="startup-logo" className="block text-xs font-semibold text-[#102A35]">
-                    Logo URL (Optional)
-                  </label>
-                  <span className="text-[11px] text-[#52656B]">
-                    Leave blank to use an Alphabet Monogram
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="relative flex-1">
-                    <Image className="absolute left-3.5 top-3 h-4 w-4 text-[#087C80]" />
-                    <input
-                      id="startup-logo"
-                      name="logo_url"
-                      type="url"
-                      placeholder="https://example.com/logo.png"
-                      value={formData.logo_url}
-                      onChange={handleChange}
-                      onBlur={() => {
-                        if (formData.logo_url.trim()) {
-                          setFormData((prev) => ({ ...prev, logo_url: normalizeWebUrl(prev.logo_url) }));
-                        }
-                      }}
-                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#DCE7E3] rounded-xl text-sm text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:border-[#087C80] focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                    />
-                  </div>
-                  {/* Live Avatar / Monogram Preview */}
-                  <div className="shrink-0 flex items-center gap-2 px-2.5 py-1.5 bg-[#F6F5ED] border border-[#DCE7E3] rounded-xl" title="Live Logo / Monogram Preview">
-                    <StartupAvatar
-                      name={formData.name || 'Startup'}
-                      logoUrl={formData.logo_url}
-                      size="sm"
-                      shape="square"
-                    />
-                    <span className="text-[10px] font-bold text-[#52656B] hidden sm:inline">Preview</span>
-                  </div>
-                </div>
-              </div>
+              <StartupLogoField
+                startupName={formData.name || 'Startup'}
+                category={formData.industry}
+                logoUrl={formData.logo_url}
+                selectedFile={selectedLogoFile}
+                isUploading={createStartupMutation.isPending}
+                onLogoUrlChange={(nextUrl) => {
+                  setFormData((prev) => ({ ...prev, logo_url: nextUrl }));
+                  setValidationError(null);
+                }}
+                onFileSelect={(file) => {
+                  setSelectedLogoFile(file);
+                  setValidationError(null);
+                }}
+              />
             </div>
 
             {/* Location & Founded Year */}

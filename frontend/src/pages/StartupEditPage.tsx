@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { useStartup, useUpdateStartup } from '../context/useStartups';
+import { useStartup, useUpdateStartup, useUploadStartupLogo, useDeleteStartupLogo } from '../context/useStartups';
 import { COMPANY_STAGES, SUGGESTED_INTERESTS, isValidUrl, normalizeWebUrl } from '../api/profile';
 import { type Startup, INDIAN_STATES_AND_UTS } from '../api/startups';
 import {
@@ -10,10 +10,9 @@ import {
   CheckCircle2,
   Globe,
   Calendar,
-  Image,
   RefreshCw,
 } from 'lucide-react';
-import { StartupAvatar } from '../components/ui/StartupAvatar';
+import { StartupLogoField } from '../components/startup/StartupLogoField';
 import { StartupVerificationCard } from '../components/startup/StartupVerificationCard';
 import { ReverseLocationSelector } from '../components/location/ReverseLocationSelector';
 
@@ -24,6 +23,11 @@ interface StartupEditFormProps {
 const StartupEditForm: React.FC<StartupEditFormProps> = ({ startup }) => {
   const navigate = useNavigate();
   const updateStartupMutation = useUpdateStartup(startup.id);
+  const uploadLogoMutation = useUploadStartupLogo(startup.id);
+  const deleteLogoMutation = useDeleteStartupLogo(startup.id);
+
+  const [selectedLogoFile, setSelectedLogoFile] = useState<File | null>(null);
+  const [logoCleared, setLogoCleared] = useState<boolean>(false);
 
   const [formData, setFormData] = useState({
     name: startup.name || '',
@@ -68,15 +72,19 @@ const StartupEditForm: React.FC<StartupEditFormProps> = ({ startup }) => {
     const normalizedWebsiteUrl = formData.website_url.trim()
       ? normalizeWebUrl(formData.website_url)
       : null;
-    const normalizedLogoUrl = formData.logo_url.trim()
-      ? normalizeWebUrl(formData.logo_url)
-      : null;
+    const rawLogo = formData.logo_url.trim();
+    const isInternalLogoPath = rawLogo.startsWith('/api/startups/') || rawLogo.startsWith('/images/');
+    const normalizedLogoUrl = !rawLogo
+      ? null
+      : isInternalLogoPath
+      ? rawLogo
+      : normalizeWebUrl(rawLogo);
 
     if (normalizedWebsiteUrl && !isValidUrl(normalizedWebsiteUrl)) {
       setValidationError('Website URL must be a valid web URL (e.g. https://example.com).');
       return;
     }
-    if (normalizedLogoUrl && !isValidUrl(normalizedLogoUrl)) {
+    if (!selectedLogoFile && normalizedLogoUrl && !isInternalLogoPath && !isValidUrl(normalizedLogoUrl)) {
       setValidationError('Logo URL must be a valid image URL (e.g. https://example.com/logo.png).');
       return;
     }
@@ -99,7 +107,7 @@ const StartupEditForm: React.FC<StartupEditFormProps> = ({ startup }) => {
         industry: formData.industry.trim() || null,
         company_stage: formData.company_stage || null,
         website_url: normalizedWebsiteUrl,
-        logo_url: normalizedLogoUrl,
+        logo_url: selectedLogoFile ? startup.logo_url : normalizedLogoUrl,
         city: formData.city.trim() || null,
         state: formData.state.trim() || null,
         country: formData.country.trim() || null,
@@ -107,6 +115,11 @@ const StartupEditForm: React.FC<StartupEditFormProps> = ({ startup }) => {
       };
 
       await updateStartupMutation.mutateAsync(payload);
+      if (selectedLogoFile) {
+        await uploadLogoMutation.mutateAsync(selectedLogoFile);
+      } else if (logoCleared && !normalizedLogoUrl) {
+        await deleteLogoMutation.mutateAsync();
+      }
       setSuccessMessage('Startup updated successfully!');
       setTimeout(() => {
         navigate(`/founder/startups/${startup.id}`);
@@ -261,8 +274,8 @@ const StartupEditForm: React.FC<StartupEditFormProps> = ({ startup }) => {
               </div>
             </div>
 
-            {/* Website URL & Logo URL */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Website URL & Logo Upload */}
+            <div className="space-y-5">
               <div className="space-y-1.5">
                 <label htmlFor="startup-website" className="block text-xs font-semibold text-[#102A35]">
                   Website URL
@@ -286,45 +299,28 @@ const StartupEditForm: React.FC<StartupEditFormProps> = ({ startup }) => {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="startup-logo" className="block text-xs font-semibold text-[#102A35]">
-                    Logo URL (Optional)
-                  </label>
-                  <span className="text-[11px] text-[#52656B]">
-                    Leave blank to use an Alphabet Monogram
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="relative flex-1">
-                    <Image className="absolute left-3.5 top-3 h-4 w-4 text-[#087C80]" />
-                    <input
-                      id="startup-logo"
-                      name="logo_url"
-                      type="url"
-                      placeholder="https://example.com/logo.png"
-                      value={formData.logo_url}
-                      onChange={handleChange}
-                      onBlur={() => {
-                        if (formData.logo_url.trim()) {
-                          setFormData((prev) => ({ ...prev, logo_url: normalizeWebUrl(prev.logo_url) }));
-                        }
-                      }}
-                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#DCE7E3] rounded-xl text-sm text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:border-[#087C80] focus:ring-2 focus:ring-[#087C80]/15 transition-all"
-                    />
-                  </div>
-                  {/* Live Avatar / Monogram Preview */}
-                  <div className="shrink-0 flex items-center gap-2 px-2.5 py-1.5 bg-[#F6F5ED] border border-[#DCE7E3] rounded-xl" title="Live Logo / Monogram Preview">
-                    <StartupAvatar
-                      name={formData.name || startup.name}
-                      logoUrl={formData.logo_url}
-                      size="sm"
-                      shape="square"
-                    />
-                    <span className="text-[10px] font-bold text-[#52656B] hidden sm:inline">Preview</span>
-                  </div>
-                </div>
-              </div>
+              <StartupLogoField
+                startupName={formData.name || startup.name}
+                category={formData.industry}
+                logoUrl={formData.logo_url}
+                selectedFile={selectedLogoFile}
+                isUploading={uploadLogoMutation.isPending}
+                onLogoUrlChange={(nextUrl) => {
+                  setLogoCleared(false);
+                  setFormData((prev) => ({ ...prev, logo_url: nextUrl }));
+                  setValidationError(null);
+                }}
+                onFileSelect={(file) => {
+                  setLogoCleared(false);
+                  setSelectedLogoFile(file);
+                  setValidationError(null);
+                }}
+                onClearLogo={() => {
+                  setLogoCleared(true);
+                  setSelectedLogoFile(null);
+                  setFormData((prev) => ({ ...prev, logo_url: '' }));
+                }}
+              />
             </div>
 
             {/* Location & Founded Year */}

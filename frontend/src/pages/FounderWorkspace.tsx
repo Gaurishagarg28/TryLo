@@ -9,7 +9,6 @@ import {
   ClipboardCheck,
   Layers,
   ArrowRight,
-  Building2,
   Edit3,
   Globe,
   MapPin,
@@ -30,6 +29,7 @@ import { useFounderEscrowOverview } from '../context/usePayouts';
 import { downloadFounderPayoutsCsv } from '../api/payouts';
 import { DonutChart } from '../components/ui/ChartWidgets';
 import { FounderAiCopilotDrawer } from '../components/feedback/FounderAiCopilotDrawer';
+import { StartupAvatar } from '../components/ui/StartupAvatar';
 
 export const FounderWorkspace: React.FC = () => {
   const { user, logout } = useAuth();
@@ -116,9 +116,14 @@ export const FounderWorkspace: React.FC = () => {
           <div className="rounded-3xl bg-white border border-[#DCE7E3] p-6 sm:p-7 space-y-4 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#DCE7E3]">
               <div className="flex items-center space-x-3.5">
-                <div className="h-11 w-11 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#087C80] shadow-xs">
-                  <Building2 className="h-5 w-5" />
-                </div>
+                <StartupAvatar
+                  name={singleStartup?.name || founderProfile.startup_name || 'Startup'}
+                  logoUrl={singleStartup?.logo_url}
+                  category={singleStartup?.industry || founderProfile.industry}
+                  size="lg"
+                  shape="rounded"
+                  className="!h-11 !w-11"
+                />
                 <div>
                   <h2 className="text-lg font-bold text-[#102A35]">
                     {founderProfile.startup_name || 'Your Startup'}

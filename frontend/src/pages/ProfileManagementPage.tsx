@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { useProfile } from '../context/useProfile';
+import { useMyStartups, useUploadMyStartupLogo } from '../context/useStartups';
+import { listMyStartups, updateStartup, deleteStartupLogo } from '../api/startups';
 import {
   COMPANY_STAGES,
   EXPERIENCE_LEVELS,
@@ -10,6 +12,7 @@ import {
   SUGGESTED_DEVICES,
   isValidUrl,
   isValidLinkedInUrl,
+  normalizeWebUrl,
   type FounderProfile,
   type TesterProfile,
   type ExperienceLevel,
@@ -17,7 +20,6 @@ import {
 } from '../api/profile';
 import {
   User,
-  Building2,
   Globe,
   MapPin,
   ExternalLink,
@@ -33,6 +35,8 @@ import {
 import { TesterCredibilityHub } from '../components/tester/TesterCredibilityHub';
 import { TesterTierBadge } from '../components/ui/VerificationBadge';
 import { ReverseLocationSelector } from '../components/location/ReverseLocationSelector';
+import { StartupAvatar } from '../components/ui/StartupAvatar';
+import { StartupLogoField } from '../components/startup/StartupLogoField';
 
 interface ProfileManagementContentProps {
   profileData: ProfileMeResponse;
@@ -41,10 +45,13 @@ interface ProfileManagementContentProps {
 
 const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ profileData, user }) => {
   const { updateProfile, isUpdating } = useProfile();
+  const { data: myStartups } = useMyStartups();
+  const uploadMyLogoMutation = useUploadMyStartupLogo();
 
   const isFounder = user?.role === 'founder';
   const fp = isFounder ? (profileData.profile as FounderProfile | null) : null;
   const tp = !isFounder ? (profileData.profile as TesterProfile | null) : null;
+  const singleStartup = isFounder ? (myStartups?.[0] || null) : null;
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false);
@@ -58,7 +65,11 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
   const [startupDescription, setStartupDescription] = useState<string>(() => fp?.startup_description || '');
   const [websiteUrl, setWebsiteUrl] = useState<string>(() => fp?.website_url || '');
   const [linkedinUrl, setLinkedinUrl] = useState<string>(() => fp?.linkedin_url || '');
+  const [logoUrl, setLogoUrl] = useState<string>(() => singleStartup?.logo_url || '');
+  const [selectedLogoFile, setSelectedLogoFile] = useState<File | null>(null);
+  const [logoCleared, setLogoCleared] = useState<boolean>(false);
   const [city, setCity] = useState<string>(() => (fp ? fp.city : tp?.city) || '');
+  const [stateRegion, setStateRegion] = useState<string>(() => fp?.state || singleStartup?.state || '');
   const [country, setCountry] = useState<string>(() => (fp ? fp.country : tp?.country) || '');
 
   // Tester Form State
@@ -118,8 +129,24 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
         website_url: websiteUrl.trim() || null,
         linkedin_url: linkedinUrl.trim() || null,
         city: city.trim() || null,
+        state: stateRegion.trim() || null,
         country: country.trim() || null,
       });
+
+      if (selectedLogoFile) {
+        const updated = await uploadMyLogoMutation.mutateAsync(selectedLogoFile);
+        setLogoUrl(updated.logo_url || '');
+        setSelectedLogoFile(null);
+      } else if (logoCleared) {
+        const target = singleStartup || (await listMyStartups())[0];
+        if (target) await deleteStartupLogo(target.id);
+        setLogoCleared(false);
+      } else if (logoUrl.trim()) {
+        const target = singleStartup || (await listMyStartups())[0];
+        if (target && logoUrl.trim() !== (target.logo_url || '')) {
+          await updateStartup(target.id, { logo_url: normalizeWebUrl(logoUrl.trim()) });
+        }
+      }
       setSaveSuccess(true);
       setIsEditing(false);
     } catch (err: unknown) {
@@ -265,8 +292,14 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
           <div className="space-y-6">
             <div className="bg-white border border-[#DCE7E3] rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
               <div className="flex items-center justify-between pb-4 border-b border-[#DCE7E3]">
-                <div className="flex items-center space-x-2.5 text-[#087C80]">
-                  <Building2 className="h-5 w-5" />
+                <div className="flex items-center space-x-3 text-[#087C80]">
+                  <StartupAvatar
+                    name={singleStartup?.name || fp?.startup_name || 'Startup'}
+                    logoUrl={singleStartup?.logo_url || logoUrl}
+                    category={singleStartup?.industry || fp?.industry}
+                    size="md"
+                    shape="rounded"
+                  />
                   <h2 className="text-base font-bold text-[#102A35]">Startup Overview</h2>
                 </div>
                 {fp?.company_stage && (
@@ -572,12 +605,35 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
                 </div>
               </div>
 
+              <StartupLogoField
+                startupName={startupName || fp?.startup_name || 'Startup'}
+                category={industry}
+                logoUrl={logoUrl || singleStartup?.logo_url || ''}
+                selectedFile={selectedLogoFile}
+                isUploading={uploadMyLogoMutation.isPending}
+                onLogoUrlChange={(nextUrl) => {
+                  setLogoCleared(false);
+                  setLogoUrl(nextUrl);
+                }}
+                onFileSelect={(file) => {
+                  setLogoCleared(false);
+                  setSelectedLogoFile(file);
+                }}
+                onClearLogo={() => {
+                  setLogoCleared(true);
+                  setSelectedLogoFile(null);
+                  setLogoUrl('');
+                }}
+              />
+
               <ReverseLocationSelector
                 idPrefix="founder-profile"
                 initialCity={city}
                 initialCountry={country}
+                initialState={stateRegion}
                 onChange={(loc) => {
                   setCity(loc.city);
+                  setStateRegion(loc.state);
                   setCountry(loc.country);
                 }}
               />
@@ -731,12 +787,35 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
               </div>
 
               {/* Location & LinkedIn */}
+              <StartupLogoField
+                startupName={startupName || fp?.startup_name || 'Startup'}
+                category={industry}
+                logoUrl={logoUrl || singleStartup?.logo_url || ''}
+                selectedFile={selectedLogoFile}
+                isUploading={uploadMyLogoMutation.isPending}
+                onLogoUrlChange={(nextUrl) => {
+                  setLogoCleared(false);
+                  setLogoUrl(nextUrl);
+                }}
+                onFileSelect={(file) => {
+                  setLogoCleared(false);
+                  setSelectedLogoFile(file);
+                }}
+                onClearLogo={() => {
+                  setLogoCleared(true);
+                  setSelectedLogoFile(null);
+                  setLogoUrl('');
+                }}
+              />
+
               <ReverseLocationSelector
                 idPrefix="founder-profile"
                 initialCity={city}
                 initialCountry={country}
+                initialState={stateRegion}
                 onChange={(loc) => {
                   setCity(loc.city);
+                  setStateRegion(loc.state);
                   setCountry(loc.country);
                 }}
               />

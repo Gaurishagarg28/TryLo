@@ -33,6 +33,9 @@ export function useProfile() {
     onSuccess: (data) => {
       queryClient.setQueryData(['profile', user?.id], data);
       queryClient.invalidateQueries({ queryKey: ['profile', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['startups'] });
+      queryClient.invalidateQueries({ queryKey: ['public-startups'] });
+      queryClient.invalidateQueries({ queryKey: ['public-startup'] });
     },
   });
 

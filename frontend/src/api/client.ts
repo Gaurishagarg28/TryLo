@@ -8,6 +8,18 @@
 export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL || '';
 
+/**
+ * Resolve backend-served media URLs (e.g. /api/startups/{id}/logo) across localhost and Vercel+Render.
+ */
+export function resolveMediaUrl(url?: string | null): string | null {
+  const trimmed = url?.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('/api/')) {
+    return `${API_BASE_URL}${trimmed}`;
+  }
+  return trimmed;
+}
+
 export interface ApiRequestOptions extends RequestInit {
   timeoutMs?: number;
 }
@@ -27,7 +39,7 @@ export class ApiError extends Error {
 /**
  * Retrieve CSRF token from document.cookie if available.
  */
-function getCsrfTokenFromCookie(): string | null {
+export function getCsrfTokenFromCookie(): string | null {
   if (typeof document === 'undefined') return null;
   const match = document.cookie.match(/(?:^|;\s*)trylo_csrf_token=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : null;

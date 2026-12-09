@@ -4,7 +4,7 @@ import logging
 import math
 import uuid
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
@@ -21,6 +21,10 @@ from app.schemas.startup import (
     StartupPublicResponse,
     StartupResponse,
     StartupUpdateRequest,
+)
+from app.services.startup_logo_service import (
+    persist_startup_logo_bytes,
+    validate_uploaded_logo_bytes,
 )
 
 logger = logging.getLogger("trylo.startups")
@@ -58,6 +62,7 @@ def sync_startup_from_founder_profile(
             company_stage=profile.company_stage,
             website_url=profile.website_url,
             city=profile.city,
+            state=profile.state,
             country=profile.country,
         )
         db.add(startup)
@@ -81,6 +86,7 @@ def sync_startup_from_founder_profile(
         ("company_stage", "company_stage"),
         ("website_url", "website_url"),
         ("city", "city"),
+        ("state", "state"),
         ("country", "country"),
     ):
         val = getattr(profile, attr_profile)
@@ -337,6 +343,119 @@ def get_public_startup(
     )
 
 
+@router.post(
+    "/me/logo",
+    response_model=StartupResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_role(["founder"]))],
+    summary="Upload logo for current founder's startup",
+    description="Stores an uploaded image file directly in PostgreSQL for the authenticated founder's startup.",
+)
+async def upload_my_startup_logo(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> StartupResponse:
+    startup = ensure_founder_startup(user_id=current_user.id, db=db)
+    if startup is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Please complete your startup name before uploading a logo.",
+        )
+    raw_bytes = await file.read()
+    try:
+        validated_bytes, content_type = validate_uploaded_logo_bytes(raw_bytes, file.content_type)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    return persist_startup_logo_bytes(startup=startup, raw_bytes=validated_bytes, content_type=content_type, db=db)
+
+
+@router.get(
+    "/{startup_id}/logo",
+    status_code=status.HTTP_200_OK,
+    summary="Serve stored startup logo image",
+    description="Public endpoint returning the binary startup logo image stored in PostgreSQL.",
+)
+def get_startup_logo(
+    startup_id: uuid.UUID,
+    db: Session = Depends(get_db),
+) -> Response:
+    startup = db.scalar(select(Startup).where(Startup.id == startup_id))
+    if startup is None or not startup.logo_data:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Startup logo not found.",
+        )
+    return Response(
+        content=startup.logo_data,
+        media_type=startup.logo_content_type or "image/png",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
+@router.post(
+    "/{startup_id}/logo",
+    response_model=StartupResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_role(["founder"]))],
+    summary="Upload logo for owned startup",
+)
+async def upload_startup_logo(
+    startup_id: uuid.UUID,
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> StartupResponse:
+    startup = db.scalar(
+        select(Startup).where(
+            Startup.id == startup_id,
+            Startup.owner_id == current_user.id,
+        )
+    )
+    if startup is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Startup not found.",
+        )
+    raw_bytes = await file.read()
+    try:
+        validated_bytes, content_type = validate_uploaded_logo_bytes(raw_bytes, file.content_type)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    return persist_startup_logo_bytes(startup=startup, raw_bytes=validated_bytes, content_type=content_type, db=db)
+
+
+@router.delete(
+    "/{startup_id}/logo",
+    response_model=StartupResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_role(["founder"]))],
+    summary="Remove stored logo for owned startup",
+)
+def delete_startup_logo(
+    startup_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> StartupResponse:
+    startup = db.scalar(
+        select(Startup).where(
+            Startup.id == startup_id,
+            Startup.owner_id == current_user.id,
+        )
+    )
+    if startup is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Startup not found.",
+        )
+    startup.logo_data = None
+    startup.logo_content_type = None
+    startup.logo_url = None
+    db.commit()
+    db.refresh(startup)
+    return startup
+
+
 @router.get(
     "/{startup_id}",
     response_model=StartupResponse,
@@ -411,8 +530,11 @@ def update_startup(
         startup.company_stage = payload.company_stage
     if payload.website_url is not None:
         startup.website_url = payload.website_url
-    if payload.logo_url is not None:
+    if "logo_url" in payload.model_fields_set:
         startup.logo_url = payload.logo_url
+        if payload.logo_url is None or not payload.logo_url.startswith(f"/api/startups/{startup.id}/logo"):
+            startup.logo_data = None
+            startup.logo_content_type = None
     if payload.city is not None:
         startup.city = payload.city
     if payload.state is not None:
@@ -433,6 +555,7 @@ def update_startup(
         founder_profile.company_stage = startup.company_stage
         founder_profile.website_url = startup.website_url
         founder_profile.city = startup.city
+        founder_profile.state = startup.state
         founder_profile.country = startup.country
 
     db.commit()

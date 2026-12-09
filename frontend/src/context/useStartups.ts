@@ -4,6 +4,9 @@ import {
   getStartup,
   createStartup,
   updateStartup,
+  uploadStartupLogo,
+  uploadMyStartupLogo,
+  deleteStartupLogo,
   listPublicStartups,
   getPublicStartup,
   type Startup,
@@ -71,6 +74,8 @@ export function useCreateStartup() {
         return old ? [newStartup, ...old] : [newStartup];
       });
       queryClient.invalidateQueries({ queryKey: ['startups', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['public-startups'] });
+      queryClient.invalidateQueries({ queryKey: ['public-startup'] });
     },
   });
 }
@@ -89,6 +94,67 @@ export function useUpdateStartup(startupId: string | undefined) {
       });
       queryClient.invalidateQueries({ queryKey: ['startups', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['startup', startupId] });
+      queryClient.invalidateQueries({ queryKey: ['public-startups'] });
+      queryClient.invalidateQueries({ queryKey: ['public-startup'] });
+    },
+  });
+}
+
+export function useUploadStartupLogo(startupId: string | undefined) {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation<Startup, Error, File>({
+    mutationFn: (file) => uploadStartupLogo(startupId!, file),
+    onSuccess: (updatedStartup) => {
+      queryClient.setQueryData(['startup', startupId], updatedStartup);
+      queryClient.setQueryData<Startup[]>(['startups', user?.id], (old) => {
+        if (!old) return [updatedStartup];
+        return old.map((s) => (s.id === updatedStartup.id ? updatedStartup : s));
+      });
+      queryClient.invalidateQueries({ queryKey: ['startups'] });
+      queryClient.invalidateQueries({ queryKey: ['startup', startupId] });
+      queryClient.invalidateQueries({ queryKey: ['public-startups'] });
+      queryClient.invalidateQueries({ queryKey: ['public-startup'] });
+    },
+  });
+}
+
+export function useUploadMyStartupLogo() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation<Startup, Error, File>({
+    mutationFn: (file) => uploadMyStartupLogo(file),
+    onSuccess: (updatedStartup) => {
+      queryClient.setQueryData(['startup', updatedStartup.id], updatedStartup);
+      queryClient.setQueryData<Startup[]>(['startups', user?.id], (old) => {
+        if (!old) return [updatedStartup];
+        return old.map((s) => (s.id === updatedStartup.id ? updatedStartup : s));
+      });
+      queryClient.invalidateQueries({ queryKey: ['startups'] });
+      queryClient.invalidateQueries({ queryKey: ['public-startups'] });
+      queryClient.invalidateQueries({ queryKey: ['public-startup'] });
+    },
+  });
+}
+
+export function useDeleteStartupLogo(startupId: string | undefined) {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation<Startup, Error, void>({
+    mutationFn: () => deleteStartupLogo(startupId!),
+    onSuccess: (updatedStartup) => {
+      queryClient.setQueryData(['startup', startupId], updatedStartup);
+      queryClient.setQueryData<Startup[]>(['startups', user?.id], (old) => {
+        if (!old) return [updatedStartup];
+        return old.map((s) => (s.id === updatedStartup.id ? updatedStartup : s));
+      });
+      queryClient.invalidateQueries({ queryKey: ['startups'] });
+      queryClient.invalidateQueries({ queryKey: ['startup', startupId] });
+      queryClient.invalidateQueries({ queryKey: ['public-startups'] });
+      queryClient.invalidateQueries({ queryKey: ['public-startup'] });
     },
   });
 }

@@ -28,7 +28,11 @@ from app.api.release_gate import router as release_gate_router
 from app.api.widget import router as widget_router
 from app.api.suggestions import router as suggestions_router
 from app.db.base import Base
-from app.db.session import get_engine
+from app.db.session import get_engine, get_session_factory
+from app.services.startup_logo_service import (
+    backfill_missing_startup_logos,
+    ensure_startup_logo_schema,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -59,6 +63,15 @@ async def lifespan(app: FastAPI):
         logger.warning(
             "DATABASE_URL is not yet configured. Database health checks will return 503 until configured."
         )
+
+    # Synchronize startup logo storage & founder state columns and backfill missing logos
+    try:
+        ensure_startup_logo_schema(get_engine())
+        if settings.APP_ENV != "test":
+            with get_session_factory()() as db:
+                backfill_missing_startup_logos(db)
+    except Exception as exc:
+        logger.warning("Startup logo schema/backfill step skipped: %s", exc)
 
     # Startup recovery of any pending, retrying, or crashed AI jobs
     try:

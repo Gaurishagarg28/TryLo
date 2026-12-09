@@ -68,6 +68,7 @@ export interface FounderProfile {
   linkedin_url: string | null;
   startup_description: string | null;
   city: string | null;
+  state?: string | null;
   country: string | null;
   created_at: string;
   updated_at: string;
@@ -81,6 +82,7 @@ export interface TesterProfile {
   experience_level: string | null;
   devices: string[];
   city: string | null;
+  state?: string | null;
   country: string | null;
   linkedin_url: string | null;
   verification_tier?: number;
@@ -106,6 +108,7 @@ export interface FounderProfileUpdateRequest {
   linkedin_url?: string | null;
   startup_description?: string | null;
   city?: string | null;
+  state?: string | null;
   country?: string | null;
 }
 

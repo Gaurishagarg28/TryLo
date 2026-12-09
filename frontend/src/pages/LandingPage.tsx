@@ -19,6 +19,7 @@ import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { BrandIcon } from '../components/ui/BrandLogo';
+import { StartupAvatar } from '../components/ui/StartupAvatar';
 import { HeroSection } from '../components/home/HeroSection';
 import { IndiaStartupMap } from '../components/map/IndiaStartupMap';
 import { ServicesSection } from '../components/home/ServicesSection';
@@ -326,20 +327,14 @@ export const LandingPage: React.FC = () => {
                         >
                           <div className="space-y-3">
                             <div className="flex items-start gap-3.5">
-                              {st.logo_url ? (
-                                <img
-                                  src={st.logo_url}
-                                  alt={`${st.name} logo`}
-                                  className="h-12 w-12 rounded-xl object-cover border border-[#DCE7E3] bg-white shrink-0"
-                                  onError={(e) => {
-                                    (e.target as HTMLElement).style.display = 'none';
-                                  }}
-                                />
-                              ) : (
-                                <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[#D7EFEB] to-[#BCE1DA] text-[#087C80] font-bold text-base flex items-center justify-center border border-[#BCE1DA] shrink-0">
-                                  {st.name.slice(0, 2).toUpperCase()}
-                                </div>
-                              )}
+                              <StartupAvatar
+                                name={st.name}
+                                logoUrl={st.logo_url}
+                                category={st.industry}
+                                size="lg"
+                                shape="rounded"
+                                className="!h-12 !w-12"
+                              />
                               <div className="flex-1 min-w-0">
                                 <Link
                                   to={`/startups/${st.slug}`}

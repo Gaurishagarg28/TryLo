@@ -115,7 +115,15 @@ class Startup(Base):
         nullable=True,
     )
     logo_url: Mapped[Optional[str]] = mapped_column(
-        sa.String(500),
+        sa.Text,
+        nullable=True,
+    )
+    logo_data: Mapped[Optional[bytes]] = mapped_column(
+        sa.LargeBinary,
+        nullable=True,
+    )
+    logo_content_type: Mapped[Optional[str]] = mapped_column(
+        sa.String(100),
         nullable=True,
     )
     city: Mapped[Optional[str]] = mapped_column(

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { resolveMediaUrl } from '../../api/client';
 
 export interface StartupAvatarProps {
   name: string;
@@ -78,16 +79,16 @@ export const StartupAvatar: React.FC<StartupAvatarProps> = ({
   className = '',
   shape = 'rounded',
 }) => {
-  const [imgError, setImgError] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const resolvedUrl = resolveMediaUrl(logoUrl);
   const initials = getStartupInitials(name);
   const palette = getMonogramPalette(name);
 
   const isUrlValid = Boolean(
-    logoUrl &&
-    logoUrl.trim() &&
-    !logoUrl.includes('phototourl.com') &&
-    !logoUrl.includes('example.com') &&
-    !imgError
+    resolvedUrl &&
+    !resolvedUrl.includes('phototourl.com') &&
+    !resolvedUrl.includes('example.com') &&
+    failedUrl !== resolvedUrl
   );
 
   const sizeClasses = {
@@ -111,10 +112,10 @@ export const StartupAvatar: React.FC<StartupAvatarProps> = ({
         className={`relative overflow-hidden bg-white border border-[#DCE7E3] shrink-0 flex items-center justify-center ${shapeClasses[shape]} ${sizeClasses[size]} ${className}`}
       >
         <img
-          src={logoUrl!}
+          src={resolvedUrl!}
           alt={`${name} logo`}
-          className="w-full h-full object-cover"
-          onError={() => setImgError(true)}
+          className="w-full h-full object-contain p-0.5"
+          onError={() => setFailedUrl(resolvedUrl)}
         />
       </div>
     );

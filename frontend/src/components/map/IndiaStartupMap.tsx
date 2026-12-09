@@ -51,13 +51,15 @@ export const IndiaStartupMap: React.FC = () => {
   const displayCards = selectedState
     ? realStartups.map((s) => {
         const trimmedLogo = s.logo_url?.trim() || '';
+        const lowerLogo = trimmedLogo.toLowerCase();
         const hasValidLogo = Boolean(
           trimmedLogo &&
-          (trimmedLogo.startsWith('http://') ||
-            trimmedLogo.startsWith('https://') ||
-            trimmedLogo.startsWith('/')) &&
-          !trimmedLogo.includes('phototourl.com') &&
-          !trimmedLogo.includes('example.com')
+          (lowerLogo.startsWith('http://') ||
+            lowerLogo.startsWith('https://') ||
+            lowerLogo.startsWith('/') ||
+            lowerLogo.startsWith('data:image/')) &&
+          !lowerLogo.includes('phototourl.com') &&
+          !lowerLogo.includes('example.com')
         );
         return {
           id: s.id,

@@ -155,6 +155,7 @@ def update_my_profile(
         profile.linkedin_url = validated.linkedin_url
         profile.startup_description = validated.startup_description
         profile.city = validated.city
+        profile.state = validated.state
         profile.country = validated.country
 
         db.commit()
