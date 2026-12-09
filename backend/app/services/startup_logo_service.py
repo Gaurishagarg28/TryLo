@@ -185,6 +185,7 @@ def ensure_startup_logo_schema(engine: Engine) -> None:
         inspector = sa.inspect(engine)
         startup_cols = {col["name"]: col for col in inspector.get_columns("startups")}
         profile_cols = {col["name"]: col for col in inspector.get_columns("founder_profiles")}
+        tester_profile_cols = {col["name"]: col for col in inspector.get_columns("tester_profiles")}
 
         dialect = engine.dialect.name
         with engine.begin() as conn:
@@ -199,6 +200,8 @@ def ensure_startup_logo_schema(engine: Engine) -> None:
                     conn.execute(sa.text("ALTER TABLE startups ALTER COLUMN logo_url TYPE TEXT"))
                 if "state" not in profile_cols:
                     conn.execute(sa.text("ALTER TABLE founder_profiles ADD COLUMN IF NOT EXISTS state VARCHAR(100)"))
+                if "state" not in tester_profile_cols:
+                    conn.execute(sa.text("ALTER TABLE tester_profiles ADD COLUMN IF NOT EXISTS state VARCHAR(100)"))
             else:
                 if "logo_data" not in startup_cols:
                     conn.execute(sa.text("ALTER TABLE startups ADD COLUMN logo_data BLOB"))
@@ -206,6 +209,8 @@ def ensure_startup_logo_schema(engine: Engine) -> None:
                     conn.execute(sa.text("ALTER TABLE startups ADD COLUMN logo_content_type VARCHAR(100)"))
                 if "state" not in profile_cols:
                     conn.execute(sa.text("ALTER TABLE founder_profiles ADD COLUMN state VARCHAR(100)"))
+                if "state" not in tester_profile_cols:
+                    conn.execute(sa.text("ALTER TABLE tester_profiles ADD COLUMN state VARCHAR(100)"))
     except Exception as exc:
         logger.warning("Could not synchronize startup logo schema columns: %s", exc)
 
