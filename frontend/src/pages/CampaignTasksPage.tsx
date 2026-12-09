@@ -33,9 +33,11 @@ export const CampaignTasksPage: React.FC = () => {
     refetch: fetchAccess,
   } = useCampaignAccess(campaignId, isAccessModalOpen);
 
-  // Note expansion per task
+  // Note expansion, per-task saving state, and error feedback
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
   const [editingNotes, setEditingNotes] = useState<Record<string, string>>({});
+  const [savingTasks, setSavingTasks] = useState<Record<string, boolean>>({});
+  const [taskErrors, setTaskErrors] = useState<Record<string, string>>({});
   const [filterStatus, setFilterStatus] = useState<'all' | 'not_started' | 'in_progress' | 'completed' | 'overdue'>('all');
 
   const handleOpenAccess = () => {
@@ -46,7 +48,10 @@ export const CampaignTasksPage: React.FC = () => {
   };
 
   const handleStatusChange = async (taskId: string, newStatus: TaskProgressStatus) => {
-    const note = editingNotes[taskId] ?? data?.tasks.find((t) => t.id === taskId)?.completion_note ?? '';
+    const existingTask = data?.tasks.find((t) => t.id === taskId);
+    const note = editingNotes[taskId] ?? existingTask?.completion_note ?? '';
+    setTaskErrors((prev) => ({ ...prev, [taskId]: '' }));
+    setSavingTasks((prev) => ({ ...prev, [taskId]: true }));
     try {
       await updateProgressMutation.mutateAsync({
         taskId,
@@ -56,24 +61,47 @@ export const CampaignTasksPage: React.FC = () => {
         },
       });
     } catch (err) {
-      console.error('Failed to update task progress:', err);
+      const msg = err instanceof Error ? err.message : 'Failed to update task status. Please try again.';
+      setTaskErrors((prev) => ({ ...prev, [taskId]: msg }));
+    } finally {
+      setSavingTasks((prev) => ({ ...prev, [taskId]: false }));
     }
   };
 
   const handleSaveNote = async (taskId: string, currentStatus: TaskProgressStatus) => {
-    const note = editingNotes[taskId] ?? '';
+    const existingTask = data?.tasks.find((t) => t.id === taskId);
+    const rawNote = editingNotes[taskId] !== undefined
+      ? editingNotes[taskId]
+      : (existingTask?.completion_note ?? '');
+    const trimmed = rawNote.trim();
+
+    if (trimmed.length > 10000) {
+      setTaskErrors((prev) => ({
+        ...prev,
+        [taskId]: 'Note cannot exceed 10,000 characters.',
+      }));
+      return;
+    }
+
+    setTaskErrors((prev) => ({ ...prev, [taskId]: '' }));
+    setSavingTasks((prev) => ({ ...prev, [taskId]: true }));
+    // Optimistic cache updates the UI immediately; collapse editor smoothly and re-open only on failure
+    setExpandedNotes((prev) => ({ ...prev, [taskId]: false }));
     try {
       await updateProgressMutation.mutateAsync({
         taskId,
         payload: {
           status: currentStatus,
-          completion_note: note.trim() ? note.trim() : null,
+          completion_note: trimmed ? trimmed : null,
         },
       });
-      // Collapse note editor on save
-      setExpandedNotes((prev) => ({ ...prev, [taskId]: false }));
     } catch (err) {
-      console.error('Failed to save completion note:', err);
+      const msg = err instanceof Error ? err.message : 'Failed to save note. Please try again.';
+      setTaskErrors((prev) => ({ ...prev, [taskId]: msg }));
+      setEditingNotes((prev) => ({ ...prev, [taskId]: rawNote }));
+      setExpandedNotes((prev) => ({ ...prev, [taskId]: true }));
+    } finally {
+      setSavingTasks((prev) => ({ ...prev, [taskId]: false }));
     }
   };
 
@@ -345,6 +373,8 @@ export const CampaignTasksPage: React.FC = () => {
               <div className="space-y-4">
                 {filteredTasks.map((task) => {
                   const isNoteOpen = expandedNotes[task.id] ?? false;
+                  const isSavingThisTask = Boolean(savingTasks[task.id]);
+                  const taskError = taskErrors[task.id];
                   const currentNoteValue =
                     editingNotes[task.id] !== undefined
                       ? editingNotes[task.id]
@@ -430,8 +460,8 @@ export const CampaignTasksPage: React.FC = () => {
                           <div className="inline-flex rounded-full bg-[#EFEFE5] p-1 border border-[#DCE7E3] text-xs">
                             <button
                               onClick={() => handleStatusChange(task.id, 'not_started')}
-                              disabled={updateProgressMutation.isPending}
-                              className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+                              disabled={isSavingThisTask}
+                              className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer disabled:opacity-60 ${
                                 task.status === 'not_started'
                                   ? 'bg-white text-[#102A35] shadow-xs'
                                   : 'text-[#52656B] hover:text-[#102A35]'
@@ -442,8 +472,8 @@ export const CampaignTasksPage: React.FC = () => {
                             </button>
                             <button
                               onClick={() => handleStatusChange(task.id, 'in_progress')}
-                              disabled={updateProgressMutation.isPending}
-                              className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+                              disabled={isSavingThisTask}
+                              className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer disabled:opacity-60 ${
                                 task.status === 'in_progress'
                                   ? 'bg-[#FEF3C7] text-[#9A4200] shadow-xs'
                                   : 'text-[#52656B] hover:text-[#102A35]'
@@ -454,8 +484,8 @@ export const CampaignTasksPage: React.FC = () => {
                             </button>
                             <button
                               onClick={() => handleStatusChange(task.id, 'completed')}
-                              disabled={updateProgressMutation.isPending}
-                              className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+                              disabled={isSavingThisTask}
+                              className={`px-3 py-1 rounded-full font-medium transition-colors cursor-pointer disabled:opacity-60 ${
                                 task.status === 'completed'
                                   ? 'bg-[#E6F7F0] text-[#0E7C57] shadow-xs'
                                   : 'text-[#52656B] hover:text-[#102A35]'
@@ -466,19 +496,31 @@ export const CampaignTasksPage: React.FC = () => {
                             </button>
                           </div>
 
-                          {/* Completed Timestamp */}
-                          {task.completed_at && (
+                          {/* Completed Timestamp / Syncing Indicator */}
+                          {isSavingThisTask ? (
+                            <span className="text-[10px] text-[#087C80] font-semibold flex items-center gap-1">
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                              Saving changes...
+                            </span>
+                          ) : task.completed_at ? (
                             <span className="text-[10px] text-[#0E7C57] font-medium flex items-center gap-1">
                               <CheckCircle2 className="h-3 w-3 text-[#0E7C57]" />
                               Completed {new Date(task.completed_at).toLocaleDateString()}
                             </span>
-                          )}
+                          ) : null}
 
                           {/* Toggle Note / Add Note button */}
                           <button
-                            onClick={() =>
-                              setExpandedNotes((prev) => ({ ...prev, [task.id]: !isNoteOpen }))
-                            }
+                            onClick={() => {
+                              const nextOpen = !isNoteOpen;
+                              if (nextOpen && editingNotes[task.id] === undefined) {
+                                setEditingNotes((prev) => ({
+                                  ...prev,
+                                  [task.id]: task.completion_note || '',
+                                }));
+                              }
+                              setExpandedNotes((prev) => ({ ...prev, [task.id]: nextOpen }));
+                            }}
                             className="text-[11px] text-[#07545A] hover:text-[#087C80] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                           >
                             <span>{task.completion_note ? 'Edit Note' : '+ Add Note'}</span>
@@ -487,34 +529,45 @@ export const CampaignTasksPage: React.FC = () => {
                         </div>
                       </div>
 
+                      {taskError && (
+                        <div className="mt-3 p-3 rounded-2xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-center gap-2">
+                          <AlertCircle className="h-4 w-4 shrink-0" />
+                          <span>{taskError}</span>
+                        </div>
+                      )}
+
                       {/* Expandable Note Editor */}
                       {isNoteOpen && (
                         <div className="mt-4 pt-4 border-t border-[#DCE7E3] space-y-2">
                           <label className="text-xs font-semibold text-[#102A35] block">
-                            Observation or Task Note (optional):
+                            Observation or Task Note:
                           </label>
                           <textarea
-                            rows={2}
+                            rows={3}
                             value={currentNoteValue}
-                            onChange={(e) =>
-                              setEditingNotes((prev) => ({ ...prev, [task.id]: e.target.value }))
-                            }
+                            onChange={(e) => {
+                              if (taskError) setTaskErrors((prev) => ({ ...prev, [task.id]: '' }));
+                              setEditingNotes((prev) => ({ ...prev, [task.id]: e.target.value }));
+                            }}
                             placeholder="Add any specific details, quirks, or notes about this step..."
                             className="w-full text-xs p-3 bg-white border border-[#DCE7E3] rounded-xl text-[#102A35] placeholder-[#52656B]/60 focus:outline-none focus:border-[#087C80]"
                           />
                           <div className="flex justify-end gap-2 pt-1">
                             <button
-                              onClick={() => setExpandedNotes((prev) => ({ ...prev, [task.id]: false }))}
-                              className="text-xs px-3 py-1.5 rounded-full text-[#52656B] hover:text-[#102A35] hover:bg-[#EFEFE5] transition-colors"
+                              onClick={() => {
+                                setTaskErrors((prev) => ({ ...prev, [task.id]: '' }));
+                                setExpandedNotes((prev) => ({ ...prev, [task.id]: false }));
+                              }}
+                              className="text-xs px-3 py-1.5 rounded-full text-[#52656B] hover:text-[#102A35] hover:bg-[#EFEFE5] transition-colors cursor-pointer"
                             >
                               Cancel
                             </button>
                             <button
                               onClick={() => handleSaveNote(task.id, task.status)}
-                              disabled={updateProgressMutation.isPending}
-                              className="text-xs px-4 py-1.5 rounded-full bg-[#07545A] hover:bg-[#087C80] text-white font-semibold shadow-xs transition-colors cursor-pointer"
+                              disabled={isSavingThisTask}
+                              className="inline-flex items-center gap-1.5 text-xs px-4 py-1.5 rounded-full bg-[#07545A] hover:bg-[#087C80] disabled:opacity-60 text-white font-semibold shadow-xs transition-colors cursor-pointer"
                             >
-                              Save Note
+                              {isSavingThisTask ? 'Saving...' : 'Save Note'}
                             </button>
                           </div>
                         </div>

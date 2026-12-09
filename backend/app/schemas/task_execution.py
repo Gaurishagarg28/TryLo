@@ -64,7 +64,7 @@ class CampaignTasksResponse(BaseModel):
 class TaskProgressUpdateRequest(BaseModel):
     """Payload for updating a tester's task progress."""
     status: str
-    completion_note: Optional[str] = Field(None, max_length=1000)
+    completion_note: Optional[str] = Field(None, max_length=10000)
     proof_url: Optional[str] = Field(None, max_length=500)
 
     @field_validator("status")
