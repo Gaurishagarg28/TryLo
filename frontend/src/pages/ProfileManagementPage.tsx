@@ -475,7 +475,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[#102A35]">
-                  Startup / Product Name <span className="text-[#B91C1C]">*</span>
+                  Startup / Product Name <span className="text-[#087C80]">*</span>
                 </label>
                 <input
                   type="text"
@@ -614,7 +614,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
               {/* Bio */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[#102A35]">
-                  Short Bio <span className="text-[#B91C1C]">*</span>
+                  Short Bio <span className="text-[#087C80]">*</span>
                 </label>
                 <textarea
                   rows={4}
@@ -650,7 +650,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
               {/* Skills */}
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-[#102A35]">
-                  Testing Skills <span className="text-[#B91C1C]">*</span>
+                  Testing Skills <span className="text-[#087C80]">*</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {SUGGESTED_SKILLS.map((skill) => {
@@ -678,7 +678,7 @@ const ProfileManagementContent: React.FC<ProfileManagementContentProps> = ({ pro
               {/* Interests */}
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-[#102A35]">
-                  Product Categories <span className="text-[#B91C1C]">*</span>
+                  Product Categories <span className="text-[#087C80]">*</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {SUGGESTED_INTERESTS.map((interest) => {

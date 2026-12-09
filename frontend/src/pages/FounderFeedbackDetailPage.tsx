@@ -1166,7 +1166,7 @@ export const FounderFeedbackDetailPage: React.FC = () => {
               <form onSubmit={handleEndorseTester} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#102A35] block">
-                    Skill to Endorse <span className="text-[#B91C1C]">*</span>
+                    Skill to Endorse <span className="text-[#087C80]">*</span>
                   </label>
                   <select
                     value={endorseSkill}

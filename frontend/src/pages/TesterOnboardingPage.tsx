@@ -267,7 +267,7 @@ const TesterOnboardingWizard: React.FC<TesterOnboardingWizardProps> = ({ initial
               {/* Bio (Required) */}
               <div className="space-y-1.5">
                 <label htmlFor="testerBio" className="block text-xs font-semibold text-[#102A35]">
-                  Short Bio / Introduction <span className="text-[#B91C1C]">*</span>
+                  Short Bio / Introduction <span className="text-[#087C80]">*</span>
                 </label>
                 <textarea
                   id="testerBio"
@@ -332,7 +332,7 @@ const TesterOnboardingWizard: React.FC<TesterOnboardingWizardProps> = ({ initial
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-semibold text-[#102A35]">
-                    Your Skills <span className="text-[#B91C1C]">*</span>
+                    Your Skills <span className="text-[#087C80]">*</span>
                   </label>
                   <span className="text-[11px] font-medium text-[#087C80]">
                     {skills.length} selected
@@ -376,7 +376,7 @@ const TesterOnboardingWizard: React.FC<TesterOnboardingWizardProps> = ({ initial
               <div className="space-y-2.5 pt-3 border-t border-[#DCE7E3]">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-semibold text-[#102A35]">
-                    Product Categories of Interest <span className="text-[#B91C1C]">*</span>
+                    Product Categories of Interest <span className="text-[#087C80]">*</span>
                   </label>
                   <span className="text-[11px] font-medium text-[#087C80]">
                     {interests.length} selected

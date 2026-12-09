@@ -87,6 +87,8 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
   const [searchParams, setSearchParams] = useSearchParams();
   const isEditing = !!initialCampaign;
   const campaignId = initialCampaign?.id;
+  const [createdDraftId, setCreatedDraftId] = useState<string | undefined>(campaignId);
+  const activeCampaignId = campaignId || createdDraftId;
   const initialMode = !isEditing && searchParams.get('mode') === 'ai' ? 'ai' : 'manual';
   const [creationMode, setCreationMode] = useState<'manual' | 'ai'>(initialMode);
 
@@ -197,8 +199,8 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
 
   // Mutations
   const createMutation = useCreateCampaign(selectedStartupId || undefined);
-  const updateMutation = useUpdateCampaign(campaignId || undefined);
-  const publishMutation = usePublishCampaign(campaignId || undefined);
+  const updateMutation = useUpdateCampaign(activeCampaignId);
+  const publishMutation = usePublishCampaign(activeCampaignId);
 
   const selectedStartup = myStartups.find((s) => s.id === selectedStartupId);
 
@@ -434,11 +436,12 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
     setIsSubmitting(true);
     try {
       const payload = buildPayload();
-      if (isEditing && campaignId) {
+      if (activeCampaignId) {
         await updateMutation.mutateAsync(payload as CampaignUpdatePayload);
-        navigate(`/founder/campaigns/${campaignId}`);
+        navigate(`/founder/campaigns/${activeCampaignId}`);
       } else {
         const created = await createMutation.mutateAsync(payload);
+        setCreatedDraftId(created.id);
         navigate(`/founder/campaigns/${created.id}`);
       }
     } catch (err: unknown) {
@@ -479,31 +482,34 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
       setStep(2);
       return;
     }
-
-    if (
-      !window.confirm(
-        `Are you ready to publish "${title}"? This campaign will be immediately visible for beta tester applications.`
-      )
-    ) {
+    if (rewardType === 'monetary' && (!rewardAmount || Number(rewardAmount) <= 0)) {
+      setErrorMsg('Please enter a positive monetary reward amount before publishing.');
+      setStep(4);
+      return;
+    }
+    if (rewardType === 'perk' && !rewardDescription.trim()) {
+      setErrorMsg('Please describe the perk reward before publishing.');
+      setStep(4);
       return;
     }
 
     setIsPublishing(true);
     try {
       const payload = buildPayload();
-      let targetId = campaignId;
+      let targetId = activeCampaignId;
 
-      // 1. First save all latest draft changes
-      if (isEditing && targetId) {
+      // 1. First save or create the campaign
+      if (targetId) {
         await updateMutation.mutateAsync(payload as CampaignUpdatePayload);
       } else {
         const created = await createMutation.mutateAsync(payload);
         targetId = created.id;
+        setCreatedDraftId(targetId);
       }
 
-      // 2. Publish campaign
+      // 2. Immediately publish in one go
       if (targetId) {
-        await publishMutation.mutateAsync();
+        await publishMutation.mutateAsync(targetId);
         navigate(`/founder/campaigns/${targetId}`);
       }
     } catch (err: unknown) {
@@ -701,8 +707,8 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
         </div>
 
         {/* Wizard Step Progress Bar */}
-        <div className="rounded-3xl bg-white border border-[#DCE7E3] p-4 shadow-xs">
-          <div className="grid grid-cols-5 gap-2 text-center text-xs">
+        <div className="rounded-3xl bg-white border border-[#DCE7E3] p-3 sm:p-4 shadow-xs overflow-x-auto">
+          <div className="grid grid-cols-5 gap-1 sm:gap-2 text-center text-xs min-w-[320px]">
             {[
               { num: 1, label: 'Overview' },
               { num: 2, label: 'Tasks & Access' },
@@ -714,7 +720,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                 key={s.num}
                 type="button"
                 onClick={() => setStep(s.num)}
-                className={`p-2 rounded-2xl transition-all flex flex-col items-center justify-center space-y-1 ${
+                className={`p-1.5 sm:p-2 rounded-2xl transition-all flex flex-col items-center justify-center space-y-1 min-w-0 ${
                   step === s.num
                     ? 'bg-[#D7EFEB] text-[#07545A] font-bold border border-[#BCE1DA]'
                     : step > s.num
@@ -723,7 +729,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                 }`}
               >
                 <div
-                  className={`h-6 w-6 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                  className={`h-6 w-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
                     step === s.num
                       ? 'bg-[#087C80] text-white shadow-xs'
                       : step > s.num
@@ -733,7 +739,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                 >
                   {step > s.num ? <Check className="h-3.5 w-3.5" /> : s.num}
                 </div>
-                <span className="truncate max-w-full text-[11px] sm:text-xs">{s.label}</span>
+                <span className="truncate max-w-full text-[10px] sm:text-xs">{s.label}</span>
               </button>
             ))}
           </div>
@@ -776,7 +782,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               {/* Campaign Title */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[#102A35] uppercase tracking-wider">
-                  Campaign Title <span className="text-[#B91C1C]">*</span>
+                  Campaign Title <span className="text-[#087C80]">*</span>
                 </label>
                 <input
                   type="text"
@@ -883,32 +889,32 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                 {tasks.map((task, idx) => (
                   <div
                     key={task.id || idx}
-                    className="p-4 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] flex items-start justify-between gap-3"
+                    className="p-4 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                   >
-                    <div className="space-y-1 flex-1">
-                      <div className="flex items-center space-x-2">
+                    <div className="space-y-1 flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="h-5 w-5 rounded-full bg-[#D7EFEB] text-[#07545A] text-xs font-bold flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
-                        <span className="text-xs sm:text-sm font-semibold text-[#102A35]">{task.title}</span>
+                        <span className="text-xs sm:text-sm font-semibold text-[#102A35] break-words">{task.title}</span>
                         {task.is_required && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
                             Required
                           </span>
                         )}
                       </div>
                       {task.description && (
-                        <p className="text-xs text-[#52656B] pl-7">{task.description}</p>
+                        <p className="text-xs text-[#52656B] pl-7 break-words">{task.description}</p>
                       )}
                     </div>
 
-                    <div className="flex items-center space-x-2 shrink-0">
+                    <div className="flex items-center space-x-2 shrink-0 self-end sm:self-start">
                       <button
                         type="button"
                         onClick={() => handleToggleTaskRequired(idx)}
-                        className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors ${
+                        className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
                           task.is_required
-                            ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
+                            ? 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
                             : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
                         }`}
                       >
@@ -974,14 +980,14 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                 {screeningQuestions.map((q, idx) => (
                   <div
                     key={q.id || idx}
-                    className="p-4 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] flex items-start justify-between gap-3"
+                    className="p-4 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                   >
-                    <div className="space-y-1 flex-1">
-                      <div className="flex items-center space-x-2">
+                    <div className="space-y-1 flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="h-5 w-5 rounded-full bg-[#D7EFEB] text-[#07545A] text-xs font-bold flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
-                        <span className="text-xs sm:text-sm font-semibold text-[#102A35]">{q.prompt}</span>
+                        <span className="text-xs sm:text-sm font-semibold text-[#102A35] break-words">{q.prompt}</span>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EFEFE5] text-[#102A35] border border-[#DCE7E3]">
                           {q.question_type === 'text'
                             ? 'Short Text'
@@ -990,7 +996,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                             : 'Yes / No'}
                         </span>
                         {q.is_required && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
                             Required
                           </span>
                         )}
@@ -1010,13 +1016,13 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                       )}
                     </div>
 
-                    <div className="flex items-center space-x-2 shrink-0">
+                    <div className="flex items-center space-x-2 shrink-0 self-end sm:self-start">
                       <button
                         type="button"
                         onClick={() => handleToggleQuestionRequired(q.id)}
-                        className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors ${
+                        className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
                           q.is_required
-                            ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
+                            ? 'bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA]'
                             : 'bg-white text-[#52656B] border-[#DCE7E3] hover:text-[#102A35]'
                         }`}
                       >
@@ -1390,7 +1396,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               {/* Reward Type Selection */}
               <div className="space-y-2 pt-3 border-t border-[#DCE7E3]">
                 <label className="block text-xs font-semibold text-[#102A35] uppercase tracking-wider">
-                  Testing Reward Model <span className="text-[#B91C1C]">*</span>
+                  Testing Reward Model <span className="text-[#087C80]">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <button
@@ -1552,36 +1558,42 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               </div>
 
               {/* Review Summary Card */}
-              <div className="p-6 rounded-3xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#DCE7E3]">
-                  <div>
-                    <div className="flex items-center space-x-2 text-xs text-[#52656B] pb-1">
-                      <Building2 className="h-3.5 w-3.5 text-[#087C80]" />
+              <div className="p-4 sm:p-6 rounded-3xl bg-[#F6F5ED] border border-[#DCE7E3] space-y-5 overflow-hidden">
+                <div className="space-y-3 pb-4 border-b border-[#DCE7E3]">
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#52656B]">
+                      <Building2 className="h-3.5 w-3.5 text-[#087C80] shrink-0" />
                       <span className="font-medium text-[#102A35]">{selectedStartup?.name || 'Selected Startup'}</span>
                       <span>&bull;</span>
                       <span>{productType}</span>
                     </div>
-                    <h3 className="text-xl font-bold text-[#102A35]">{title || 'Untitled Campaign'}</h3>
-                    {summary && <p className="text-xs text-[#52656B] mt-1">{summary}</p>}
+                    <h3 className="text-lg sm:text-xl font-bold text-[#102A35] break-words">
+                      {title || 'Untitled Campaign'}
+                    </h3>
+                    {summary && (
+                      <p className="text-xs sm:text-sm text-[#52656B] leading-relaxed break-words">
+                        {summary}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="shrink-0">
+                  <div className="flex flex-wrap items-start gap-2">
                     {rewardType === 'monetary' && (
-                      <span className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]">
-                        <Coins className="h-3.5 w-3.5 text-[#0E7C57]" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E6F7F0] text-[#0E7C57] border border-[#B6EDD5]">
+                        <Coins className="h-3.5 w-3.5 text-[#0E7C57] shrink-0" />
                         <span>
                           {rewardCurrency} {rewardAmount}
                         </span>
                       </span>
                     )}
                     {rewardType === 'perk' && (
-                      <span className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
-                        <Gift className="h-3.5 w-3.5 text-[#087C80]" />
-                        <span>{rewardDescription || 'Perk Reward'}</span>
-                      </span>
+                      <div className="inline-flex items-start gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA] max-w-full leading-relaxed">
+                        <Gift className="h-3.5 w-3.5 text-[#087C80] shrink-0 mt-0.5" />
+                        <span className="break-words">{rewardDescription || 'Perk Reward'}</span>
+                      </div>
                     )}
                     {rewardType === 'unpaid' && (
-                      <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#EFEFE5] text-[#52656B] border border-[#DCE7E3]">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#EFEFE5] text-[#52656B] border border-[#DCE7E3]">
                         <span>Unpaid Testing</span>
                       </span>
                     )}
@@ -1597,13 +1609,13 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
                     {tasks.map((t, idx) => (
                       <div
                         key={t.id || idx}
-                        className="p-3 rounded-xl bg-white border border-[#DCE7E3] text-xs flex items-center justify-between"
+                        className="p-3 rounded-xl bg-white border border-[#DCE7E3] text-xs flex flex-wrap items-center justify-between gap-2"
                       >
-                        <span className="font-semibold text-[#102A35]">
+                        <span className="font-semibold text-[#102A35] min-w-0 break-words flex-1">
                           {idx + 1}. {t.title}
                         </span>
                         {t.is_required && (
-                          <span className="text-[10px] text-[#B91C1C] font-semibold bg-[#FEE2E2] px-2 py-0.5 rounded-full border border-[#FECACA]">
+                          <span className="text-[10px] text-[#07545A] font-semibold bg-[#D7EFEB] px-2.5 py-0.5 rounded-full border border-[#BCE1DA] shrink-0">
                             Required
                           </span>
                         )}
@@ -1783,7 +1795,7 @@ const CampaignWizardForm: React.FC<CampaignWizardFormProps> = ({
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-[#102A35]">
-                    Product Pitch / Testing Focus <span className="text-[#B91C1C]">*</span>
+                    Product Pitch / Testing Focus <span className="text-[#087C80]">*</span>
                   </label>
                   <textarea
                     rows={3}

@@ -146,13 +146,13 @@ export const PublicCampaignPage: React.FC = () => {
                 </div>
               )}
               {campaign.reward_type === 'perk' && (
-                <div className="p-4 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] max-w-xs sm:max-w-sm text-left sm:text-center space-y-1 shadow-xs">
+                <div className="p-4 rounded-2xl bg-[#D7EFEB] border border-[#BCE1DA] w-full sm:w-auto max-w-full sm:max-w-sm text-left sm:text-center space-y-1 shadow-xs">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-[#07545A] block">
                     Perks
                   </span>
                   <div className="text-xs font-bold text-[#07545A] flex items-start sm:justify-center gap-1.5 leading-relaxed">
                     <Gift className="h-3.5 w-3.5 text-[#087C80] shrink-0 mt-0.5" />
-                    <span>{campaign.reward_description || 'Exclusive Perk'}</span>
+                    <span className="break-words">{campaign.reward_description || 'Exclusive Perk'}</span>
                   </div>
                 </div>
               )}
@@ -166,7 +166,7 @@ export const PublicCampaignPage: React.FC = () => {
           </div>
 
           {/* Startup Byline */}
-          <div className="flex items-center space-x-3 pt-4 border-t border-[#DCE7E3] text-xs relative z-10">
+          <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#DCE7E3] text-xs relative z-10">
             <div className="h-9 w-9 rounded-xl bg-[#D7EFEB] border border-[#BCE1DA] flex items-center justify-center text-[#07545A] shrink-0">
               {campaign.startup_logo_url ? (
                 <img
@@ -234,17 +234,17 @@ export const PublicCampaignPage: React.FC = () => {
                   <span className="h-6 w-6 rounded-full bg-[#D7EFEB] text-[#07545A] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
-                  <div className="space-y-1">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-xs sm:text-sm font-bold text-[#102A35]">{task.title}</span>
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-[#102A35] break-words">{task.title}</span>
                       {task.is_required && (
-                        <span className="text-[10px] font-semibold text-[#B91C1C] bg-[#FEE2E2] px-2 py-0.5 rounded-full border border-[#FECACA]">
+                        <span className="text-[10px] font-semibold text-[#07545A] bg-[#D7EFEB] px-2.5 py-0.5 rounded-full border border-[#BCE1DA]">
                           Required
                         </span>
                       )}
                     </div>
                     {task.description && (
-                      <p className="text-xs text-[#52656B] leading-relaxed">{task.description}</p>
+                      <p className="text-xs text-[#52656B] leading-relaxed break-words">{task.description}</p>
                     )}
                   </div>
                 </div>
@@ -564,7 +564,7 @@ const TesterApplicationSection: React.FC<TesterApplicationSectionProps> = ({ cam
                   <label className="text-xs sm:text-sm font-semibold text-[#102A35] flex items-center space-x-1.5">
                     <span className="text-[#07545A]">Q{idx + 1}.</span>
                     <span>{q.prompt}</span>
-                    {q.is_required && <span className="text-[#B91C1C] font-bold">*</span>}
+                    {q.is_required && <span className="text-[#087C80] font-bold">*</span>}
                   </label>
                   <span className="text-[10px] text-[#52656B] font-medium">
                     {q.is_required ? 'Required' : 'Optional'}

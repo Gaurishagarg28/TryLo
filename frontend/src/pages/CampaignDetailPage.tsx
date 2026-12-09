@@ -398,16 +398,16 @@ export const CampaignDetailPage: React.FC = () => {
 
           {/* Product URL */}
           {campaign.product_url && (
-            <div className="text-xs pt-2 flex items-center space-x-2">
+            <div className="text-xs pt-2 flex flex-wrap items-center gap-2">
               <span className="text-[#52656B]">Product Link:</span>
               <a
                 href={campaign.product_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#087C80] hover:text-[#07545A] font-semibold inline-flex items-center space-x-1"
+                className="text-[#087C80] hover:text-[#07545A] font-semibold inline-flex items-center space-x-1 break-all"
               >
                 <span>{campaign.product_url}</span>
-                <ExternalLink className="h-3 w-3" />
+                <ExternalLink className="h-3 w-3 shrink-0" />
               </a>
             </div>
           )}
@@ -432,22 +432,22 @@ export const CampaignDetailPage: React.FC = () => {
                   key={task.id || idx}
                   className="p-4 rounded-2xl bg-[#F6F5ED] border border-[#DCE7E3] flex items-start justify-between gap-3"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center space-x-2">
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="h-5 w-5 rounded-full bg-[#D7EFEB] text-[#07545A] text-xs font-bold flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
-                      <span className="text-xs sm:text-sm font-semibold text-[#102A35]">
+                      <span className="text-xs sm:text-sm font-semibold text-[#102A35] break-words">
                         {task.title}
                       </span>
                       {task.is_required && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#D7EFEB] text-[#07545A] border border-[#BCE1DA]">
                           Required
                         </span>
                       )}
                     </div>
                     {task.description && (
-                      <p className="text-xs text-[#52656B] pl-7">{task.description}</p>
+                      <p className="text-xs text-[#52656B] pl-7 break-words">{task.description}</p>
                     )}
                   </div>
                 </div>
@@ -562,16 +562,16 @@ export const CampaignDetailPage: React.FC = () => {
               )}
 
               {campaign.reward_type === 'perk' && campaign.reward_description && (
-                <div>
+                <div className="min-w-0">
                   <span className="text-[#52656B] block">Perk Details:</span>
-                  <span className="text-[#087C80] font-semibold">{campaign.reward_description}</span>
+                  <span className="text-[#087C80] font-semibold break-words block">{campaign.reward_description}</span>
                 </div>
               )}
 
               {campaign.reward_eligibility && (
-                <div className="pt-2 border-t border-[#DCE7E3]">
+                <div className="pt-2 border-t border-[#DCE7E3] min-w-0">
                   <span className="text-[#52656B] block">Fulfillment Criteria:</span>
-                  <p className="text-[#102A35] mt-0.5">{campaign.reward_eligibility}</p>
+                  <p className="text-[#102A35] mt-0.5 break-words">{campaign.reward_eligibility}</p>
                 </div>
               )}
             </div>

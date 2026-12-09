@@ -418,11 +418,11 @@ export const StartupCampaignListPage: React.FC = () => {
                 className="rounded-3xl bg-white border border-[#DCE7E3] hover:border-[#087C80]/50 p-6 space-y-4 transition-all shadow-xs hover:shadow-sm"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="space-y-1">
+                  <div className="space-y-1 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         to={`/founder/campaigns/${campaign.id}`}
-                        className="text-base sm:text-lg font-bold text-[#102A35] hover:text-[#087C80] transition-colors"
+                        className="text-base sm:text-lg font-bold text-[#102A35] hover:text-[#087C80] transition-colors break-words"
                       >
                         {campaign.title}
                       </Link>
@@ -434,12 +434,12 @@ export const StartupCampaignListPage: React.FC = () => {
                       )}
                     </div>
 
-                    <p className="text-xs font-mono text-[#52656B]">
+                    <p className="text-xs font-mono text-[#52656B] break-all">
                       slug: {campaign.slug}
                     </p>
 
                     {campaign.summary && (
-                      <p className="text-xs sm:text-sm text-[#52656B] line-clamp-2 pt-0.5">
+                      <p className="text-xs sm:text-sm text-[#52656B] line-clamp-2 pt-0.5 break-words">
                         {campaign.summary}
                       </p>
                     )}
@@ -494,8 +494,8 @@ export const StartupCampaignListPage: React.FC = () => {
                 </div>
 
                 {/* Action Buttons Row */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#DCE7E3]">
-                  <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#DCE7E3]">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Link
                       to={`/founder/campaigns/${campaign.id}`}
                       className="inline-flex items-center space-x-1 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#DCE7E3] hover:bg-[#F6F5ED] text-[#102A35] transition-colors"

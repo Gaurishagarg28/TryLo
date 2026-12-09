@@ -331,7 +331,7 @@ export const FounderWorkspace: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between pt-2.5 border-t border-[#DCE7E3] text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#DCE7E3] text-xs">
                       <span className="text-[11px] text-[#52656B] font-medium">
                         {campaign.reward_type === 'monetary' && campaign.reward_amount
                           ? `${campaign.reward_currency || 'INR'} ${campaign.reward_amount}`
@@ -340,7 +340,7 @@ export const FounderWorkspace: React.FC = () => {
                           : 'Community Beta'}
                       </span>
 
-                      <div className="flex items-center space-x-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Link
                           to={`/founder/campaigns/${campaign.id}/applications`}
                           className="px-2.5 py-1 rounded-md text-[11px] font-medium text-[#102A35] hover:bg-[#EFEFE5] bg-[#F6F5ED] border border-[#DCE7E3] transition-colors"

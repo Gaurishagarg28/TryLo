@@ -158,7 +158,7 @@ export const StartupCreatePage: React.FC = () => {
             {/* Startup Name */}
             <div className="space-y-1.5">
               <label htmlFor="startup-name" className="block text-xs font-semibold text-[#102A35]">
-                Startup Name <span className="text-[#B91C1C]">*</span>
+                Startup Name <span className="text-[#087C80]">*</span>
               </label>
               <div className="relative">
                 <Building2 className="absolute left-3.5 top-3 h-4 w-4 text-[#087C80]" />

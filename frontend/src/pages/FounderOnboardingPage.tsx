@@ -193,7 +193,7 @@ const FounderOnboardingWizard: React.FC<FounderOnboardingWizardProps> = ({ initi
               {/* Startup Name (Required) */}
               <div className="space-y-1.5">
                 <label htmlFor="startupName" className="block text-xs font-semibold text-[#102A35]">
-                  Startup / Product Name <span className="text-[#B91C1C]">*</span>
+                  Startup / Product Name <span className="text-[#087C80]">*</span>
                 </label>
                 <input
                   id="startupName"
