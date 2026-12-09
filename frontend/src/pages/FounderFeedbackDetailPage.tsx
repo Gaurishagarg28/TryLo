@@ -705,12 +705,15 @@ export const FounderFeedbackDetailPage: React.FC = () => {
 
         {/* Video Reproduction Proof & Timestamped Annotation Theater */}
         {feedback.video_url && (
-          <TimestampedVideoPlayer
-            feedbackId={feedback.id}
-            videoUrl={feedback.video_url}
-            initialNotes={feedback.timestamped_notes || []}
-            isFounder={true}
-          />
+          <div id="video-proof" className="scroll-mt-24">
+            <TimestampedVideoPlayer
+              feedbackId={feedback.id}
+              videoUrl={feedback.video_url}
+              initialNotes={feedback.timestamped_notes || []}
+              isFounder={true}
+              fallbackDurationSeconds={feedback.video_duration_seconds}
+            />
+          </div>
         )}
 
         {/* Automated Bug Triaging & Root Cause Intelligence Card */}

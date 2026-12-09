@@ -258,6 +258,28 @@ def test_tester_pdf_resume_upload_and_serve(test_client: TestClient, db_session:
     (RESUMES_DIR / stored_name).unlink(missing_ok=True)
 
 
+def test_tester_resume_optional_url_omitted(test_client: TestClient, db_session: Session):
+    """Testers can save resume metadata & specializations when optional URLs are omitted."""
+    tester = create_user(db_session, "Optional Url Tester", f"opt_{uuid.uuid4().hex[:6]}@testers.io", "tester")
+    set_auth(test_client, tester)
+
+    res = test_client.put(
+        "/api/testers/me/resume",
+        json={
+            "resume_url": None,
+            "file_name": "Ananya_QA_CV.pdf",
+            "github_url": None,
+            "portfolio_url": None,
+            "specializations": ["Usability & UX Exploratory Testing"],
+        },
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["resume_url"] is None
+    assert data["file_name"] == "Ananya_QA_CV.pdf"
+    assert "Usability & UX Exploratory Testing" in data["specializations"]
+
+
 def test_tester_certifications(test_client: TestClient, db_session: Session):
     tester = create_user(db_session, "Carol QA", "carol@qa.org", "tester")
     set_auth(test_client, tester)

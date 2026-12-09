@@ -16,6 +16,7 @@ from app.db.session import get_db
 from app.models.user import User
 from app.models.startup import Startup
 from app.models.campaign import Campaign
+from app.models.feedback_video import FeedbackVideo
 from app.models.feedback import (
     FeedbackSubmission,
     FeedbackInternalNote,
@@ -960,48 +961,95 @@ def add_feedback_internal_note(
 VIDEOS_DIR = Path(__file__).resolve().parent.parent.parent / "uploads" / "videos"
 VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
 
+_VIDEO_MIME_BY_EXT = {
+    "webm": "video/webm",
+    "mp4": "video/mp4",
+    "mov": "video/quicktime",
+    "ogg": "video/ogg",
+}
+
+
+def _resolve_video_format_and_mime(content_type: str, filename_hint: str = "") -> tuple[str, str]:
+    ct = (content_type or "").split(";")[0].strip().lower()
+    hint = (filename_hint or "").lower()
+    if "mp4" in ct or hint.endswith(".mp4"):
+        return "mp4", "video/mp4"
+    if "quicktime" in ct or hint.endswith(".mov"):
+        return "mov", "video/quicktime"
+    if "ogg" in ct or hint.endswith(".ogg"):
+        return "ogg", "video/ogg"
+    return "webm", "video/webm"
+
 
 @router.post(
     "/api/feedback/upload-video",
     status_code=status.HTTP_201_CREATED,
-    summary="Upload in-browser screen recording video",
-    description="Accepts video binary stream from tester MediaRecorder and persists it securely.",
+    summary="Upload in-browser screen recording or attached bug video",
+    description="Accepts video binary stream or multipart file upload and persists it securely in PostgreSQL.",
 )
 async def upload_feedback_video(
     request: Request,
     current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     """
-    Saves an in-browser WebRTC / MediaRecorder screen recording.
-    Enforces a 100MB max payload limit and generates a collision-free filename.
+    Saves an in-browser WebRTC / MediaRecorder screen recording or uploaded video clip
+    directly into PostgreSQL (feedback_videos) so it persists across Render deployments.
     """
-    body = await request.body()
+    req_ct = request.headers.get("content-type", "video/webm")
+    filename_hint = ""
+    if "multipart/form-data" in req_ct.lower():
+        form = await request.form()
+        upload_file = form.get("file")
+        if upload_file is None or not hasattr(upload_file, "read"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No video file received in upload.",
+            )
+        body = await upload_file.read()
+        req_ct = getattr(upload_file, "content_type", None) or "video/webm"
+        filename_hint = getattr(upload_file, "filename", "") or ""
+    else:
+        body = await request.body()
+
     if not body:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="No video binary payload received.",
         )
 
-    # 100MB max limit
-    MAX_SIZE = 100 * 1024 * 1024
+    MAX_SIZE = 50 * 1024 * 1024  # 50 MB
     if len(body) > MAX_SIZE:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="Screen recording video exceeds maximum allowed size of 100MB.",
+            detail="Video exceeds maximum allowed size of 50MB.",
         )
 
-    content_type = request.headers.get("content-type", "video/webm")
-    ext = "mp4" if "mp4" in content_type else "webm"
+    ext, media_type = _resolve_video_format_and_mime(req_ct, filename_hint)
     filename = f"repro_{uuid.uuid4().hex}.{ext}"
-    target_path = VIDEOS_DIR / filename
 
-    with open(target_path, "wb") as f:
-        f.write(body)
+    # Persist in PostgreSQL so Render deploys never wipe tester video proof
+    db_video = FeedbackVideo(
+        filename=filename,
+        uploader_id=current_user.id,
+        content_type=media_type,
+        size_bytes=len(body),
+        data=body,
+    )
+    db.add(db_video)
+    db.commit()
+
+    # Best-effort local disk cache for fast local range serving
+    try:
+        (VIDEOS_DIR / filename).write_bytes(body)
+    except OSError:
+        pass
 
     logger.info(
-        "User %s uploaded screen recording [%s, %d bytes]",
+        "User %s uploaded feedback video [%s, %s, %d bytes]",
         current_user.id,
         filename,
+        media_type,
         len(body),
     )
 
@@ -1013,31 +1061,109 @@ async def upload_feedback_video(
     }
 
 
-@router.get(
+def _build_range_video_response(
+    raw_bytes: bytes,
+    media_type: str,
+    request: Request,
+) -> Response:
+    total = len(raw_bytes)
+    range_header = request.headers.get("range")
+    base_headers = {
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=86400",
+    }
+
+    if request.method == "HEAD":
+        return Response(
+            status_code=status.HTTP_200_OK,
+            media_type=media_type,
+            headers={**base_headers, "Content-Length": str(total)},
+        )
+
+    if range_header and range_header.strip().lower().startswith("bytes="):
+        spec = range_header.strip()[6:].split(",")[0].strip()
+        if "-" in spec:
+            start_str, end_str = spec.split("-", 1)
+            try:
+                if start_str == "":
+                    suffix_len = int(end_str)
+                    start = max(0, total - suffix_len)
+                    end = total - 1
+                else:
+                    start = int(start_str)
+                    end = int(end_str) if end_str else total - 1
+                if start < 0 or start >= total or end < start:
+                    raise HTTPException(
+                        status_code=status.HTTP_416_REQUESTED_RANGE_NOT_SATISFIABLE,
+                        headers={"Content-Range": f"bytes */{total}"},
+                    )
+                end = min(end, total - 1)
+                chunk = raw_bytes[start : end + 1]
+                return Response(
+                    content=chunk,
+                    status_code=status.HTTP_206_PARTIAL_CONTENT,
+                    media_type=media_type,
+                    headers={
+                        **base_headers,
+                        "Content-Range": f"bytes {start}-{end}/{total}",
+                        "Content-Length": str(len(chunk)),
+                    },
+                )
+            except ValueError:
+                pass
+
+    return Response(
+        content=raw_bytes,
+        status_code=status.HTTP_200_OK,
+        media_type=media_type,
+        headers={**base_headers, "Content-Length": str(total)},
+    )
+
+
+@router.api_route(
     "/api/feedback/videos/{filename}",
+    methods=["GET", "HEAD"],
     summary="Stream feedback screen recording video",
-    description="Serves recorded video files with HTTP byte-range seeking support.",
+    description="Serves recorded or uploaded video files from PostgreSQL or disk with HTTP 206 byte-range seeking.",
 )
-async def stream_feedback_video(filename: str):
+async def stream_feedback_video(
+    filename: str,
+    request: Request,
+    db: Session = Depends(get_db),
+):
     """
-    Streams screen recording video with Starlette FileResponse (supporting HTTP 206 Partial Content).
-    Prevents path traversal via strict regex validation.
+    Streams screen recording or attached video with HTTP 206 Partial Content seeking.
+    Reads from PostgreSQL feedback_videos (durable across deploys) with disk fallback.
     """
-    if not re.match(r"^repro_[a-f0-9]{32}\.(webm|mp4)$", filename):
+    if not re.match(r"^repro_[a-f0-9]{32}\.(webm|mp4|mov|ogg)$", filename):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid video filename format.",
         )
 
-    target_path = VIDEOS_DIR / filename
-    if not target_path.is_file():
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Video recording not found.",
+    ext = filename.rsplit(".", 1)[-1].lower()
+    default_mime = _VIDEO_MIME_BY_EXT.get(ext, "video/webm")
+
+    db_video = db.scalar(select(FeedbackVideo).where(FeedbackVideo.filename == filename))
+    if db_video is not None:
+        return _build_range_video_response(
+            raw_bytes=db_video.data,
+            media_type=db_video.content_type or default_mime,
+            request=request,
         )
 
-    media_type = "video/mp4" if filename.endswith(".mp4") else "video/webm"
-    return FileResponse(target_path, media_type=media_type)
+    target_path = VIDEOS_DIR / filename
+    if target_path.is_file():
+        return FileResponse(
+            target_path,
+            media_type=default_mime,
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Video recording not found.",
+    )
 
 
 @router.post(

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { resolveMediaUrl } from '../../api/client';
 import {
   Award,
   Star,
@@ -1080,7 +1081,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                         ✓ Uploaded: {fileName || 'resume.pdf'}
                       </span>
                       <a
-                        href={resumeUrl}
+                        href={resolveMediaUrl(resumeUrl) || resumeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[11px] font-bold text-[#07545A] underline shrink-0"
@@ -1134,7 +1135,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center text-xs">
                     <label className="font-semibold text-[#102A35]">
-                      LaTeX Source Code <span className="text-[#B91C1C]">*</span>
+                      LaTeX Source Code <span className="text-[#087C80]">*</span>
                     </label>
                     <span className="text-[11px] text-[#52656B] font-mono">
                       {latexSource.length} characters
@@ -1294,10 +1295,10 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                     Compiled Resume PDF Link (Optional)
                   </label>
                   <input
-                    type="url"
+                    type="text"
                     value={resumeUrl}
                     onChange={(e) => setResumeUrl(e.target.value)}
-                    placeholder="https://drive.google.com/... or /resume.pdf"
+                    placeholder="https://drive.google.com/... or leave blank if PDF uploaded above"
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-[#DCE7E3] bg-white focus:outline-none focus:border-[#087C80]"
                   />
                 </div>
@@ -1307,9 +1308,15 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 <div>
                   <label className="block text-xs font-semibold text-[#102A35] mb-1">GitHub Profile URL</label>
                   <input
-                    type="url"
+                    type="text"
                     value={githubUrl}
                     onChange={(e) => setGithubUrl(e.target.value)}
+                    onBlur={() => {
+                      const t = githubUrl.trim();
+                      if (t && !/^https?:\/\//i.test(t)) {
+                        setGithubUrl(`https://${t}`);
+                      }
+                    }}
                     placeholder="https://github.com/username"
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-[#DCE7E3] bg-white focus:outline-none focus:border-[#087C80]"
                   />
@@ -1317,9 +1324,15 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                 <div>
                   <label className="block text-xs font-semibold text-[#102A35] mb-1">Portfolio or Blog URL</label>
                   <input
-                    type="url"
+                    type="text"
                     value={portfolioUrl}
                     onChange={(e) => setPortfolioUrl(e.target.value)}
+                    onBlur={() => {
+                      const t = portfolioUrl.trim();
+                      if (t && !/^https?:\/\//i.test(t)) {
+                        setPortfolioUrl(`https://${t}`);
+                      }
+                    }}
                     placeholder="https://myportfolio.dev"
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-[#DCE7E3] bg-white focus:outline-none focus:border-[#087C80]"
                   />
@@ -1434,7 +1447,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
             <form onSubmit={handleAddCert} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                  Certificate Title <span className="text-[#B91C1C]">*</span>
+                  Certificate Title <span className="text-[#087C80]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1448,7 +1461,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                  Issuing Organization <span className="text-[#B91C1C]">*</span>
+                  Issuing Organization <span className="text-[#087C80]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1525,7 +1538,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
             <form onSubmit={handleEndorse} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                  Skill to Endorse <span className="text-[#B91C1C]">*</span>
+                  Skill to Endorse <span className="text-[#087C80]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1581,7 +1594,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                    Your Name <span className="text-[#B91C1C]">*</span>
+                    Your Name <span className="text-[#087C80]">*</span>
                   </label>
                   <input
                     type="text"
@@ -1645,7 +1658,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-[#102A35] mb-1">
-                  Performance Feedback / Testimonial <span className="text-[#B91C1C]">*</span>
+                  Performance Feedback / Testimonial <span className="text-[#087C80]">*</span>
                 </label>
                 <textarea
                   rows={4}
@@ -1698,7 +1711,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href={previewDocUrl}
+                  href={resolveMediaUrl(previewDocUrl) || previewDocUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] text-[#102A35] transition-colors"
@@ -1707,7 +1720,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
                   <span>Open in Tab</span>
                 </a>
                 <a
-                  href={previewDocUrl}
+                  href={resolveMediaUrl(previewDocUrl) || previewDocUrl}
                   download
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors"
                 >
@@ -1725,7 +1738,7 @@ export const TesterCredibilityHub: React.FC<TesterCredibilityHubProps> = ({
             </div>
             <div className="flex-1 w-full min-h-[500px] rounded-2xl overflow-hidden border border-[#DCE7E3] bg-[#102A35]">
               <iframe
-                src={previewDocUrl}
+                src={resolveMediaUrl(previewDocUrl) || previewDocUrl}
                 title="Original Document Preview"
                 className="w-full h-full min-h-[500px] border-none"
               />

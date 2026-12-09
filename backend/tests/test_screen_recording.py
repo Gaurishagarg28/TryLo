@@ -149,3 +149,55 @@ def test_video_recording_upload_and_timestamped_notes(test_client: TestClient, d
     # Check chronological ordering: 12, 28, 35
     assert notes_data["timestamped_notes"][2]["timestamp_seconds"] == 35
     assert notes_data["timestamped_notes"][2]["author_role"] == "founder"
+
+
+def test_video_persists_in_db_and_supports_head_and_range_requests(
+    test_client: TestClient, db_session: Session
+):
+    from app.api.feedback import VIDEOS_DIR
+    from app.models.feedback_video import FeedbackVideo
+
+    tester = seed_user(db_session, "Range Tester", f"range_{uuid.uuid4().hex[:6]}@trylo.io", "tester")
+    set_auth(test_client, tester)
+
+    sample_mp4 = b"\x00\x00\x00\x18ftypmp42" + b"MP4_CHUNK_DATA_" * 40
+    res_up = test_client.post(
+        "/api/feedback/upload-video",
+        files={"file": ("repro_clip.mp4", sample_mp4, "video/mp4")},
+    )
+    assert res_up.status_code == 201
+    up = res_up.json()
+    filename = up["filename"]
+    assert up["format"] == "mp4"
+    assert up["size_bytes"] == len(sample_mp4)
+
+    # Confirm persisted in DB
+    db_video = db_session.query(FeedbackVideo).filter(FeedbackVideo.filename == filename).first()
+    assert db_video is not None
+    assert db_video.size_bytes == len(sample_mp4)
+
+    # Remove ephemeral disk copy to simulate Render container restart
+    (VIDEOS_DIR / filename).unlink(missing_ok=True)
+    assert not (VIDEOS_DIR / filename).exists()
+
+    # HEAD succeeds with Accept-Ranges and exact size
+    res_head = test_client.head(f"/api/feedback/videos/{filename}")
+    assert res_head.status_code == 200
+    assert res_head.headers.get("accept-ranges") == "bytes"
+    assert res_head.headers.get("content-length") == str(len(sample_mp4))
+    assert res_head.headers.get("content-type", "").startswith("video/mp4")
+
+    # Byte-range 206 streaming works from PostgreSQL
+    res_range = test_client.get(
+        f"/api/feedback/videos/{filename}",
+        headers={"Range": "bytes=0-15"},
+    )
+    assert res_range.status_code == 206
+    assert res_range.headers.get("content-range") == f"bytes 0-15/{len(sample_mp4)}"
+    assert res_range.content == sample_mp4[:16]
+
+    # Full GET succeeds from PostgreSQL
+    res_full = test_client.get(f"/api/feedback/videos/{filename}")
+    assert res_full.status_code == 200
+    assert res_full.content == sample_mp4
+

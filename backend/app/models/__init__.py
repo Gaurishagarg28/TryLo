@@ -57,6 +57,7 @@ from app.models.feedback import (
     AIAnalysisJob,
     CampaignAiSynthesis,
 )
+from app.models.feedback_video import FeedbackVideo
 from app.models.escrow import (
     CampaignEscrow,
     TesterPayout,
@@ -169,6 +170,7 @@ __all__ = [
     "ALLOWED_FEEDBACK_STATUSES",
     "FeedbackInternalNote",
     "FeedbackStatusHistory",
+    "FeedbackVideo",
     "ALLOWED_TRANSITIONS",
     "AIAnalysisJob",
     "CampaignAiSynthesis",

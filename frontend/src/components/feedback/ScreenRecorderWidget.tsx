@@ -35,12 +35,16 @@ interface ScreenRecorderWidgetProps {
   }) => void;
   initialVideoUrl?: string | null;
   onClear?: () => void;
+  onUploadStateChange?: (isUploading: boolean) => void;
 }
+
+const MAX_VIDEO_FILE_BYTES = 50 * 1024 * 1024; // 50 MB
 
 export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
   onRecordingComplete,
   initialVideoUrl = null,
   onClear,
+  onUploadStateChange,
 }) => {
   const [recordingState, setRecordingState] = useState<'idle' | 'recording' | 'paused' | 'stopped'>('idle');
   const [includeMic, setIncludeMic] = useState<boolean>(true);
@@ -71,6 +75,43 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
   const previewVideoRef = useRef<HTMLVideoElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const elapsedSecondsRef = useRef<number>(0);
+  const notesRef = useRef<TimestampedNote[]>([]);
+  const [videoFormat, setVideoFormat] = useState<string>('webm');
+
+  useEffect(() => {
+    elapsedSecondsRef.current = elapsedSeconds;
+  }, [elapsedSeconds]);
+
+  useEffect(() => {
+    notesRef.current = timestampedNotes;
+  }, [timestampedNotes]);
+
+  const setUploadingState = (uploading: boolean) => {
+    setIsUploading(uploading);
+    onUploadStateChange?.(uploading);
+  };
+
+  const uploadAndAttachBlob = async (blob: Blob, durationSecs: number) => {
+    setUploadingState(true);
+    setErrorMessage(null);
+    try {
+      const res = await uploadFeedbackVideo(blob);
+      setUploadedUrl(res.video_url);
+      setVideoFormat(res.format || 'webm');
+      onRecordingComplete({
+        video_url: res.video_url,
+        video_duration_seconds: Math.max(1, Math.round(durationSecs || 1)),
+        video_format: res.format || 'webm',
+        timestamped_notes: notesRef.current,
+      });
+    } catch (err: unknown) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to upload video recording.');
+    } finally {
+      setUploadingState(false);
+    }
+  };
 
   // Track user clicks during recording session
   useEffect(() => {
@@ -204,6 +245,9 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
         if (streamRef.current) {
           streamRef.current.getTracks().forEach((t) => t.stop());
         }
+
+        // Auto-upload immediately so founders always receive the recording
+        void uploadAndAttachBlob(fullBlob, elapsedSecondsRef.current || 1);
       };
 
       recorder.start(1000); // 1-second chunks
@@ -288,24 +332,36 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
 
   const handleUploadAndSave = async () => {
     if (!recordedBlob) return;
-    setIsUploading(true);
+    await uploadAndAttachBlob(recordedBlob, elapsedSeconds || 1);
+  };
+
+  const handleVideoFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     setErrorMessage(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    try {
-      const res = await uploadFeedbackVideo(recordedBlob);
-      setUploadedUrl(res.video_url);
-
-      onRecordingComplete({
-        video_url: res.video_url,
-        video_duration_seconds: elapsedSeconds || 1,
-        video_format: res.format,
-        timestamped_notes: timestampedNotes,
-      });
-    } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to upload screen recording.');
-    } finally {
-      setIsUploading(false);
+    const isVideo =
+      file.type.startsWith('video/') || /\.(webm|mp4|mov|ogg)$/i.test(file.name);
+    if (!isVideo) {
+      setErrorMessage('Please select a valid video file (.webm, .mp4, .mov, or .ogg).');
+      e.target.value = '';
+      return;
     }
+    if (file.size > MAX_VIDEO_FILE_BYTES) {
+      setErrorMessage('Attached video file must be 50 MB or smaller.');
+      e.target.value = '';
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    setRecordedBlob(file);
+    setPreviewUrl(objectUrl);
+    setUploadedUrl(null);
+    setRecordingState('stopped');
+    e.target.value = '';
+
+    // Auto-upload attached file immediately
+    void uploadAndAttachBlob(file, 1);
   };
 
   // Add a timestamped note at current preview playback second
@@ -329,7 +385,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
       onRecordingComplete({
         video_url: uploadedUrl,
         video_duration_seconds: elapsedSeconds || 1,
-        video_format: 'webm',
+        video_format: videoFormat,
         timestamped_notes: updated,
       });
     }
@@ -342,7 +398,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
       onRecordingComplete({
         video_url: uploadedUrl,
         video_duration_seconds: elapsedSeconds || 1,
-        video_format: 'webm',
+        video_format: videoFormat,
         timestamped_notes: updated,
       });
     }
@@ -396,19 +452,37 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
             <Video className="h-6 w-6" />
           </div>
           <div className="space-y-0.5">
-            <p className="text-xs font-bold text-[#102A35]">Record Live Screen &amp; Audio Proof</p>
+            <p className="text-xs font-bold text-[#102A35]">Record Live Screen or Upload Video Proof</p>
             <p className="text-[11px] text-[#52656B] max-w-sm mx-auto">
-              Click Start Recording to select your app window or browser tab. You can narrate reproduction steps.
+              Record your browser tab/window with voiceover, or attach a saved bug video (.webm, .mp4, .mov up to 50 MB).
             </p>
           </div>
-          <button
-            type="button"
-            onClick={startRecording}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#07545A] hover:bg-[#087C80] transition-colors shadow-xs cursor-pointer"
-          >
-            <Video className="h-4 w-4" />
-            <span>Start Screen Recording</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={startRecording}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#07545A] hover:bg-[#087C80] transition-colors shadow-xs cursor-pointer"
+            >
+              <Video className="h-4 w-4" />
+              <span>Start Screen Recording</span>
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="video/webm,video/mp4,video/quicktime,video/ogg,.webm,.mp4,.mov,.ogg"
+              onChange={handleVideoFileSelect}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs font-bold text-[#07545A] bg-[#EBF7F5] hover:bg-[#D7EFEB] border border-[#BCE1DA] transition-colors shadow-xs cursor-pointer"
+            >
+              <UploadCloud className="h-4 w-4" />
+              <span>Attach Video File</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -557,6 +631,21 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
               ref={previewVideoRef}
               src={previewUrl}
               controls
+              onLoadedMetadata={() => {
+                const dur = previewVideoRef.current?.duration;
+                if (dur && Number.isFinite(dur) && dur > 0 && elapsedSeconds === 0) {
+                  const rounded = Math.max(1, Math.round(dur));
+                  setElapsedSeconds(rounded);
+                  if (uploadedUrl) {
+                    onRecordingComplete({
+                      video_url: uploadedUrl,
+                      video_duration_seconds: rounded,
+                      video_format: videoFormat,
+                      timestamped_notes: notesRef.current,
+                    });
+                  }
+                }
+              }}
               className="w-full h-full max-h-72 object-contain"
             />
           </div>
@@ -585,7 +674,7 @@ export const ScreenRecorderWidget: React.FC<ScreenRecorderWidgetProps> = ({
                   className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-full font-bold bg-[#07545A] hover:bg-[#087C80] text-white transition-colors cursor-pointer shadow-xs disabled:opacity-50"
                 >
                   {isUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UploadCloud className="h-3.5 w-3.5" />}
-                  <span>{isUploading ? 'Uploading Video...' : 'Attach Video to Report'}</span>
+                  <span>{isUploading ? 'Saving Video...' : 'Retry Attach Video'}</span>
                 </button>
               ) : (
                 <span className="inline-flex items-center space-x-1 text-xs font-bold text-[#0E7C57] bg-[#E6F7F0] px-3 py-1.5 rounded-full border border-[#B6EDD5]">

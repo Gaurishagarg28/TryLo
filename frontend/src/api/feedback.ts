@@ -2,7 +2,7 @@
  * TryLo Founder Feedback & Issue Management API Client
  */
 
-import { apiClient } from './client';
+import { apiClient, API_BASE_URL, getCsrfTokenFromCookie } from './client';
 import type { FeedbackStatus, FeedbackType, BugSeverity, TimestampedNote } from './tasks';
 export type { TimestampedNote };
 
@@ -334,17 +334,34 @@ export async function addFeedbackInternalNote(
   });
 }
 
+function inferVideoContentType(blob: Blob): string {
+  if (blob.type && blob.type.startsWith('video/')) {
+    return blob.type;
+  }
+  const maybeName = 'name' in blob && typeof (blob as File).name === 'string' ? (blob as File).name.toLowerCase() : '';
+  if (maybeName.endsWith('.mp4')) return 'video/mp4';
+  if (maybeName.endsWith('.mov')) return 'video/quicktime';
+  if (maybeName.endsWith('.ogg')) return 'video/ogg';
+  return 'video/webm';
+}
+
 /**
- * Upload an in-browser WebRTC screen recording video
+ * Upload an in-browser WebRTC screen recording or attached bug video file
  */
 export async function uploadFeedbackVideo(
   videoBlob: Blob
 ): Promise<{ video_url: string; filename: string; format: string; size_bytes: number }> {
-  const res = await fetch('/api/feedback/upload-video', {
+  const headers: Record<string, string> = {
+    'Content-Type': inferVideoContentType(videoBlob),
+  };
+  const csrfToken = getCsrfTokenFromCookie();
+  if (csrfToken) {
+    headers['X-CSRF-Token'] = csrfToken;
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/feedback/upload-video`, {
     method: 'POST',
-    headers: {
-      'Content-Type': videoBlob.type || 'video/webm',
-    },
+    headers,
     body: videoBlob,
     credentials: 'include',
   });

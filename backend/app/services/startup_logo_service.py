@@ -10,6 +10,7 @@ import sqlalchemy as sa
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
+from app.models.feedback_video import FeedbackVideo
 from app.models.startup import Startup
 
 logger = logging.getLogger("trylo.startup_logo")
@@ -211,6 +212,9 @@ def ensure_startup_logo_schema(engine: Engine) -> None:
                     conn.execute(sa.text("ALTER TABLE founder_profiles ADD COLUMN state VARCHAR(100)"))
                 if "state" not in tester_profile_cols:
                     conn.execute(sa.text("ALTER TABLE tester_profiles ADD COLUMN state VARCHAR(100)"))
+
+        # Ensure persistent feedback_videos table exists for screen recording playback
+        FeedbackVideo.__table__.create(bind=engine, checkfirst=True)
     except Exception as exc:
         logger.warning("Could not synchronize startup logo schema columns: %s", exc)
 

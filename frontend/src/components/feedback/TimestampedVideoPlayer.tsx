@@ -20,8 +20,11 @@ import {
   Flame,
   Mic,
   Terminal,
+  ExternalLink,
+  AlertCircle,
 } from 'lucide-react';
 import { useAddTimestampedVideoNote, useVideoAiInsights } from '../../context/useFeedback';
+import { resolveMediaUrl } from '../../api/client';
 import type { TimestampedNote } from '../../api/feedback';
 
 interface TimestampedVideoPlayerProps {
@@ -29,6 +32,7 @@ interface TimestampedVideoPlayerProps {
   videoUrl: string;
   initialNotes?: TimestampedNote[];
   isFounder?: boolean;
+  fallbackDurationSeconds?: number | null;
 }
 
 export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
@@ -36,10 +40,18 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
   videoUrl,
   initialNotes = [],
   isFounder = false,
+  fallbackDurationSeconds = null,
 }) => {
+  const resolvedVideoUrl = resolveMediaUrl(videoUrl) || videoUrl;
+  const videoExt = (videoUrl.split('?')[0].split('.').pop() || 'webm').toLowerCase();
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
-  const [duration, setDuration] = useState<number>(0);
+  const [duration, setDuration] = useState<number>(fallbackDurationSeconds || 0);
+  const [failedVideoUrl, setFailedVideoUrl] = useState<string | null>(null);
+  const videoLoadError =
+    failedVideoUrl === resolvedVideoUrl
+      ? 'Unable to stream this recording inline in your browser. Use Open / Download Video Directly to inspect the recording.'
+      : null;
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [notes, setNotes] = useState<TimestampedNote[]>(initialNotes);
@@ -64,15 +76,29 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
   }, [initialNotes]);
 
   const formatTime = (totalSeconds: number): string => {
-    const mins = Math.floor(totalSeconds / 60);
-    const secs = Math.floor(totalSeconds % 60);
+    const safe = Number.isFinite(totalSeconds) && totalSeconds > 0 ? totalSeconds : 0;
+    const mins = Math.floor(safe / 60);
+    const secs = Math.floor(safe % 60);
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
+
+  const syncDurationFromVideo = () => {
+    if (!videoRef.current) return;
+    const raw = videoRef.current.duration;
+    if (Number.isFinite(raw) && raw > 0) {
+      setDuration(raw);
+    } else if (fallbackDurationSeconds && fallbackDurationSeconds > 0) {
+      setDuration(fallbackDurationSeconds);
+    }
   };
 
   const handleTimeUpdate = () => {
     if (!videoRef.current) return;
     const cur = videoRef.current.currentTime;
     setCurrentTime(cur);
+    if (!Number.isFinite(videoRef.current.duration) || videoRef.current.duration <= 0) {
+      setDuration((prev) => Math.max(prev, cur));
+    }
 
     // Identify if currently near an annotation (within 3 seconds)
     const match = notes.find(
@@ -82,18 +108,22 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
   };
 
   const handleLoadedMetadata = () => {
-    if (videoRef.current) {
-      setDuration(videoRef.current.duration);
-    }
+    setFailedVideoUrl(null);
+    syncDurationFromVideo();
   };
 
   const togglePlay = () => {
     if (!videoRef.current) return;
-    if (isPlaying) {
+    if (!videoRef.current.paused) {
       videoRef.current.pause();
       setIsPlaying(false);
     } else {
-      videoRef.current.play();
+      const p = videoRef.current.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          setIsPlaying(false);
+        });
+      }
       setIsPlaying(true);
     }
   };
@@ -101,7 +131,10 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
   const seekTo = (seconds: number) => {
     if (!videoRef.current) return;
     videoRef.current.currentTime = seconds;
-    videoRef.current.play();
+    const p = videoRef.current.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {});
+    }
     setIsPlaying(true);
   };
 
@@ -188,15 +221,28 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
           </div>
         </div>
 
-        <a
-          href={videoUrl}
-          download="bug_reproduction.webm"
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] border border-[#DCE7E3] text-[#102A35] transition-colors"
-          title="Download original video file"
-        >
-          <Download className="h-3.5 w-3.5 text-[#087C80]" />
-          <span>Download Video</span>
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={resolvedVideoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EBF7F5] hover:bg-[#D7EFEB] border border-[#BCE1DA] text-[#07545A] transition-colors"
+            title="Open video in new browser tab"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>Open Video</span>
+          </a>
+
+          <a
+            href={resolvedVideoUrl}
+            download={`bug_reproduction.${videoExt}`}
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6F5ED] hover:bg-[#EFEFE5] border border-[#DCE7E3] text-[#102A35] transition-colors"
+            title="Download original video file"
+          >
+            <Download className="h-3.5 w-3.5 text-[#087C80]" />
+            <span>Download Video</span>
+          </a>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -206,25 +252,36 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
             ref={playerContainerRef}
             className="rounded-2xl overflow-hidden bg-black border border-[#102A35]/20 aspect-video relative flex items-center justify-center group"
           >
-            <video
-              ref={videoRef}
-              src={videoUrl}
-              onTimeUpdate={handleTimeUpdate}
-              onLoadedMetadata={handleLoadedMetadata}
-              onEnded={() => setIsPlaying(false)}
-              className="w-full h-full object-contain"
-              playsInline
-            />
-
-            {/* Center Big Play Button Overlay when Paused */}
-            {!isPlaying && (
-              <button
-                type="button"
-                onClick={togglePlay}
-                className="absolute inset-0 m-auto h-14 w-14 rounded-full bg-white/80 hover:bg-white text-[#07545A] flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer backdrop-blur-xs"
-              >
-                <Play className="h-6 w-6 fill-current translate-x-0.5" />
-              </button>
+            {videoLoadError ? (
+              <div className="p-6 text-center space-y-3 text-white max-w-sm">
+                <AlertCircle className="h-8 w-8 text-[#FDE68A] mx-auto" />
+                <p className="text-xs leading-relaxed text-white/90">{videoLoadError}</p>
+                <a
+                  href={resolvedVideoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#087C80] hover:bg-[#07545A] text-white transition-colors"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span>Open / Download Video Directly</span>
+                </a>
+              </div>
+            ) : (
+              <video
+                ref={videoRef}
+                src={resolvedVideoUrl}
+                controls
+                preload="metadata"
+                onTimeUpdate={handleTimeUpdate}
+                onLoadedMetadata={handleLoadedMetadata}
+                onDurationChange={syncDurationFromVideo}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)}
+                onError={() => setFailedVideoUrl(resolvedVideoUrl)}
+                className="w-full h-full object-contain"
+                playsInline
+              />
             )}
           </div>
 
@@ -238,7 +295,7 @@ export const TimestampedVideoPlayer: React.FC<TimestampedVideoPlayerProps> = ({
               <input
                 type="range"
                 min="0"
-                max={duration || 100}
+                max={Number.isFinite(duration) && duration > 0 ? duration : Math.max(100, currentTime)}
                 step="0.1"
                 value={currentTime}
                 onChange={handleSeekChange}

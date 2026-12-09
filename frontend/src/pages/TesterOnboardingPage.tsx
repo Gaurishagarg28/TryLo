@@ -30,6 +30,7 @@ import {
   uploadTesterResumePdf,
   TESTER_SPECIALIZATIONS,
 } from '../api/verification';
+import { resolveMediaUrl } from '../api/client';
 
 interface TesterOnboardingWizardProps {
   initialProfile: TesterProfile | null;
@@ -646,7 +647,7 @@ const TesterOnboardingWizard: React.FC<TesterOnboardingWizardProps> = ({ initial
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                     <span>Resume attached: {fileName || 'Attested_QA_Resume.pdf'}</span>
                     <a
-                      href={resumeUrl}
+                      href={resolveMediaUrl(resumeUrl) || resumeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ml-auto inline-flex items-center gap-1 font-bold underline"

@@ -559,10 +559,13 @@ export const FounderFeedbackDashboardPage: React.FC = () => {
 
                       {/* Video Proof Badge */}
                       {item.video_url && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-[#EBF7F5] text-[#07545A] border-[#BCE1DA] flex items-center gap-1">
+                        <Link
+                          to={`/founder/feedback/${item.id}#video-proof`}
+                          className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border bg-[#EBF7F5] hover:bg-[#D7EFEB] text-[#07545A] border-[#BCE1DA] flex items-center gap-1 transition-colors"
+                        >
                           <Video className="h-3 w-3 text-[#087C80]" />
-                          <span>Video Proof</span>
-                        </span>
+                          <span>Video Proof &bull; Watch</span>
+                        </Link>
                       )}
 
                       {/* Notes count badge if present */}

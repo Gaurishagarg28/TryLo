@@ -56,6 +56,7 @@ export const FeedbackSubmissionPage: React.FC = () => {
 
   // UI States
   const [isSubmittedSuccess, setIsSubmittedSuccess] = useState(false);
+  const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -435,6 +436,7 @@ export const FeedbackSubmissionPage: React.FC = () => {
               <ScreenRecorderWidget
                 onRecordingComplete={(data) => setVideoData(data)}
                 onClear={() => setVideoData(null)}
+                onUploadStateChange={setIsVideoUploading}
               />
             </div>
 
@@ -461,13 +463,18 @@ export const FeedbackSubmissionPage: React.FC = () => {
 
               <button
                 type="submit"
-                disabled={submitFeedbackMutation.isPending}
+                disabled={submitFeedbackMutation.isPending || isVideoUploading}
                 className="inline-flex items-center space-x-2 px-6 py-2.5 text-xs font-semibold rounded-full bg-[#07545A] hover:bg-[#087C80] text-white shadow-xs transition-all disabled:opacity-50 cursor-pointer"
               >
                 {submitFeedbackMutation.isPending ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
                     <span>Submitting...</span>
+                  </>
+                ) : isVideoUploading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Uploading Video...</span>
                   </>
                 ) : (
                   <>
