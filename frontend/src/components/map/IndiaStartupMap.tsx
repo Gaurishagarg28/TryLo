@@ -19,19 +19,51 @@ export const IndiaStartupMap: React.FC = () => {
   const [hoveredState, setHoveredState] = useState<IndiaStateFeature | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
 
-  // Fetch real startups filtered by state when a state is selected
-  const { data } = usePublicStartups(
-    selectedState ? { state: selectedState, page_size: 12 } : undefined
-  );
-  const { data: allData } = usePublicStartups({ page_size: 1 });
+  // Single cached directory fetch covers up to 50 startups across all states for instant 0ms state switching
+  const { data: allData, isLoading: isDirectoryLoading } = usePublicStartups({ page_size: 50 });
 
   const stateCounts = allData?.state_counts || {};
-  const realStartups = data?.items || [];
+  const allLoadedStartups = allData?.items || [];
+  const totalNationalStartups = allData?.total ?? 0;
+  const totalActiveStates = Object.keys(stateCounts).length;
+
+  // Instant client-side filter from already-fetched map startups
+  const cachedStateStartups = selectedState
+    ? allLoadedStartups.filter(
+        (s) => s.state && s.state.trim().toLowerCase().includes(selectedState.trim().toLowerCase())
+      )
+    : [];
+
+  const expectedStateCount = selectedState ? (stateCounts[selectedState] ?? 0) : 0;
+  const hasCompleteLocalCoverage =
+    Boolean(allData) &&
+    (totalNationalStartups <= allLoadedStartups.length ||
+      cachedStateStartups.length >= expectedStateCount);
+
+  // Only query the backend per-state if the directory exceeds 50 startups and state coverage is incomplete
+  const shouldFetchStateRemotely = Boolean(selectedState) && !hasCompleteLocalCoverage;
+  const {
+    data: remoteStateData,
+    isLoading: isRemoteStateLoading,
+    isFetching: isRemoteStateFetching,
+  } = usePublicStartups(
+    selectedState ? { state: selectedState, page_size: 12 } : undefined,
+    { enabled: shouldFetchStateRemotely }
+  );
+
+  const realStartups =
+    shouldFetchStateRemotely && remoteStateData?.items
+      ? remoteStateData.items
+      : cachedStateStartups;
+
+  const isSelectedStateLoading = Boolean(selectedState) && (
+    isDirectoryLoading ||
+    (shouldFetchStateRemotely && (isRemoteStateLoading || isRemoteStateFetching) && realStartups.length === 0)
+  );
+
   const totalInSelectedState = selectedState
     ? (stateCounts[selectedState] ?? realStartups.length)
     : 0;
-  const totalNationalStartups = allData?.total ?? 0;
-  const totalActiveStates = Object.keys(stateCounts).length;
 
   const handleStateClick = (stateName: string) => {
     if (selectedState === stateName) {
@@ -186,7 +218,22 @@ export const IndiaStartupMap: React.FC = () => {
               </div>
 
               {/* Horizontal Mini Cards from selected state */}
-              {displayCards.length > 0 ? (
+              {isSelectedStateLoading ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div
+                      key={n}
+                      className="rounded-xl border border-[#DCE7E3] bg-[#F6F5ED]/60 p-2 space-y-2 animate-pulse"
+                    >
+                      <div className="aspect-square w-full rounded-lg bg-[#EFEFE5]" />
+                      <div className="space-y-1">
+                        <div className="h-3 w-3/4 rounded bg-[#EFEFE5]" />
+                        <div className="h-2.5 w-1/2 rounded bg-[#EFEFE5]" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : displayCards.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {displayCards
                     .slice(carouselIndex, carouselIndex + 4)

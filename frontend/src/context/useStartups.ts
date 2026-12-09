@@ -44,11 +44,15 @@ export function useStartup(startupId: string | undefined) {
   });
 }
 
-export function usePublicStartups(filters?: PublicStartupFilters) {
+export function usePublicStartups(
+  filters?: PublicStartupFilters,
+  options?: { enabled?: boolean }
+) {
   return useQuery<StartupPublicListResponse, Error>({
     queryKey: ['public-startups', filters?.state, filters?.page, filters?.page_size],
     queryFn: () => listPublicStartups(filters),
-    staleTime: 30000,
+    enabled: options?.enabled ?? true,
+    staleTime: 60000,
     retry: 1,
   });
 }
