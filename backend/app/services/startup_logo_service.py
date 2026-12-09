@@ -4,6 +4,7 @@ import html
 import logging
 import re
 import time
+from pathlib import Path
 from typing import Optional, Tuple
 import sqlalchemy as sa
 from sqlalchemy.engine import Engine
@@ -12,6 +13,8 @@ from sqlalchemy.orm import Session
 from app.models.startup import Startup
 
 logger = logging.getLogger("trylo.startup_logo")
+
+STARTUP_LOGO_ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets" / "startup_logos"
 
 MAX_LOGO_FILE_BYTES = 2 * 1024 * 1024  # 2 MB
 ALLOWED_LOGO_MIME_TYPES = {
@@ -207,30 +210,62 @@ def ensure_startup_logo_schema(engine: Engine) -> None:
         logger.warning("Could not synchronize startup logo schema columns: %s", exc)
 
 
+def load_packaged_startup_logo(slug: Optional[str]) -> Optional[Tuple[bytes, str]]:
+    """Return packaged raster brand logo image bytes + MIME type for a startup slug if available."""
+    if not slug:
+        return None
+    clean_slug = re.sub(r"[^a-z0-9\-_]", "", slug.strip().lower())
+    if not clean_slug:
+        return None
+    jpg_path = STARTUP_LOGO_ASSETS_DIR / f"{clean_slug}.jpg"
+    if jpg_path.is_file():
+        return jpg_path.read_bytes(), "image/jpeg"
+    png_path = STARTUP_LOGO_ASSETS_DIR / f"{clean_slug}.png"
+    if png_path.is_file():
+        return png_path.read_bytes(), "image/png"
+    return None
+
+
 def backfill_missing_startup_logos(db: Session) -> int:
     """
-    Ensure every existing startup without a usable stored logo gets a deterministic
-    vector SVG brand emblem stored in PostgreSQL and served via /api/startups/{id}/logo.
-    Never overwrites valid custom logos or uploaded logo_data.
+    Ensure every existing startup without a usable stored logo gets its packaged
+    raster brand logo image (or vector SVG fallback) stored in PostgreSQL and served
+    via /api/startups/{id}/logo. Upgrades previously auto-generated SVG icons to
+    packaged raster brand images without overwriting founder-uploaded custom logos.
     """
     startups = db.scalars(select_all_startups_stmt()).all()
     updated = 0
     for st in startups:
+        packaged = load_packaged_startup_logo(st.slug)
+
+        # Upgrade auto-generated SVG fallback icons to packaged raster brand images if present
+        if packaged and (
+            st.logo_data is None
+            or st.logo_content_type == "image/svg+xml"
+            or is_placeholder_or_missing_logo(st.logo_url)
+        ):
+            img_bytes, mime_type = packaged
+            st.logo_data = img_bytes
+            st.logo_content_type = mime_type
+            st.logo_url = f"/api/startups/{st.id}/logo?v=2"
+            updated += 1
+            continue
+
         if st.logo_data:
             if not st.logo_url or not st.logo_url.startswith(f"/api/startups/{st.id}/logo"):
-                st.logo_url = f"/api/startups/{st.id}/logo?v=1"
+                st.logo_url = f"/api/startups/{st.id}/logo?v=2"
                 updated += 1
             continue
 
         if is_placeholder_or_missing_logo(st.logo_url):
             st.logo_data = generate_startup_emblem_svg(st.name, st.industry)
             st.logo_content_type = "image/svg+xml"
-            st.logo_url = f"/api/startups/{st.id}/logo?v=1"
+            st.logo_url = f"/api/startups/{st.id}/logo?v=2"
             updated += 1
 
     if updated > 0:
         db.commit()
-        logger.info("Backfilled stored SVG brand logos for %d startups.", updated)
+        logger.info("Backfilled stored brand logo images for %d startups.", updated)
     return updated
 
 

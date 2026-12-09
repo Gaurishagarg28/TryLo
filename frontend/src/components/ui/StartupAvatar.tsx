@@ -114,7 +114,7 @@ export const StartupAvatar: React.FC<StartupAvatarProps> = ({
         <img
           src={resolvedUrl!}
           alt={`${name} logo`}
-          className="w-full h-full object-contain p-0.5"
+          className="w-full h-full object-cover"
           onError={() => setFailedUrl(resolvedUrl)}
         />
       </div>

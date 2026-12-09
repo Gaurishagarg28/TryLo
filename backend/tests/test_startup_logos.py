@@ -118,11 +118,11 @@ def test_backfill_missing_and_broken_logos(test_client, db_session):
 
     assert st_missing.logo_content_type == "image/svg+xml"
     assert st_missing.logo_url.startswith(f"/api/startups/{st_missing.id}/logo")
-    assert st_broken.logo_content_type == "image/svg+xml"
+    assert st_broken.logo_content_type == "image/jpeg"
     assert st_broken.logo_url.startswith(f"/api/startups/{st_broken.id}/logo")
     assert st_custom.logo_url == "/images/product-nutribox.jpg"
 
-    img_res = test_client.get(f"/api/startups/{st_missing.id}/logo")
+    img_res = test_client.get(f"/api/startups/{st_broken.id}/logo")
     assert img_res.status_code == 200
-    assert img_res.headers["content-type"].startswith("image/svg+xml")
-    assert b"<svg" in img_res.content
+    assert img_res.headers["content-type"] == "image/jpeg"
+    assert img_res.content.startswith(b"\xff\xd8\xff")
